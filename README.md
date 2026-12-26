@@ -48,7 +48,7 @@ Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, an
 By default, `octo` skips existing files unless you pass `--force`.
 
 ### `octo spawn <role> [--task <id>] [--tool antigravity|claude|codex]`
-Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a session starter prompt to `stdout`, and copies it to your clipboard.
+Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a session starter prompt to `stdout`, and copies it to your clipboard. Each role runs in its own fresh session: open a new chat window, paste the prompt, and let the agent stop at handoff.
 
 ```bash
 octo spawn coder --task TASK-001 --tool claude

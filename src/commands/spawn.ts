@@ -155,6 +155,9 @@ export async function runSpawnCommand(
   }
 
   lines.push(
+    '- **One role per session:** Stay strictly in the `' +
+      role +
+      '` role. Do NOT execute tasks owned by another role in this context window; stop at handoff and print the next `octo spawn <role> --task <id>` command for a new session.',
     '- At session end, update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (keep under 250 lines).',
   );
 
@@ -167,7 +170,7 @@ export async function runSpawnCommand(
 
   try {
     await clipboard.write(prompt);
-    console.error('\n[octo] Starter prompt copied to clipboard.');
+    console.error('\n[octo] Starter prompt copied to clipboard. Open a NEW session/chat and paste it.');
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`\n[octo] Warning: could not copy to clipboard (${message}).`);

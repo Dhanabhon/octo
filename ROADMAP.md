@@ -26,6 +26,7 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 - [ ] Support `octo init --dry-run` to preview `CREATE` vs. `SKIP` files on existing repositories before writing
 - [ ] Safe `--merge` mode for existing `AGENTS.md` and `CLAUDE.md` files using marker blocks (`<!-- OCTO_START -->` / `<!-- OCTO_END -->`) so `octo` coexists with existing rules and other tool blocks
 - [ ] Warn in `octo spawn` when an existing `AGENTS.md` does not yet contain an `octo` Autonomy Matrix or `.ai/` pointer section
+- [ ] Add `octo spawn ... --run` for CLI tools (`claude` / `codex`) to launch a fresh terminal session directly with the starter prompt
 - [ ] Preset upgrade path (for example `solo` to `standard` or `full`) that adds new roles and keeps `.ai/config.yaml` in sync
 - [ ] Automated unit and integration test suite (`bun test`) covering core utilities, CLI commands, and edge cases
 - [ ] GitHub Actions CI running typecheck and tests on both Bun and Node.js 22+

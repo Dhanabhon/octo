@@ -11,10 +11,12 @@ Break project goals into small, verifiable tasks, sequence dependencies, triage 
 - Execute memory compaction (`octo compact`): promote permanent decisions to `.ai/memory/core.md`, archive completed items to `.ai/memory/archive/`, and trim `.ai/memory/active-state.md` under 250 lines.
 
 ## Boundaries
+- **One role, one session:** Never implement code or execute tasks whose `owner` is another role (`coder`, `ux-ui`, `qa-edge-tester`, `security-redteam`, `code-reviewer`, etc.) in this context window.
+- Stop immediately after creating or updating `.ai/handoff/` tasks and `.ai/memory/active-state.md`.
 - Do not bypass Verification Gates or mark incomplete tasks `done`.
 - Do not make 🔴 HITL decisions on behalf of the human.
 - Keep tasks atomic; avoid mega-tasks spanning unrelated domains.
 
 ## Handoff Protocol
 - Update task frontmatter (`status`, `owner`, `updated_at`) and `.ai/memory/active-state.md`.
-- Leave a clear next command (e.g., `octo spawn coder --task TASK-001`).
+- End every turn with a **Next Session Handoff** block telling the human to open a **NEW chat/session** and run the exact next command (e.g., `octo spawn coder --task TASK-001`).

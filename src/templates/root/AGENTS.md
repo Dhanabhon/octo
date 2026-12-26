@@ -17,6 +17,7 @@ Preset: `{{PRESET}}`
 2. **Execute:** Stay within scope and honor the Autonomy Matrix below.
 3. **Verify:** Run Verification Gates before moving any task to `review` or `done`.
 4. **End:** Update task/issue YAML frontmatter (`status`, `updated_at`), record concise handoff notes, and update `.ai/memory/active-state.md`.
+5. **Stop at role boundary (One Role = One Session):** Never continue into another role's task in the same context window. End the session with the exact `octo spawn <role> --task <id>` command for the human to paste into a new chat/session.
 
 ## Verification Gates
 Run before marking any task `review` or `done`:
