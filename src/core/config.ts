@@ -58,6 +58,7 @@ export interface OctoConfig {
   version: string;
   project_name: string;
   preset: PresetName;
+  default_tool?: ToolName;
   roles: string[];
   memory: MemoryThresholds;
   verification: {
@@ -126,6 +127,10 @@ export async function loadConfig(cwd: string = process.cwd()): Promise<OctoConfi
   const data = parsed as Record<string, unknown>;
   const presetRaw = typeof data.preset === 'string' ? data.preset : 'standard';
   const preset: PresetName = isValidPreset(presetRaw) ? presetRaw : 'standard';
+  const defaultToolRaw =
+    typeof data.default_tool === 'string' ? data.default_tool.trim().toLowerCase() : undefined;
+  const defaultTool =
+    defaultToolRaw !== undefined && isValidTool(defaultToolRaw) ? defaultToolRaw : undefined;
 
   const memoryRaw =
     data.memory && typeof data.memory === 'object'
@@ -136,7 +141,7 @@ export async function loadConfig(cwd: string = process.cwd()): Promise<OctoConfi
       ? (data.verification as Record<string, unknown>)
       : {};
 
-  return {
+  const config: OctoConfig = {
     version: typeof data.version === 'string' ? data.version : '0.1',
     project_name:
       typeof data.project_name === 'string' && data.project_name.trim().length > 0
@@ -152,6 +157,12 @@ export async function loadConfig(cwd: string = process.cwd()): Promise<OctoConfi
       commands: toStringArray(verificationRaw.commands),
     },
   };
+
+  if (defaultTool !== undefined) {
+    config.default_tool = defaultTool;
+  }
+
+  return config;
 }
 
 export async function saveConfig(

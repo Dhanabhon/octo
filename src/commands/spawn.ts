@@ -9,10 +9,23 @@ import {
   type ToolName,
 } from '../core/config.ts';
 import { findTaskFile, isSafeIdentifier, listHandoffFiles } from '../core/frontmatter.ts';
+import {
+  buildLaunchPlan,
+  checkLaunchRecursion,
+  detectInstalledTool,
+  executeLaunchPlan,
+  findExecutableOnPath,
+  formatLaunchCommand,
+  TOOL_BINARIES,
+} from '../core/launcher.ts';
 
 export interface SpawnCommandOptions {
   task?: string;
   tool?: string;
+  run?: boolean;
+  dryRun?: boolean;
+  raw?: boolean;
+  model?: string;
   cwd?: string;
 }
 
@@ -57,7 +70,13 @@ export async function runSpawnCommand(
     return;
   }
 
-  let tool: ToolName | undefined;
+  if (options.dryRun && !options.run) {
+    console.error('--dry-run requires --run.');
+    process.exitCode = 1;
+    return;
+  }
+
+  let explicitTool: ToolName | undefined;
   if (options.tool !== undefined) {
     const normalizedTool = options.tool.trim().toLowerCase();
     if (!isValidTool(normalizedTool)) {
@@ -67,7 +86,16 @@ export async function runSpawnCommand(
       process.exitCode = 1;
       return;
     }
-    tool = normalizedTool;
+    explicitTool = normalizedTool;
+  }
+
+  if (options.run) {
+    const recursion = checkLaunchRecursion();
+    if (!recursion.allowed) {
+      console.error(recursion.reason ?? 'Nested `octo spawn --run` is not allowed.');
+      process.exitCode = 1;
+      return;
+    }
   }
 
   const aiDir = getAiDir(cwd);
@@ -109,6 +137,20 @@ export async function runSpawnCommand(
   }
 
   const config = await loadConfig(cwd);
+  let resolvedTool: ToolName | undefined = explicitTool ?? config?.default_tool;
+
+  if (options.run && !resolvedTool) {
+    const detected = await detectInstalledTool();
+    if (!detected) {
+      console.error(
+        'No supported AI CLI found on PATH. Install one of: agy (antigravity), claude, or codex, or specify --tool.',
+      );
+      process.exitCode = 1;
+      return;
+    }
+    resolvedTool = detected;
+  }
+
   const projectLabel = config ? config.project_name : path.basename(cwd);
   const verificationCommands =
     config && config.verification.commands.length > 0
@@ -116,7 +158,7 @@ export async function runSpawnCommand(
       : [];
 
   const readList: string[] = [];
-  if (tool === 'claude') {
+  if (resolvedTool === 'claude') {
     readList.push('- `CLAUDE.md`');
   }
   readList.push(
@@ -154,19 +196,74 @@ export async function runSpawnCommand(
     );
   }
 
+  if (role === 'orchestrator') {
+    lines.push(
+      '- **One role per session:** Never execute tasks owned by another role in this context window. Dispatch ready tasks into fresh isolated sessions via `octo spawn <role> --task <id> --tool <antigravity|claude|codex> --run`, or print the handoff command for manual execution / HITL review.',
+    );
+  } else {
+    lines.push(
+      `- **One role per session:** Stay strictly in the \`${role}\` role. Do NOT call \`octo spawn --run\` or execute tasks owned by other roles in this context window; stop at handoff and note the next role/task.`,
+    );
+  }
+
   lines.push(
-    '- **One role per session:** Stay strictly in the `' +
-      role +
-      '` role. Do NOT execute tasks owned by another role in this context window; stop at handoff and print the next `octo spawn <role> --task <id>` command for a new session.',
     '- At session end, update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (keep under 250 lines).',
   );
 
-  if (tool) {
-    lines.push('', TOOL_HINTS[tool]);
+  if (resolvedTool) {
+    lines.push('', TOOL_HINTS[resolvedTool]);
   }
 
   const prompt = lines.join('\n');
+
+  if (options.run && resolvedTool) {
+    const plan = buildLaunchPlan({
+      tool: resolvedTool,
+      role,
+      prompt,
+      cwd,
+      model: options.model,
+    });
+
+    const formatted = formatLaunchCommand(plan);
+
+    if (options.dryRun) {
+      console.log(`Tool:    ${plan.tool} (${plan.command})`);
+      console.log(`CWD:     ${plan.cwd}`);
+      console.log(`Command: ${formatted}`);
+      console.log(`Env:     OCTO_SPAWN_DEPTH=${plan.env.OCTO_SPAWN_DEPTH} OCTO_SPAWN_ROLE=${plan.env.OCTO_SPAWN_ROLE}`);
+      console.log('');
+      console.log(prompt);
+      return;
+    }
+
+    const binaryPath = await findExecutableOnPath(plan.command);
+    if (!binaryPath) {
+      console.error(
+        `CLI binary "${plan.command}" for tool "${plan.tool}" was not found on PATH. Install it or pick another --tool (${Object.values(TOOL_BINARIES).join(', ')}).`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+
+    console.error(`[octo] Launching fresh ${plan.tool} session for role "${role}": ${formatted}`);
+
+    try {
+      const exitCode = await executeLaunchPlan(plan);
+      process.exitCode = exitCode;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`[octo] Failed to launch "${plan.command}": ${message}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
   console.log(prompt);
+
+  if (options.raw) {
+    return;
+  }
 
   try {
     await clipboard.write(prompt);

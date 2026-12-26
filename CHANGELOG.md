@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Bilingual (Thai/English) GitHub Pages documentation manual under `docs/`.
+- Fresh-session launcher in `octo spawn`: `--run` (via `agy`, `claude`, or `codex` CLI), `--dry-run`, `--raw`, `--model <model>`, optional `default_tool` in `.ai/config.yaml`, and recursion guards (`OCTO_SPAWN_DEPTH`, `OCTO_SPAWN_ROLE`).
+- One-role-per-session boundary rules in `orchestrator.md`, `AGENTS.md`, and `octo spawn` prompts.
 
 ## [0.1.0] - 2026-12-26
 

@@ -385,24 +385,32 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
 
           <article class="command-block">
             <h3 class="command-sig">
-              <code>octo spawn &lt;role&gt; [--task &lt;id&gt;] [--tool antigravity|claude|codex]</code>
+              <code>octo spawn &lt;role&gt; [--task &lt;id&gt;] [--tool antigravity|claude|codex] [--run] [--dry-run] [--raw] [--model &lt;model&gt;]</code>
             </h3>
             <p>
               <span class="lang-th">
-                ตรวจว่ามีไฟล์ <code>.ai/roles/&lt;role&gt;.md</code> อยู่จริง (และหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อใส่ <code>--task</code>) จากนั้นพิมพ์ session starter prompt ออกทาง <code>stdout</code> แล้วคัดลอกลง clipboard ให้
+                ตรวจว่ามีไฟล์ <code>.ai/roles/&lt;role&gt;.md</code> อยู่จริง (และหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อใส่ <code>--task</code>) จากนั้นพิมพ์ session starter prompt ออกทาง <code>stdout</code> แล้วคัดลอกลง clipboard หรือใช้ <code>--run</code> เพื่อเปิด session ใหม่แยกขาดผ่าน CLI ของ <code>agy</code>, <code>claude</code> หรือ <code>codex</code> ได้ทันที
               </span>
               <span class="lang-en">
-                Checks that <code>.ai/roles/&lt;role&gt;.md</code> exists (along with <code>.ai/handoff/&lt;task&gt;.md</code> if <code>--task</code> is set), prints a session starter prompt to <code>stdout</code>, and copies it to your clipboard.
+                Checks that <code>.ai/roles/&lt;role&gt;.md</code> exists (along with <code>.ai/handoff/&lt;task&gt;.md</code> if <code>--task</code> is set), prints a session starter prompt to <code>stdout</code>, and copies it to your clipboard. Add <code>--run</code> to launch a fresh isolated session directly via <code>agy</code>, <code>claude</code>, or <code>codex</code>.
               </span>
             </p>
             <ul>
               <li>
-                <span class="lang-th">ดึงคำสั่ง Verification Gates จาก <code>.ai/config.yaml</code> มาใส่ใน prompt ให้อัตโนมัติ</span>
-                <span class="lang-en">Pulls configured Verification Gate commands directly from <code>.ai/config.yaml</code>.</span>
+                <span class="lang-th">ดึงคำสั่ง Verification Gates จาก <code>.ai/config.yaml</code> มาใส่ใน prompt และรองรับ <code>default_tool</code> (ตัวเลือก) เพื่อไม่ต้องพิมพ์ <code>--tool</code> ซ้ำ</span>
+                <span class="lang-en">Pulls configured Verification Gate commands from <code>.ai/config.yaml</code>, with an optional <code>default_tool</code> setting.</span>
               </li>
               <li>
                 <span class="lang-th">เมื่อระบุ <code>--tool claude</code> จะเพิ่ม <code>CLAUDE.md</code> ในรายการไฟล์ที่ต้องอ่านเป็นอันดับแรก พร้อมคำแนะนำเฉพาะสำหรับ tool นั้น</span>
                 <span class="lang-en">Passing <code>--tool claude</code> prepends <code>CLAUDE.md</code> to the required read list and appends a tool-specific hint.</span>
+              </li>
+              <li>
+                <span class="lang-th">ใช้ <code>--dry-run</code> ร่วมกับ <code>--run</code> เพื่อดูคำสั่งที่จะรันจริงก่อนเปิด session, ใช้ <code>--model</code> เพื่อเลือกโมเดล, และใช้ <code>--raw</code> เพื่อพิมพ์เฉพาะ prompt โดยไม่แตะ clipboard</span>
+                <span class="lang-en">Use <code>--dry-run</code> with <code>--run</code> to preview the launch command, <code>--model</code> to override the model, and <code>--raw</code> to print only the prompt without touching the clipboard.</span>
+              </li>
+              <li>
+                <span class="lang-th">ป้องกันการเรียกซ้อนอัตโนมัติ: มีเฉพาะ <code>orchestrator</code> ที่เรียก <code>--run</code> เปิด session ลูกได้ (จำกัดความลึกไม่เกิน <code>2</code>)</span>
+                <span class="lang-en">Includes recursion guards: only <code>orchestrator</code> may invoke nested <code>--run</code> calls, capped at depth <code>2</code>.</span>
               </li>
               <li>
                 <span class="lang-th">ข้อความแจ้งสถานะ clipboard จะเขียนลง <code>stderr</code> เพื่อให้ pipe <code>stdout</code> ไปใช้ต่อได้สะอาด</span>
@@ -418,7 +426,9 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
                 </button>
               </div>
               <pre><code>octo spawn orchestrator
-octo spawn coder --task TASK-001 --tool claude</code></pre>
+octo spawn coder --task TASK-001 --tool claude
+octo spawn coder --task TASK-001 --tool codex --run --dry-run
+octo spawn coder --task TASK-001 --tool antigravity --run</code></pre>
             </div>
           </article>
 
@@ -942,8 +952,8 @@ updated_at: 2026-12-26T17:45:00+07:00
                   <span class="lang-en">Start sessions with <code>octo spawn</code></span>
                 </p>
                 <p>
-                  <span class="lang-th">เปิด <strong>session / แชตใหม่</strong> แยกตามบทบาท (1 Role = 1 Fresh Session) เพื่อให้ context window ไม่ปนกัน รันเช่น <code>octo spawn coder --task TASK-001 --tool claude</code> แล้ววาง prompt จาก clipboard</span>
-                  <span class="lang-en">Open a <strong>new session/chat</strong> for each role (1 Role = 1 Fresh Session) so context windows stay isolated. Run e.g. <code>octo spawn coder --task TASK-001 --tool claude</code> and paste the copied prompt.</span>
+                  <span class="lang-th">แยก <strong>session ใหม่</strong> ตามบทบาท (1 Role = 1 Fresh Session) เพื่อให้ context window ไม่ปนกัน รัน <code>octo spawn coder --task TASK-001 --tool codex --run</code> เพื่อให้เปิด session CLI แยกอัตโนมัติ (เหมาะให้ <code>orchestrator</code> สั่งเอง) หรือไม่ใส่ <code>--run</code> เพื่อ copy ไปวางในแชตใหม่เอง</span>
+                  <span class="lang-en">Run each role in a <strong>fresh session</strong> (1 Role = 1 Fresh Session) to keep context windows isolated. Pass <code>--run</code> (e.g. <code>octo spawn coder --task TASK-001 --tool codex --run</code>) to launch an isolated CLI session automatically, or omit <code>--run</code> to copy and paste into a new chat manually.</span>
                 </p>
               </div>
             </li>

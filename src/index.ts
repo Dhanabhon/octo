@@ -37,9 +37,25 @@ program
   .description('Generate and copy a concise session starter prompt for a role')
   .option('--task <id>', 'Task ID or filename in .ai/handoff/')
   .option('--tool <tool>', 'Target agent tool (antigravity | claude | codex)')
-  .action(async (role: string, options: { task?: string; tool?: string }) => {
-    await runSpawnCommand(role, options);
-  });
+  .option('--run', 'Launch a fresh session directly via agy, claude, or codex CLI', false)
+  .option('--dry-run', 'Print the launch command and prompt without executing (use with --run)', false)
+  .option('--raw', 'Print only the prompt to stdout without copying to clipboard', false)
+  .option('--model <model>', 'Optional model override passed through when using --run')
+  .action(
+    async (
+      role: string,
+      options: {
+        task?: string;
+        tool?: string;
+        run?: boolean;
+        dryRun?: boolean;
+        raw?: boolean;
+        model?: string;
+      },
+    ) => {
+      await runSpawnCommand(role, options);
+    },
+  );
 
 program
   .command('status')

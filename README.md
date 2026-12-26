@@ -47,12 +47,19 @@ Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, an
 
 By default, `octo` skips existing files unless you pass `--force`.
 
-### `octo spawn <role> [--task <id>] [--tool antigravity|claude|codex]`
-Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a session starter prompt to `stdout`, and copies it to your clipboard. Each role runs in its own fresh session: open a new chat window, paste the prompt, and let the agent stop at handoff.
+### `octo spawn <role> [--task <id>] [--tool antigravity|claude|codex] [--run] [--dry-run] [--raw] [--model <model>]`
+Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a session starter prompt to `stdout`, and copies it to your clipboard. Each role runs in its own fresh session: open a new chat window and paste the prompt, or pass `--run` to launch an isolated CLI session directly via `agy`, `claude`, or `codex`.
 
 ```bash
+# Manual copy/paste prompt
 octo spawn coder --task TASK-001 --tool claude
+
+# Launch a fresh isolated session directly (or preview with --dry-run)
+octo spawn coder --task TASK-001 --tool codex --run --dry-run
+octo spawn coder --task TASK-001 --tool antigravity --run
 ```
+
+Pass `--raw` to print only the prompt to `stdout` without touching the clipboard, or `--model <model>` to forward a model override when using `--run`. Set an optional `default_tool` in `.ai/config.yaml` (`antigravity`, `claude`, or `codex`) to avoid repeating `--tool`. Nested `--run` calls are blocked for non-orchestrator roles and capped at depth `2`.
 
 ### `octo status`
 Scans YAML frontmatter in `.ai/handoff/*.md` and `.ai/issues/*.md` and prints:
