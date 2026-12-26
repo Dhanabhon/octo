@@ -904,9 +904,23 @@ updated_at: 2026-12-26T17:45:00+07:00
                   <span class="lang-en">Fill in root specs</span>
                 </p>
                 <p>
-                  <span class="lang-th">เขียนขอบเขตสั้นๆ ใน <code>BRIEF.md</code>, <code>DESIGN.md</code> และ <code>ARCHITECTURE.md</code></span>
-                  <span class="lang-en">Add concise project goals, user flows, and module boundaries to <code>BRIEF.md</code>, <code>DESIGN.md</code>, and <code>ARCHITECTURE.md</code>.</span>
+                  <span class="lang-th">ถ้าเป็นโปรเจกต์ใหม่ ให้เขียนขอบเขตสั้นๆ ใน <code>BRIEF.md</code>, <code>DESIGN.md</code> และ <code>ARCHITECTURE.md</code></span>
+                  <span class="lang-en">For a new project, add concise goals, user flows, and module boundaries to <code>BRIEF.md</code>, <code>DESIGN.md</code>, and <code>ARCHITECTURE.md</code>.</span>
                 </p>
+                <p>
+                  <span class="lang-th">ถ้าเป็นโปรเจกต์ที่ดำเนินการไปแล้ว ไม่ต้องเขียนเองตั้งแต่ต้น ให้รัน <code>octo spawn orchestrator</code> แล้วส่ง prompt ด้านล่างให้เอเจนต์ช่วยเติมเอกสารจากโค้ดจริง จากนั้นตรวจทานสั้น ๆ (และหากมี <code>AGENTS.md</code> หรือ <code>CLAUDE.md</code> เดิมที่ถูกข้ามไป ให้คัดลอกส่วน Verification Gates และ Autonomy Matrix ไปต่อท้าย)</span>
+                  <span class="lang-en">For an existing project, do not write those files from scratch. Run <code>octo spawn orchestrator</code>, add the prompt below so the agent backfills docs from the real codebase, and review the result. If an existing <code>AGENTS.md</code> or <code>CLAUDE.md</code> was skipped, append the Verification Gates and Autonomy Matrix sections.</span>
+                </p>
+                <div class="code-block">
+                  <div class="code-header">
+                    <span class="code-label">prompt</span>
+                    <button type="button" class="copy-btn" data-copy>
+                      <span class="lang-th">คัดลอก</span>
+                      <span class="lang-en">Copy</span>
+                    </button>
+                  </div>
+                  <pre><code>Inspect the existing codebase (README, package/manifest files, src/, and recent git log -n 15), then fill in BRIEF.md, DESIGN.md, ARCHITECTURE.md, .ai/memory/core.md, and .ai/memory/active-state.md from what actually exists. Do not invent features or unverified behavior. Flag anything unclear as an open question.</code></pre>
+                </div>
               </div>
             </li>
             <li class="workflow-step">

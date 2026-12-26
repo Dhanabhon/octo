@@ -22,6 +22,7 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 ## v0.2: Existing-project ergonomics, tests, and CI
 
 - [ ] Auto-detect verification commands from existing project manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`) during `octo init`
+- [ ] Detect non-empty repositories during `octo init` and provide a ready-to-paste bootstrap prompt so an agent can backfill `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, `core.md`, and `active-state.md` from real code
 - [ ] Safe `--merge` mode for existing `AGENTS.md` and `CLAUDE.md` files without overwriting existing project rules
 - [ ] Preset upgrade path (for example `solo` to `standard` or `full`) that adds new roles and keeps `.ai/config.yaml` in sync
 - [ ] Automated unit and integration test suite (`bun test`) covering core utilities, CLI commands, and edge cases
