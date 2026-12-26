@@ -289,6 +289,22 @@ section + section {
 }
 
 /* Hero / Overview */
+.hero-cover {
+  margin: 0 0 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--bg-subtle);
+}
+
+.hero-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
 .hero h1 {
   margin: 0 0 14px;
   font-size: clamp(2rem, 4vw, 2.75rem);

@@ -1,3 +1,5 @@
+![Octopus — Multi-Agent Project Initializer & Memory Protocol](docs/assets/cover.jpg)
+
 # Octopus (`octo`) v0.1
 
 Lightweight, file-based multi-agent project scaffolder and memory protocol CLI for **Antigravity**, **Claude Code**, and **Codex**.
