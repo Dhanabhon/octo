@@ -2,6 +2,8 @@
 
 Lightweight, file-based multi-agent project scaffolder and memory protocol CLI for **Antigravity**, **Claude Code**, and **Codex**.
 
+📖 **Documentation:** https://dhanabhon.github.io/octo/
+
 - **Zero-runtime:** No agent engine, LLM orchestrator, or web dashboard.
 - **Single source of truth:** Plain Markdown and YAML under `AGENTS.md` and `.ai/`.
 - **Safe by default:** Never overwrites existing files without `--force`.
