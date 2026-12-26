@@ -1,6 +1,6 @@
 ![Octopus: Multi-Agent Project Initializer & Memory Protocol](docs/assets/cover.jpg)
 
-# Octopus (`octo`) v0.1
+# Octopus (`octo`) v0.2
 
 Documentation: https://dhanabhon.github.io/octo/ | Roadmap: [ROADMAP.md](ROADMAP.md)
 
@@ -23,15 +23,15 @@ Picking the name took a quick comparison between Squid and Octopus. Squid was ou
 ## Quick start
 
 ```bash
+# Install globally via Bun
+bun add -g github:Dhanabhon/octo
+octo version
+octo update
+
+# Or run from a local clone
 bun install
 bun run typecheck
-
-# Run directly from source
 bun run src/index.ts --help
-
-# Or link globally as `octo`
-bun link
-octo --help
 ```
 
 ## Commands
@@ -79,6 +79,12 @@ Scans YAML frontmatter in `.ai/handoff/*.md` and `.ai/issues/*.md` and prints:
 
 ### `octo compact`
 Checks the size of `.ai/memory/active-state.md`, prints a compaction prompt for the orchestrator to promote permanent rules into `.ai/memory/core.md` and archive finished work to `.ai/memory/archive/milestone-XX.md`, and copies it to your clipboard.
+
+### `octo version [--no-check] [--json] [--ref <ref>]`
+Prints the installed `octo` version, commit hash, install channel (`bun-global`, `git-checkout`, or `package`), runtime (`bun` or `node`), and checks GitHub for newer commits on `main` (pass `--no-check` for offline output or `octo -v` / `octo --version` for the bare version string).
+
+### `octo update [--check] [--dry-run] [--force] [--ref <ref>]`
+Checks the latest commit and version on `github:Dhanabhon/octo` and updates your installation automatically (`bun add -g github:Dhanabhon/octo#<sha>` for global Bun installs, or `git pull --ff-only` when running from a clean local clone). Use `--check` to inspect without installing or `--dry-run` to preview the command.
 
 ## Scaffolded project layout
 

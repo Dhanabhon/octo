@@ -4,15 +4,19 @@ import { runCompactCommand } from './commands/compact.ts';
 import { runInitCommand } from './commands/init.ts';
 import { runSpawnCommand } from './commands/spawn.ts';
 import { runStatusCommand } from './commands/status.ts';
+import { runUpdateCommand } from './commands/update.ts';
+import { runVersionCommand } from './commands/version.ts';
+import { readCliVersionSync } from './core/version.ts';
 
+const cliVersion = readCliVersionSync();
 const program = new Command();
 
 program
   .name('octo')
   .description(
-    'Octopus (octo) v0.1 — lightweight, file-based multi-agent project scaffolder and memory protocol CLI',
+    `Octopus (octo) v${cliVersion} — lightweight, file-based multi-agent project scaffolder and memory protocol CLI`,
   )
-  .version('0.1.0');
+  .version(cliVersion, '-v, --version', 'Display installed octo version number');
 
 program
   .command('init')
@@ -102,5 +106,35 @@ program
   .action(async () => {
     await runCompactCommand();
   });
+
+program
+  .command('version')
+  .description('Display installed octo version, commit, runtime, and latest GitHub status')
+  .option('--no-check', 'Skip remote GitHub latest-version check')
+  .option('--json', 'Output version details as JSON', false)
+  .option('--ref <ref>', 'Git branch, tag, or commit to check against (default: main)')
+  .action(
+    async (options: { check?: boolean; json?: boolean; ref?: string }) => {
+      await runVersionCommand(options);
+    },
+  );
+
+program
+  .command('update')
+  .description('Update octo to the latest version on GitHub')
+  .option('--check', 'Check if an update is available without installing', false)
+  .option('--dry-run', 'Print the update command without executing it', false)
+  .option('--force', 'Reinstall even if already up to date', false)
+  .option('--ref <ref>', 'Git branch, tag, or commit to update to (default: main)')
+  .action(
+    async (options: {
+      check?: boolean;
+      dryRun?: boolean;
+      force?: boolean;
+      ref?: string;
+    }) => {
+      await runUpdateCommand(options);
+    },
+  );
 
 await program.parseAsync(process.argv);

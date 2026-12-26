@@ -5,9 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-27
 
 ### Added
+- `octo version` (`--no-check`, `--json`, `--ref`, plus `-v / --version`) and `octo update` (`--check`, `--dry-run`, `--force`, `--ref`) commands to inspect installed version/commit metadata and self-update directly from GitHub.
 - Bilingual (Thai/English) GitHub Pages documentation manual under `docs/`.
 - Fresh-session launcher in `octo spawn`: `--run` (via `agy`, `claude`, or `codex` CLI), `--dry-run`, `--raw`, `--model <model>`, optional `default_tool` in `.ai/config.yaml`, and recursion guards (`OCTO_SPAWN_DEPTH`, `OCTO_SPAWN_ROLE`).
 - Persistent role-room continuation flag `octo spawn <role> [--task <id>] --next` plus `1 Role = 1 Chat Room` milestone-compaction workflow across templates and docs.

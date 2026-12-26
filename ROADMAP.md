@@ -28,6 +28,7 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 - [ ] Warn in `octo spawn` when an existing `AGENTS.md` does not yet contain an `octo` Autonomy Matrix or `.ai/` pointer section
 - [x] Add `octo spawn ... --run` for CLI tools (`agy` / `claude` / `codex`) to launch a fresh terminal session directly with the starter prompt
 - [x] Add deterministic file-based queue runner (`octo spawn --auto` / `--dry-run`) dispatching ready tasks by `depends_on` and priority with automatic `code-reviewer` checks and bounded rework retries
+- [x] Add `octo version` and `octo update` commands to inspect installed commit/version status and self-update from GitHub
 - [ ] Preset upgrade path (for example `solo` to `standard` or `full`) that adds new roles and keeps `.ai/config.yaml` in sync
 - [ ] Automated unit and integration test suite (`bun test`) covering core utilities, CLI commands, and edge cases
 - [ ] GitHub Actions CI running typecheck and tests on both Bun and Node.js 22+

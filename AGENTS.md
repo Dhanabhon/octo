@@ -1,18 +1,18 @@
 # Octopus (`octo`) — Agent Rules
 
 ## Purpose
-`octo` v0.1 is a zero-runtime, file-based multi-agent project scaffolder, prompt generator, status scanner, and memory-compaction CLI working across Antigravity, Claude Code, and Codex.
+`octo` v0.2 is a zero-runtime, file-based multi-agent project scaffolder, prompt generator, status scanner, and memory-compaction CLI working across Antigravity, Claude Code, and Codex.
 
 ## Core Constraints
-- Keep v0.1 strictly scoped to 4 commands: `init`, `spawn`, `status`, `compact`.
+- Keep CLI commands focused and minimal: `init`, `spawn`, `status`, `compact`, `version`, `update`.
 - Do NOT add an agent runtime, LLM orchestrator engine, or local web dashboard.
 - Never overwrite existing user project files unless `--force` is explicitly passed.
 - Keep `src/index.ts` runnable directly in both Bun and Node.js 22+ (ESM, explicit `.ts` relative imports, `import type`, no TS `enum` / `namespace` / parameter properties).
 
 ## Layout
 - `src/index.ts` — `commander` CLI entry point.
-- `src/commands/` — `init.ts`, `spawn.ts`, `status.ts`, `compact.ts`.
-- `src/core/` — `config.ts`, `frontmatter.ts`, `launcher.ts`, `memory.ts`, `queue.ts`, `scaffold.ts`.
+- `src/commands/` — `init.ts`, `spawn.ts`, `status.ts`, `compact.ts`, `version.ts`, `update.ts`.
+- `src/core/` — `config.ts`, `frontmatter.ts`, `launcher.ts`, `memory.ts`, `queue.ts`, `scaffold.ts`, `version.ts`.
 - `src/templates/` — Root docs, `config.yaml`, memory files, 9 role prompts, and task/issue/ADR contracts.
 
 ## Conventions

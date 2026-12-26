@@ -2,6 +2,7 @@ import path from 'node:path';
 import * as p from '@clack/prompts';
 import { isValidPreset, PRESETS, PRESET_ROLES, type PresetName } from '../core/config.ts';
 import { scaffoldProject } from '../core/scaffold.ts';
+import { readCliVersionSync } from '../core/version.ts';
 
 export interface InitCommandOptions {
   preset?: string;
@@ -42,7 +43,7 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   const interactive = Boolean(process.stdin.isTTY) && !options.yes;
 
   if (interactive) {
-    p.intro('Octopus (octo) v0.1 — Project Scaffolder');
+    p.intro(`Octopus (octo) v${readCliVersionSync()} — Project Scaffolder`);
 
     if (!options.name) {
       const nameAnswer = await p.text({
