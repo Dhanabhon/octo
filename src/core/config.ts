@@ -30,6 +30,7 @@ export const PRESET_ROLES: Record<PresetName, readonly RoleName[]> = {
     'qa-edge-tester',
     'security-redteam',
     'code-reviewer',
+    'advisor',
   ],
   full: [
     'orchestrator',
@@ -38,9 +39,9 @@ export const PRESET_ROLES: Record<PresetName, readonly RoleName[]> = {
     'qa-edge-tester',
     'security-redteam',
     'code-reviewer',
+    'advisor',
     'architect',
     'devops',
-    'advisor',
   ],
 };
 

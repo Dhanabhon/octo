@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bilingual (Thai/English) GitHub Pages documentation manual under `docs/`.
 - Fresh-session launcher in `octo spawn`: `--run` (via `agy`, `claude`, or `codex` CLI), `--dry-run`, `--raw`, `--model <model>`, optional `default_tool` in `.ai/config.yaml`, and recursion guards (`OCTO_SPAWN_DEPTH`, `OCTO_SPAWN_ROLE`).
 - Persistent role-room continuation flag `octo spawn <role> [--task <id>] --next` plus `1 Role = 1 Chat Room` milestone-compaction workflow across templates and docs.
+- Promoted `advisor` into the `standard` preset (7 roles) and expanded `advisor.md` as a multi-disciplinary consultant, **Domain Specialist** for feature brainstorming, and 1-minute plain-language HITL decision translator.
 
 ## [0.1.0] - 2026-12-26
 

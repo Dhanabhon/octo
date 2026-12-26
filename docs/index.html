@@ -533,13 +533,13 @@ octo spawn coder --task TASK-001 --tool antigravity --run</code></pre>
                 </tr>
                 <tr>
                   <td><code>standard</code></td>
-                  <td>6</td>
-                  <td><code>solo</code> + <code>security-redteam</code>, <code>code-reviewer</code></td>
+                  <td>7</td>
+                  <td><code>solo</code> + <code>security-redteam</code>, <code>code-reviewer</code>, <code>advisor</code></td>
                 </tr>
                 <tr>
                   <td><code>full</code></td>
                   <td>9</td>
-                  <td><code>standard</code> + <code>architect</code>, <code>devops</code>, <code>advisor</code></td>
+                  <td><code>standard</code> + <code>architect</code>, <code>devops</code></td>
                 </tr>
               </tbody>
             </table>
@@ -619,8 +619,8 @@ octo spawn coder --task TASK-001 --tool antigravity --run</code></pre>
                 <tr>
                   <td><code>advisor</code></td>
                   <td>
-                    <span class="lang-th">วิเคราะห์ trade-off, ตัด scope และช่วยเตรียมตัวเลือกสำหรับงานที่ติด <code>hitl_required</code></span>
-                    <span class="lang-en">Analyzes trade-offs, recommends scope cuts, and frames decisions for <code>hitl_required</code> items.</span>
+                    <span class="lang-th">ที่ปรึกษารอบด้านและ <strong>Domain Specialist</strong> ช่วย brainstorm ฟีเจอร์ ตรวจความคุ้มค่า/ตัด scope และสรุปทางเลือก <code>hitl_required</code> ให้อ่านจบใน 1 นาที</span>
+                    <span class="lang-en">Multi-disciplinary consultant and <strong>Domain Specialist</strong> for feature brainstorming, scope sanity checks, and 1-minute plain-language <code>hitl_required</code> decision briefs.</span>
                   </td>
                 </tr>
               </tbody>
@@ -651,10 +651,10 @@ octo spawn coder --task TASK-001 --tool antigravity --run</code></pre>
             />
             <figcaption>
               <span class="lang-th">
-                แผนภาพโครงสร้างที่ <code>octo init</code> สร้างขึ้น: ไฟล์ที่มีอยู่แล้วจะถูกข้ามเสมอเว้นแต่ใส่ <code>--force</code> และคัดลอกเฉพาะ role ของ preset ที่เลือก (<code>solo</code> 4 / <code>standard</code> 6 / <code>full</code> 9)
+                แผนภาพโครงสร้างที่ <code>octo init</code> สร้างขึ้น: ไฟล์ที่มีอยู่แล้วจะถูกข้ามเสมอเว้นแต่ใส่ <code>--force</code> และคัดลอกเฉพาะ role ของ preset ที่เลือก (<code>solo</code> 4 / <code>standard</code> 7 / <code>full</code> 9)
               </span>
               <span class="lang-en">
-                Overview of what <code>octo init</code> scaffolds: existing files are skipped unless <code>--force</code> is passed, and only roles from the selected preset (<code>solo</code> 4 / <code>standard</code> 6 / <code>full</code> 9) are copied.
+                Overview of what <code>octo init</code> scaffolds: existing files are skipped unless <code>--force</code> is passed, and only roles from the selected preset (<code>solo</code> 4 / <code>standard</code> 7 / <code>full</code> 9) are copied.
               </span>
             </figcaption>
           </figure>
@@ -711,6 +711,7 @@ roles:
   - qa-edge-tester
   - security-redteam
   - code-reviewer
+  - advisor
 memory:
   max_lines: 250
   max_tokens: 2000

@@ -42,8 +42,8 @@ Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, an
 | Preset | Included roles |
 | --- | --- |
 | `solo` | `orchestrator`, `coder`, `ux-ui`, `qa-edge-tester` |
-| `standard` | `solo` + `security-redteam`, `code-reviewer` |
-| `full` | `standard` + `architect`, `devops`, `advisor` |
+| `standard` | `solo` + `security-redteam`, `code-reviewer`, `advisor` |
+| `full` | `standard` + `architect`, `devops` |
 
 By default, `octo` skips existing files unless you pass `--force`.
 
@@ -81,7 +81,7 @@ Checks the size of `.ai/memory/active-state.md`, prints a compaction prompt for 
   <img alt="Architecture diagram of files scaffolded by octo init" src="docs/assets/octo-init-diagram.svg">
 </picture>
 
-*Existing files are skipped unless `--force` is passed. Only the roles from the selected preset (`solo`: 4, `standard`: 6, `full`: 9) are copied into `.ai/roles/`.*
+*Existing files are skipped unless `--force` is passed. Only the roles from the selected preset (`solo`: 4, `standard`: 7, `full`: 9) are copied into `.ai/roles/`.*
 
 ```text
 <project>/

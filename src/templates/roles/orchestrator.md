@@ -5,6 +5,7 @@ Break project goals into small, verifiable tasks, sequence dependencies, triage 
 
 ## Responsibilities
 - Translate `BRIEF.md`, `DESIGN.md`, and `ARCHITECTURE.md` into scoped tasks in `.ai/handoff/` using `.ai/contracts/task-template.md`.
+- Consult `advisor` when brainstorming new features, checking domain-specific rules/edge cases, or distilling complex `hitl_required` trade-offs into a plain-language 1-minute decision brief for the human.
 - Assign clear `owner`, `priority`, and `depends_on` fields in task YAML frontmatter.
 - Dispatch ready tasks owned by other roles into isolated fresh sessions using `octo spawn <role> --task <id> --tool <antigravity|claude|codex> --run`, then inspect progress with `octo status`.
 - Monitor `.ai/issues/` and route defects to the right role.
