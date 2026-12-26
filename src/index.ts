@@ -34,9 +34,10 @@ program
 
 program
   .command('spawn <role>')
-  .description('Generate and copy a concise session starter prompt for a role')
+  .description('Generate and copy a session starter or next-task prompt for a role')
   .option('--task <id>', 'Task ID or filename in .ai/handoff/')
   .option('--tool <tool>', 'Target agent tool (antigravity | claude | codex)')
+  .option('--next', 'Generate a compact continuation prompt for an existing role chat room', false)
   .option('--run', 'Launch a fresh session directly via agy, claude, or codex CLI', false)
   .option('--dry-run', 'Print the launch command and prompt without executing (use with --run)', false)
   .option('--raw', 'Print only the prompt to stdout without copying to clipboard', false)
@@ -47,6 +48,7 @@ program
       options: {
         task?: string;
         tool?: string;
+        next?: boolean;
         run?: boolean;
         dryRun?: boolean;
         raw?: boolean;

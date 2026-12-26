@@ -17,7 +17,7 @@ Preset: `{{PRESET}}`
 2. **Execute:** Stay within scope and honor the Autonomy Matrix below.
 3. **Verify:** Run Verification Gates before moving any task to `review` or `done`.
 4. **End:** Update task/issue YAML frontmatter (`status`, `updated_at`), record concise handoff notes, and update `.ai/memory/active-state.md`.
-5. **Stop at role boundary (One Role = One Session):** Never continue into another role's task in the same context window. End the session with the exact `octo spawn <role> --task <id>` command for the human to paste into a new chat/session.
+5. **Stop at role boundary (`1 Role = 1 Chat Room`):** Keep one dedicated context window per role. Never execute another role's task in your current chat; end with `octo spawn <role> --task <id>` (new role room) or `octo spawn <role> --task <id> --next` (existing role room). Compact memory (`octo compact` + chat `/compact` or room reset) per milestone.
 
 ## Verification Gates
 Run before marking any task `review` or `done`:

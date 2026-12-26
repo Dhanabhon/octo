@@ -385,17 +385,21 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
 
           <article class="command-block">
             <h3 class="command-sig">
-              <code>octo spawn &lt;role&gt; [--task &lt;id&gt;] [--tool antigravity|claude|codex] [--run] [--dry-run] [--raw] [--model &lt;model&gt;]</code>
+              <code>octo spawn &lt;role&gt; [--task &lt;id&gt;] [--tool antigravity|claude|codex] [--next] [--run] [--dry-run] [--raw] [--model &lt;model&gt;]</code>
             </h3>
             <p>
               <span class="lang-th">
-                ตรวจว่ามีไฟล์ <code>.ai/roles/&lt;role&gt;.md</code> อยู่จริง (และหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อใส่ <code>--task</code>) จากนั้นพิมพ์ session starter prompt ออกทาง <code>stdout</code> แล้วคัดลอกลง clipboard หรือใช้ <code>--run</code> เพื่อเปิด session ใหม่แยกขาดผ่าน CLI ของ <code>agy</code>, <code>claude</code> หรือ <code>codex</code> ได้ทันที
+                ตรวจว่ามีไฟล์ <code>.ai/roles/&lt;role&gt;.md</code> อยู่จริง (และหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อใส่ <code>--task</code>) แล้วพิมพ์ prompt ออกทาง <code>stdout</code> พร้อมคัดลอกลง clipboard ใช้ครั้งแรกเพื่อเปิดห้องแชตประจำบทบาท (<code>1 Role = 1 Chat Room</code>), เติม <code>--next</code> เมื่อส่งงานถัดไปเข้าห้องบทบาทเดิม, หรือใช้ <code>--run</code> เพื่อเปิด session CLI แยกขาดผ่าน <code>agy</code>, <code>claude</code> หรือ <code>codex</code>
               </span>
               <span class="lang-en">
-                Checks that <code>.ai/roles/&lt;role&gt;.md</code> exists (along with <code>.ai/handoff/&lt;task&gt;.md</code> if <code>--task</code> is set), prints a session starter prompt to <code>stdout</code>, and copies it to your clipboard. Add <code>--run</code> to launch a fresh isolated session directly via <code>agy</code>, <code>claude</code>, or <code>codex</code>.
+                Checks that <code>.ai/roles/&lt;role&gt;.md</code> exists (along with <code>.ai/handoff/&lt;task&gt;.md</code> if <code>--task</code> is set), prints a prompt to <code>stdout</code>, and copies it to your clipboard. Run it once to open a dedicated role chat room (<code>1 Role = 1 Chat Room</code>), add <code>--next</code> for follow-up tasks in that same role room, or add <code>--run</code> to launch an isolated CLI session via <code>agy</code>, <code>claude</code>, or <code>codex</code>.
               </span>
             </p>
             <ul>
+              <li>
+                <span class="lang-th"><code>--next</code> สร้าง prompt สั้นให้อ่าน <code>.ai/memory/active-state.md</code> + ไฟล์ task ล่าสุดและซิงก์ Git บน <code>main</code> โดยไม่ต้องย้ำกติกาเริ่มต้นยาว ๆ ในห้องเดิม (ไม่ใช้ร่วมกับ <code>--run</code>)</span>
+                <span class="lang-en"><code>--next</code> outputs a short continuation prompt that re-reads <code>.ai/memory/active-state.md</code> and the next task while syncing Git on <code>main</code>, ideal for persistent role rooms (cannot be combined with <code>--run</code>).</span>
+              </li>
               <li>
                 <span class="lang-th">ดึงคำสั่ง Verification Gates จาก <code>.ai/config.yaml</code> มาใส่ใน prompt และรองรับ <code>default_tool</code> (ตัวเลือก) เพื่อไม่ต้องพิมพ์ <code>--tool</code> ซ้ำ</span>
                 <span class="lang-en">Pulls configured Verification Gate commands from <code>.ai/config.yaml</code>, with an optional <code>default_tool</code> setting.</span>
@@ -412,10 +416,6 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
                 <span class="lang-th">ป้องกันการเรียกซ้อนอัตโนมัติ: มีเฉพาะ <code>orchestrator</code> ที่เรียก <code>--run</code> เปิด session ลูกได้ (จำกัดความลึกไม่เกิน <code>2</code>)</span>
                 <span class="lang-en">Includes recursion guards: only <code>orchestrator</code> may invoke nested <code>--run</code> calls, capped at depth <code>2</code>.</span>
               </li>
-              <li>
-                <span class="lang-th">ข้อความแจ้งสถานะ clipboard จะเขียนลง <code>stderr</code> เพื่อให้ pipe <code>stdout</code> ไปใช้ต่อได้สะอาด</span>
-                <span class="lang-en">Clipboard confirmation and warnings go to <code>stderr</code> so <code>stdout</code> remains pure prompt text.</span>
-              </li>
             </ul>
             <div class="code-block">
               <div class="code-header">
@@ -427,6 +427,7 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
               </div>
               <pre><code>octo spawn orchestrator
 octo spawn coder --task TASK-001 --tool claude
+octo spawn coder --task TASK-002 --tool claude --next
 octo spawn coder --task TASK-001 --tool codex --run --dry-run
 octo spawn coder --task TASK-001 --tool antigravity --run</code></pre>
             </div>
@@ -952,8 +953,8 @@ updated_at: 2026-12-26T17:45:00+07:00
                   <span class="lang-en">Start sessions with <code>octo spawn</code></span>
                 </p>
                 <p>
-                  <span class="lang-th">แยก <strong>session ใหม่</strong> ตามบทบาท (1 Role = 1 Fresh Session) เพื่อให้ context window ไม่ปนกัน รัน <code>octo spawn coder --task TASK-001 --tool codex --run</code> เพื่อให้เปิด session CLI แยกอัตโนมัติ (เหมาะให้ <code>orchestrator</code> สั่งเอง) หรือไม่ใส่ <code>--run</code> เพื่อ copy ไปวางในแชตใหม่เอง</span>
-                  <span class="lang-en">Run each role in a <strong>fresh session</strong> (1 Role = 1 Fresh Session) to keep context windows isolated. Pass <code>--run</code> (e.g. <code>octo spawn coder --task TASK-001 --tool codex --run</code>) to launch an isolated CLI session automatically, or omit <code>--run</code> to copy and paste into a new chat manually.</span>
+                  <span class="lang-th">แยกห้องแชตประจำตำแหน่งตามบทบาท (<strong>1 Role = 1 Chat Room</strong> เช่น ห้อง Coder, ห้อง Code Reviewer, ห้อง QA) เพื่อไม่ให้ context ข้ามบทบาทปนกันและไม่ให้ sidebar รก เปิดห้องครั้งแรกด้วย <code>octo spawn coder --task TASK-001</code> ส่วนงานถัดไปในห้องเดิมให้เติม <code>--next</code> (หรือใช้ <code>--run</code> เมื่อต้องการให้เปิด session CLI แยกอัตโนมัติ)</span>
+                  <span class="lang-en">Keep one dedicated chat room per role (<strong>1 Role = 1 Chat Room</strong>, such as Coder, Code Reviewer, QA) so roles stay isolated without cluttering your sidebar. Open a role room with <code>octo spawn coder --task TASK-001</code>, use <code>--next</code> for subsequent tasks in that same room, or pass <code>--run</code> to launch an isolated CLI session automatically.</span>
                 </p>
               </div>
             </li>
@@ -976,8 +977,8 @@ updated_at: 2026-12-26T17:45:00+07:00
                   <span class="lang-en">Compact memory with <code>octo compact</code></span>
                 </p>
                 <p>
-                  <span class="lang-th">เมื่อ <code>active-state.md</code> ใกล้เกิน 250 บรรทัด ให้รัน <code>octo compact</code> เพื่อโปรโมตข้อตัดสินใจถาวรไป <code>core.md</code> และเก็บประวัติเข้า <code>archive/</code></span>
-                  <span class="lang-en">When <code>active-state.md</code> approaches 250 lines, run <code>octo compact</code> to promote durable rules to <code>core.md</code> and archive finished work.</span>
+                  <span class="lang-th">เมื่อจบ 1 milestone หรือเมื่อ <code>active-state.md</code> ใกล้เกิน 250 บรรทัด ให้รัน <code>octo compact</code> เพื่อโปรโมตข้อตัดสินใจถาวรไป <code>core.md</code> และเก็บประวัติเข้า <code>archive/</code> จากนั้นค่อยกด <code>/compact</code> ในห้องแชต (หรือรีเซ็ตห้องประจำตำแหน่งใหม่รอบละครั้งต่อ milestone)</span>
+                  <span class="lang-en">At the end of a milestone or when <code>active-state.md</code> approaches 250 lines, run <code>octo compact</code> to promote durable rules to <code>core.md</code> and archive finished work, then run <code>/compact</code> in your role chats (or reset each role room once per milestone).</span>
                 </p>
               </div>
             </li>

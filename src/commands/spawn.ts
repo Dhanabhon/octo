@@ -22,6 +22,7 @@ import {
 export interface SpawnCommandOptions {
   task?: string;
   tool?: string;
+  next?: boolean;
   run?: boolean;
   dryRun?: boolean;
   raw?: boolean;
@@ -57,6 +58,139 @@ async function listAvailableRoles(cwd: string): Promise<string[]> {
   }
 }
 
+function buildStarterPrompt(params: {
+  role: string;
+  roleRelativePath: string;
+  projectLabel: string;
+  taskRelativePath: string | null;
+  verificationCommands: string[];
+  resolvedTool?: ToolName;
+}): string {
+  const {
+    role,
+    roleRelativePath,
+    projectLabel,
+    taskRelativePath,
+    verificationCommands,
+    resolvedTool,
+  } = params;
+
+  const readList: string[] = [];
+  if (resolvedTool === 'claude') {
+    readList.push('- `CLAUDE.md`');
+  }
+  readList.push(
+    '- `AGENTS.md`',
+    `- \`${roleRelativePath}\``,
+    '- `.ai/memory/core.md`',
+    '- `.ai/memory/active-state.md`',
+  );
+  if (taskRelativePath) {
+    readList.push(`- \`${taskRelativePath}\``);
+  }
+
+  const lines: string[] = [
+    `You are acting as the **${role}** agent for **${projectLabel}**.`,
+    '',
+    'Read these files first:',
+    ...readList,
+    '',
+    'Operating rules:',
+    '- Follow the Autonomy Matrix in `AGENTS.md` (🟢 Autonomous / 🟡 Inform / 🔴 HITL Required).',
+    '- Stop immediately and set `status: hitl_required` before any 🔴 action (DB schema/migrations, deleting real data/critical files, handling secrets/API keys, production deploys).',
+  ];
+
+  if (verificationCommands.length > 0) {
+    lines.push(
+      `- Run verification gate(s) before marking any task \`review\` or \`done\`: ${verificationCommands.map((cmd) => `\`${cmd}\``).join(', ')}.`,
+    );
+  } else {
+    lines.push('- Run all Verification Gates defined in `AGENTS.md` before handoff.');
+  }
+
+  if (taskRelativePath) {
+    lines.push(
+      `- Work strictly within the scope of \`${taskRelativePath}\` and record concise progress/output in its Handoff Notes.`,
+    );
+  }
+
+  if (role === 'orchestrator') {
+    lines.push(
+      '- **One role per context window:** Never execute tasks owned by another role in this chat. Dispatch ready tasks via `octo spawn <role> --task <id> --run`, or print `octo spawn <role> --task <id> [--next]` for the human to paste into that role\'s dedicated chat room.',
+    );
+  } else {
+    lines.push(
+      `- **One role per context window:** Stay strictly in the \`${role}\` role. Do NOT call \`octo spawn --run\` or execute tasks owned by other roles in this chat; stop at handoff and note the next role/task.`,
+    );
+  }
+
+  lines.push(
+    '- At task end, update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (keep under 250 lines).',
+  );
+
+  if (resolvedTool) {
+    lines.push('', TOOL_HINTS[resolvedTool]);
+  }
+
+  return lines.join('\n');
+}
+
+function buildNextPrompt(params: {
+  role: string;
+  projectLabel: string;
+  taskRelativePath: string | null;
+  verificationCommands: string[];
+  resolvedTool?: ToolName;
+}): string {
+  const { role, projectLabel, taskRelativePath, verificationCommands, resolvedTool } = params;
+
+  const header = taskRelativePath
+    ? `Continue as the **${role}** agent for **${projectLabel}** on \`${taskRelativePath}\`.`
+    : `Continue as the **${role}** agent for **${projectLabel}**.`;
+
+  const readList: string[] = ['- `.ai/memory/active-state.md`'];
+  if (taskRelativePath) {
+    readList.push(`- \`${taskRelativePath}\``);
+  } else {
+    readList.push('- `.ai/handoff/` (run `octo status` to inspect tasks, HITL queue, and memory health)');
+  }
+
+  const lines: string[] = [
+    header,
+    '',
+    'Re-read updated state before acting:',
+    ...readList,
+    '',
+    'Checklist:',
+    '- Sync with the latest Git state (`git status` / `git checkout main`) before starting or switching branches for this task.',
+    `- Stay strictly in the \`${role}\` role (\`1 Role = 1 Chat Room\`); stop at handoff and set \`status: hitl_required\` before any 🔴 action.`,
+  ];
+
+  if (verificationCommands.length > 0) {
+    lines.push(
+      `- Run verification gate(s) before marking \`review\` or \`done\`: ${verificationCommands.map((cmd) => `\`${cmd}\``).join(', ')}.`,
+    );
+  } else {
+    lines.push('- Run all Verification Gates defined in `AGENTS.md` before handoff.');
+  }
+
+  if (taskRelativePath) {
+    lines.push(
+      `- Update \`${taskRelativePath}\` (\`status\`, \`updated_at\`, concise Handoff Notes) and \`.ai/memory/active-state.md\` (<250 lines).`,
+    );
+  } else {
+    lines.push(
+      '- Update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (<250 lines), then output the next `octo spawn <role> --task <id> --next` command.',
+    );
+  }
+
+  if (resolvedTool) {
+    lines.push('', TOOL_HINTS[resolvedTool]);
+  }
+
+  return lines.join('\n');
+}
+
 export async function runSpawnCommand(
   roleInput: string,
   options: SpawnCommandOptions = {},
@@ -72,6 +206,14 @@ export async function runSpawnCommand(
 
   if (options.dryRun && !options.run) {
     console.error('--dry-run requires --run.');
+    process.exitCode = 1;
+    return;
+  }
+
+  if (options.next && options.run) {
+    console.error(
+      '--next cannot be combined with --run (use --next to paste into an existing role chat, or --run to launch a fresh CLI session).',
+    );
     process.exitCode = 1;
     return;
   }
@@ -157,64 +299,22 @@ export async function runSpawnCommand(
       ? config.verification.commands
       : [];
 
-  const readList: string[] = [];
-  if (resolvedTool === 'claude') {
-    readList.push('- `CLAUDE.md`');
-  }
-  readList.push(
-    '- `AGENTS.md`',
-    `- \`${roleRelativePath}\``,
-    '- `.ai/memory/core.md`',
-    '- `.ai/memory/active-state.md`',
-  );
-  if (taskRelativePath) {
-    readList.push(`- \`${taskRelativePath}\``);
-  }
-
-  const lines: string[] = [
-    `You are acting as the **${role}** agent for **${projectLabel}**.`,
-    '',
-    'Read these files first:',
-    ...readList,
-    '',
-    'Operating rules:',
-    '- Follow the Autonomy Matrix in `AGENTS.md` (🟢 Autonomous / 🟡 Inform / 🔴 HITL Required).',
-    '- Stop immediately and set `status: hitl_required` before any 🔴 action (DB schema/migrations, deleting real data/critical files, handling secrets/API keys, production deploys).',
-  ];
-
-  if (verificationCommands.length > 0) {
-    lines.push(
-      `- Run verification gate(s) before marking any task \`review\` or \`done\`: ${verificationCommands.map((cmd) => `\`${cmd}\``).join(', ')}.`,
-    );
-  } else {
-    lines.push('- Run all Verification Gates defined in `AGENTS.md` before handoff.');
-  }
-
-  if (taskRelativePath) {
-    lines.push(
-      `- Work strictly within the scope of \`${taskRelativePath}\` and record progress/output in its Handoff Notes.`,
-    );
-  }
-
-  if (role === 'orchestrator') {
-    lines.push(
-      '- **One role per session:** Never execute tasks owned by another role in this context window. Dispatch ready tasks into fresh isolated sessions via `octo spawn <role> --task <id> --tool <antigravity|claude|codex> --run`, or print the handoff command for manual execution / HITL review.',
-    );
-  } else {
-    lines.push(
-      `- **One role per session:** Stay strictly in the \`${role}\` role. Do NOT call \`octo spawn --run\` or execute tasks owned by other roles in this context window; stop at handoff and note the next role/task.`,
-    );
-  }
-
-  lines.push(
-    '- At session end, update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (keep under 250 lines).',
-  );
-
-  if (resolvedTool) {
-    lines.push('', TOOL_HINTS[resolvedTool]);
-  }
-
-  const prompt = lines.join('\n');
+  const prompt = options.next
+    ? buildNextPrompt({
+        role,
+        projectLabel,
+        taskRelativePath,
+        verificationCommands,
+        resolvedTool,
+      })
+    : buildStarterPrompt({
+        role,
+        roleRelativePath,
+        projectLabel,
+        taskRelativePath,
+        verificationCommands,
+        resolvedTool,
+      });
 
   if (options.run && resolvedTool) {
     const plan = buildLaunchPlan({
@@ -267,7 +367,15 @@ export async function runSpawnCommand(
 
   try {
     await clipboard.write(prompt);
-    console.error('\n[octo] Starter prompt copied to clipboard. Open a NEW session/chat and paste it.');
+    if (options.next) {
+      console.error(
+        `\n[octo] Next-task prompt copied to clipboard. Paste it into your existing "${role}" role chat.`,
+      );
+    } else {
+      console.error(
+        `\n[octo] Starter prompt copied to clipboard. Paste it into your "${role}" role chat (1 Role = 1 Chat Room).`,
+      );
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error(`\n[octo] Warning: could not copy to clipboard (${message}).`);
