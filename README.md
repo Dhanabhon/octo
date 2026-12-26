@@ -15,7 +15,7 @@ I had no interest in building another agent runtime or competing with existing f
 Picking the name took a quick comparison between Squid and Octopus. Squid was out immediately because of Squid Proxy. Octopus fit better anyway. An octopus has a central brain keeping track of the whole picture while independent nerve clusters run its eight arms in parallel, which is roughly how a human or orchestrator coordinates separate agent sessions. The cover mascot wearing a Thai *chada* came later, when I wanted a cute, minimal Japanese-style character that still looks clearly Thai.
 
 > [!NOTE]
-> I built `octo` around my own workflow and pain points, not as a claim to the best way to run AI agents. If a plain file-based setup fits how you work, feel free to fork or adapt it to your own repos.
+> I (Tom) built `octo` around my own workflow and pain points, not as a claim to the best way to run AI agents. If a plain file-based setup fits how you work, feel free to fork or adapt it to your own repos.
 
 ## Requirements
 - [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
