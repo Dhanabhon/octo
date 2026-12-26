@@ -4,11 +4,19 @@
 
 Lightweight, file-based multi-agent project scaffolder and memory protocol CLI for **Antigravity**, **Claude Code**, and **Codex**.
 
-📖 **Documentation:** https://dhanabhon.github.io/octo/
+📖 **Documentation:** https://dhanabhon.github.io/octo/ | **Roadmap:** [ROADMAP.md](ROADMAP.md)
 
 - **Zero-runtime:** No agent engine, LLM orchestrator, or web dashboard.
 - **Single source of truth:** Plain Markdown and YAML under `AGENTS.md` and `.ai/`.
 - **Safe by default:** Never overwrites existing files without `--force`.
+
+## Why I built octo
+
+Every time I started a new project with AI coding tools, I hit the same routine. I would hash out an idea in Gemini, ChatGPT, or Claude, ask for a handoff prompt, and carry it into Antigravity, Claude Code, or Codex. Once work split across sessions, I kept re-explaining the same roles (orchestrator, coder, UX/UI, QA, security, DevOps) from scratch. If a chat ran long or I switched tools halfway through, the shared context broke because none of those tools share memory with each other.
+
+I had no interest in building another agent runtime or competing with existing frameworks. I wanted something smaller: plain Markdown and YAML files checked into the repo, plus a tiny CLI to scaffold and check them. Keeping state in files means I can switch tools mid-project and pick up where I left off.
+
+Picking the name took a quick comparison between Squid and Octopus. Squid was out immediately because of Squid Proxy. Octopus fit better anyway. An octopus has a central brain keeping track of the whole picture while independent nerve clusters run its eight arms in parallel, which is roughly how a human or orchestrator coordinates separate agent sessions. The cover mascot wearing a Thai *chada* came later, when I wanted a cute, minimal Japanese-style character that still looks clearly Thai.
 
 ## Requirements
 - [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.

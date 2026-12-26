@@ -1,0 +1,55 @@
+# Roadmap
+
+This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0` to `v1.0.0`.
+
+## Guiding principles
+
+- **Zero-runtime:** `octo` is a file-based scaffolder, prompt generator, status scanner, and memory-compaction helper. It stays out of the execution loop.
+- **File-based single source of truth:** All rules, task state, issues, ADRs, and memory live in plain Markdown and YAML under `AGENTS.md` and `.ai/`.
+- **Safe by default:** Existing user project files are never overwritten without explicit intent (`--force` or a dedicated merge mode).
+- **Cross-tool portability:** Work cleanly with Antigravity, Claude Code, and Codex so you can switch tools mid-project without losing context.
+
+## v0.1.0 (Shipped)
+
+- [x] Four MVP commands: `init`, `spawn`, `status`, and `compact`
+- [x] Three role presets (`solo`, `standard`, `full`) and 9 role prompts
+- [x] Root docs (`AGENTS.md`, 1-line `CLAUDE.md` pointer, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`) and `.ai/` workspace structure
+- [x] YAML frontmatter contracts for tasks, issues, and ADRs
+- [x] Autonomy Matrix (`Autonomous` / `Inform` / `HITL Required`) and Verification Gates
+- [x] Direct ESM execution in both Bun and Node.js 22+
+- [x] Bilingual GitHub Pages manual (`docs/`) and `CHANGELOG.md`
+
+## v0.2: Existing-project ergonomics, tests, and CI
+
+- [ ] Auto-detect verification commands from existing project manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`) during `octo init`
+- [ ] Safe `--merge` mode for existing `AGENTS.md` and `CLAUDE.md` files without overwriting existing project rules
+- [ ] Preset upgrade path (for example `solo` to `standard` or `full`) that adds new roles and keeps `.ai/config.yaml` in sync
+- [ ] Automated unit and integration test suite (`bun test`) covering core utilities, CLI commands, and edge cases
+- [ ] GitHub Actions CI running typecheck and tests on both Bun and Node.js 22+
+
+## v0.3: Workflow quality-of-life and diagnostics
+
+- [ ] `octo new task|issue|adr` to generate numbered files (`TASK-XXX.md`, `ISSUE-XXX.md`, `ADR-XXX.md`) with timestamps and owner pre-filled
+- [ ] Dependency-aware `octo status` highlighting ready tasks vs. dependency-blocked tasks
+- [ ] `--hitl` and `--json` output flags for `octo status`
+- [ ] `octo doctor` to validate YAML frontmatter, broken `depends_on` references, config-vs-file role mismatches, and `CLAUDE.md` pointer integrity
+
+## v0.4: Distribution and team reuse
+
+- [ ] Publish to npm for one-command `bunx` / `npx` usage with a portable Node/Bun entrypoint
+- [ ] Automated GitHub Releases driven by git tags
+- [ ] Support for custom/team template and role overrides
+
+## Graduation criteria for v1.0.0
+
+`octo` moves to `v1.0.0` when the protocol and tooling prove stable in real use, not based on feature count alone:
+
+1. **Frozen contracts:** `.ai/config.yaml`, YAML frontmatter schemas (`task`, `issue`, `adr`), and core CLI flags are stable (`version: "1.0"` with a clear `0.x` migration path).
+2. **Real-world dogfooding:** Used across 3 to 5 real projects (both greenfield and existing private/internal projects) with Antigravity, Claude Code, and Codex through full `init` -> `spawn` -> `hitl_required` -> `status` -> `compact` cycles.
+3. **Reliability and CI:** Cross-platform automated test suite passing in CI on both Bun and Node.js 22+.
+4. **Distribution and docs:** Single-command install works out of the box, and `README.md`, `CHANGELOG.md`, and the GitHub Pages manual match actual behavior.
+
+## Non-goals
+
+- Building a built-in LLM orchestrator or agent runtime loop
+- Running a local web dashboard server
