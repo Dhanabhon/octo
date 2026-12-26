@@ -24,7 +24,7 @@ Run before marking any task `review` or `done`:
 
 {{VERIFICATION_COMMANDS}}
 
-Report the exact command output. If a check cannot be run, note why explicitly in the handoff file and leave the task in `blocked` or `in_progress`.
+Summarize each command's exit code and pass/fail counts in Handoff Notes. Redirect verbose raw logs to local ignored `.ai/handoff/verification-*.txt` files instead of pasting long transcripts into `TASK-*.md`. If a check cannot be run, note why explicitly in the handoff file and leave the task in `blocked` or `in_progress`.
 
 ## Autonomy Matrix
 - 🟢 **Autonomous (No approval needed):** Reading files, coding in feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`.
@@ -33,6 +33,8 @@ Report the exact command output. If a check cannot be run, note why explicitly i
 
 ## Memory Hygiene
 - Keep `.ai/memory/active-state.md` concise and under **250 lines (~2,000 tokens)**.
+- Prune verbose details of already-`done` tasks out of `Current Focus` so working memory stays focused on in-flight work and blockers.
+- Keep Handoff Notes in `.ai/handoff/TASK-*.md` under ~150 lines (store raw terminal logs in `.ai/handoff/verification-*.txt`).
 - Check health with `octo status`.
 - When approaching limits, run `octo compact` to promote permanent decisions to `.ai/memory/core.md` and archive completed items to `.ai/memory/archive/`.
 

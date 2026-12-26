@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fresh-session launcher in `octo spawn`: `--run` (via `agy`, `claude`, or `codex` CLI), `--dry-run`, `--raw`, `--model <model>`, optional `default_tool` in `.ai/config.yaml`, and recursion guards (`OCTO_SPAWN_DEPTH`, `OCTO_SPAWN_ROLE`).
 - Persistent role-room continuation flag `octo spawn <role> [--task <id>] --next` plus `1 Role = 1 Chat Room` milestone-compaction workflow across templates and docs.
 - Promoted `advisor` into the `standard` preset (7 roles) and expanded `advisor.md` as a multi-disciplinary consultant, **Domain Specialist** for feature brainstorming, and 1-minute plain-language HITL decision translator.
+- Deterministic file-based Auto-Queue Runner in `octo spawn --auto`: resolves ready `.ai/handoff/` tasks by `depends_on` and priority, dispatches isolated CLI sessions (`agy`, `claude`, `codex`), runs automatic `code-reviewer` checks with bounded rework retries (`--max-retries`, `--max-tasks`, `--no-review`, `--advise-hitl`), and previews dependency plans via `octo spawn --auto --dry-run`.
+- Context and memory anti-bloat hygiene: scaffolded `.ai/.gitignore` (ignoring `handoff/*.txt` and `handoff/*.log`), tightened prompts/templates to keep `TASK-*.md` Handoff Notes under ~150 lines with raw logs redirected to `verification-*.txt`, and added pruning guidance for already-`done` tasks in `.ai/memory/active-state.md`.
 
 ## [0.1.0] - 2026-12-26
 

@@ -17,7 +17,7 @@ Why this task exists and what area of the codebase it affects.
 - [ ] Criterion 2
 
 ## Verification
-- Commands run and observed results.
+- Commands run, exit codes, and pass/fail counts (save verbose raw logs to `.ai/handoff/verification-XXX.txt`, not inline).
 
 ## Handoff Notes
-- Summary of changes, open questions, risks, and next owner.
+- Concise summary of changes (<150 lines), open questions, risks, and next owner.

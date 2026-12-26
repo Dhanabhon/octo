@@ -47,8 +47,10 @@ Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, an
 
 By default, `octo` skips existing files unless you pass `--force`.
 
-### `octo spawn <role> [--task <id>] [--tool antigravity|claude|codex] [--next] [--run] [--dry-run] [--raw] [--model <model>]`
-Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a prompt to `stdout`, and copies it to your clipboard. Keep one dedicated chat room per role (`1 Role = 1 Context Window`): run `octo spawn` once to open a role's chat room, pass `--next` for follow-up tasks in that same role room, and compact/reset per milestone with `octo compact`. You can also pass `--run` to launch an isolated CLI session directly via `agy`, `claude`, or `codex`.
+### `octo spawn [role] [--task <id>] [--tool antigravity|claude|codex] [--next] [--run] [--auto] [--dry-run] [--raw] [--model <model>]`
+Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a prompt to `stdout`, and copies it to your clipboard. Keep one dedicated chat room per role (`1 Role = 1 Context Window`): run `octo spawn` once to open a role's chat room, pass `--next` for follow-up tasks in that same role room, and compact/reset per milestone with `octo compact`.
+
+For automated CLI runs, pass `--run` to launch one isolated CLI session via `agy`, `claude`, or `codex`, or pass `--auto` to run ready `.ai/handoff/` tasks in dependency and priority order with automatic `code-reviewer` gates and bounded rework retries (`--max-retries`, default `2`; `--max-tasks`, default `20`; `--no-review` to skip review; `--advise-hitl` to append a 1-minute `advisor` decision brief when a task hits `hitl_required`).
 
 ```bash
 # Open a dedicated role chat room (first task)
@@ -60,9 +62,13 @@ octo spawn coder --task TASK-002 --tool claude --next
 # Launch a fresh isolated CLI session directly (or preview with --dry-run)
 octo spawn coder --task TASK-001 --tool codex --run --dry-run
 octo spawn coder --task TASK-001 --tool antigravity --run
+
+# Preview or run the deterministic task queue (todo -> code-reviewer -> done)
+octo spawn --auto --dry-run
+octo spawn --auto --tool codex
 ```
 
-Pass `--raw` to print only the prompt to `stdout` without touching the clipboard, or `--model <model>` to forward a model override when using `--run`. (`--next` is for pasting into an existing role chat and cannot be combined with `--run`.) Set an optional `default_tool` in `.ai/config.yaml` (`antigravity`, `claude`, or `codex`) to avoid repeating `--tool`. Nested `--run` calls are blocked for non-orchestrator roles and capped at depth `2`.
+Pass `--raw` to print only the prompt to `stdout` without touching the clipboard, or `--model <model>` to forward a model override when using `--run` or `--auto`. (`--next` is for pasting into an existing role chat and cannot be combined with `--run` or `--auto`.) Set an optional `default_tool` in `.ai/config.yaml` (`antigravity`, `claude`, or `codex`) to avoid repeating `--tool`. Nested `--run` and `--auto` calls are blocked for non-orchestrator roles and capped at depth `2`.
 
 ### `octo status`
 Scans YAML frontmatter in `.ai/handoff/*.md` and `.ai/issues/*.md` and prints:
@@ -91,6 +97,7 @@ Checks the size of `.ai/memory/active-state.md`, prints a compaction prompt for 
 ├── DESIGN.md
 ├── ARCHITECTURE.md
 └── .ai/
+    ├── .gitignore
     ├── config.yaml
     ├── memory/
     │   ├── core.md

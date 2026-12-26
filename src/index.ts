@@ -33,26 +33,56 @@ program
   });
 
 program
-  .command('spawn <role>')
-  .description('Generate and copy a session starter or next-task prompt for a role')
+  .command('spawn [role]')
+  .description(
+    'Generate a role starter/continuation prompt, launch a CLI session, or auto-run ready tasks',
+  )
   .option('--task <id>', 'Task ID or filename in .ai/handoff/')
   .option('--tool <tool>', 'Target agent tool (antigravity | claude | codex)')
   .option('--next', 'Generate a compact continuation prompt for an existing role chat room', false)
   .option('--run', 'Launch a fresh session directly via agy, claude, or codex CLI', false)
-  .option('--dry-run', 'Print the launch command and prompt without executing (use with --run)', false)
+  .option(
+    '--auto',
+    'Automatically dispatch ready .ai/handoff/ tasks in dependency and priority order',
+    false,
+  )
+  .option(
+    '--dry-run',
+    'Preview launch command(s) or auto-queue execution plan without running',
+    false,
+  )
   .option('--raw', 'Print only the prompt to stdout without copying to clipboard', false)
-  .option('--model <model>', 'Optional model override passed through when using --run')
+  .option('--model <model>', 'Optional model override passed through when using --run or --auto')
+  .option(
+    '--max-tasks <count>',
+    'Max task/review dispatches in one --auto run (default: 20)',
+  )
+  .option(
+    '--max-retries <count>',
+    'Max rework retries when code-reviewer returns a task to in_progress (default: 2)',
+  )
+  .option('--no-review', 'Skip automatic code-reviewer dispatch in --auto mode')
+  .option(
+    '--advise-hitl',
+    'Run advisor to append a 1-minute decision brief when a task hits hitl_required in --auto mode',
+    false,
+  )
   .action(
     async (
-      role: string,
+      role: string | undefined,
       options: {
         task?: string;
         tool?: string;
         next?: boolean;
         run?: boolean;
+        auto?: boolean;
         dryRun?: boolean;
         raw?: boolean;
         model?: string;
+        maxTasks?: string;
+        maxRetries?: string;
+        review?: boolean;
+        adviseHitl?: boolean;
       },
     ) => {
       await runSpawnCommand(role, options);

@@ -7,7 +7,7 @@ Break project goals into small, verifiable tasks, sequence dependencies, triage 
 - Translate `BRIEF.md`, `DESIGN.md`, and `ARCHITECTURE.md` into scoped tasks in `.ai/handoff/` using `.ai/contracts/task-template.md`.
 - Consult `advisor` when brainstorming new features, checking domain-specific rules/edge cases, or distilling complex `hitl_required` trade-offs into a plain-language 1-minute decision brief for the human.
 - Assign clear `owner`, `priority`, and `depends_on` fields in task YAML frontmatter.
-- Dispatch ready tasks owned by other roles into isolated fresh sessions using `octo spawn <role> --task <id> --tool <antigravity|claude|codex> --run`, then inspect progress with `octo status`.
+- Dispatch ready tasks owned by other roles via `octo spawn --auto` (deterministic dependency/review queue) or `octo spawn <role> --task <id> --tool <antigravity|claude|codex> --run`, then inspect progress with `octo status`.
 - Monitor `.ai/issues/` and route defects to the right role.
 - Triage `hitl_required` items with a concise decision prompt for the human.
 - Execute memory compaction (`octo compact`): promote permanent decisions to `.ai/memory/core.md`, archive completed items to `.ai/memory/archive/`, and trim `.ai/memory/active-state.md` under 250 lines.

@@ -385,20 +385,24 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
 
           <article class="command-block">
             <h3 class="command-sig">
-              <code>octo spawn &lt;role&gt; [--task &lt;id&gt;] [--tool antigravity|claude|codex] [--next] [--run] [--dry-run] [--raw] [--model &lt;model&gt;]</code>
+              <code>octo spawn [role] [--task &lt;id&gt;] [--tool antigravity|claude|codex] [--next] [--run] [--auto] [--dry-run] [--raw] [--model &lt;model&gt;]</code>
             </h3>
             <p>
               <span class="lang-th">
-                ตรวจว่ามีไฟล์ <code>.ai/roles/&lt;role&gt;.md</code> อยู่จริง (และหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อใส่ <code>--task</code>) แล้วพิมพ์ prompt ออกทาง <code>stdout</code> พร้อมคัดลอกลง clipboard ใช้ครั้งแรกเพื่อเปิดห้องแชตประจำบทบาท (<code>1 Role = 1 Chat Room</code>), เติม <code>--next</code> เมื่อส่งงานถัดไปเข้าห้องบทบาทเดิม, หรือใช้ <code>--run</code> เพื่อเปิด session CLI แยกขาดผ่าน <code>agy</code>, <code>claude</code> หรือ <code>codex</code>
+                ตรวจว่ามีไฟล์ <code>.ai/roles/&lt;role&gt;.md</code> อยู่จริง (และหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อใส่ <code>--task</code>) แล้วพิมพ์ prompt ออกทาง <code>stdout</code> พร้อมคัดลอกลง clipboard ใช้ครั้งแรกเพื่อเปิดห้องแชตประจำบทบาท (<code>1 Role = 1 Chat Room</code>), เติม <code>--next</code> เมื่อส่งงานถัดไปเข้าห้องบทบาทเดิม, ใช้ <code>--run</code> เพื่อเปิด session CLI แยกขาด 1 งาน หรือใช้ <code>--auto</code> เพื่อให้รันคิวงานที่พร้อมทำใน <code>.ai/handoff/</code> ต่อเนื่องอัตโนมัติ
               </span>
               <span class="lang-en">
-                Checks that <code>.ai/roles/&lt;role&gt;.md</code> exists (along with <code>.ai/handoff/&lt;task&gt;.md</code> if <code>--task</code> is set), prints a prompt to <code>stdout</code>, and copies it to your clipboard. Run it once to open a dedicated role chat room (<code>1 Role = 1 Chat Room</code>), add <code>--next</code> for follow-up tasks in that same role room, or add <code>--run</code> to launch an isolated CLI session via <code>agy</code>, <code>claude</code>, or <code>codex</code>.
+                Checks that <code>.ai/roles/&lt;role&gt;.md</code> exists (along with <code>.ai/handoff/&lt;task&gt;.md</code> if <code>--task</code> is set), prints a prompt to <code>stdout</code>, and copies it to your clipboard. Run it once to open a dedicated role chat room (<code>1 Role = 1 Chat Room</code>), add <code>--next</code> for follow-up tasks in that same role room, add <code>--run</code> to launch a single isolated CLI session, or pass <code>--auto</code> to execute ready <code>.ai/handoff/</code> tasks sequentially.
               </span>
             </p>
             <ul>
               <li>
-                <span class="lang-th"><code>--next</code> สร้าง prompt สั้นให้อ่าน <code>.ai/memory/active-state.md</code> + ไฟล์ task ล่าสุดและซิงก์ Git บน <code>main</code> โดยไม่ต้องย้ำกติกาเริ่มต้นยาว ๆ ในห้องเดิม (ไม่ใช้ร่วมกับ <code>--run</code>)</span>
-                <span class="lang-en"><code>--next</code> outputs a short continuation prompt that re-reads <code>.ai/memory/active-state.md</code> and the next task while syncing Git on <code>main</code>, ideal for persistent role rooms (cannot be combined with <code>--run</code>).</span>
+                <span class="lang-th"><code>--auto</code> อ่าน YAML frontmatter (<code>status</code>, <code>owner</code>, <code>priority</code>, <code>depends_on</code>) แบบ deterministic โดยไม่ใช้ LLM orchestrator แยกต่างหาก: ส่งงานที่พร้อมทำเข้า CLI session, ส่งตรวจ <code>code-reviewer</code> อัตโนมัติเมื่อถึง <code>review</code>, วนแก้ซ้ำตามเพดาน <code>--max-retries</code> (ค่าเริ่มต้น <code>2</code>, จำกัดรอบรวมด้วย <code>--max-tasks</code> ค่าเริ่มต้น <code>20</code>, ข้ามรีวิวด้วย <code>--no-review</code>) และหยุดรอเมื่อเจองาน <code>hitl_required</code> (เติม <code>--advise-hitl</code> เพื่อให้ <code>advisor</code> เขียนสรุปทางเลือก 1 นาทีแนบไว้ให้)</span>
+                <span class="lang-en"><code>--auto</code> reads YAML frontmatter (<code>status</code>, <code>owner</code>, <code>priority</code>, <code>depends_on</code>) deterministically without an LLM orchestrator loop: dispatches ready tasks to CLI sessions, runs <code>code-reviewer</code> automatically on <code>review</code>, retries rework up to <code>--max-retries</code> (default <code>2</code>; overall cap <code>--max-tasks</code> default <code>20</code>; skip review with <code>--no-review</code>), and pauses on <code>hitl_required</code> tasks (pass <code>--advise-hitl</code> so <code>advisor</code> appends a 1-minute decision brief).</span>
+              </li>
+              <li>
+                <span class="lang-th"><code>--next</code> สร้าง prompt สั้นให้อ่าน <code>.ai/memory/active-state.md</code> + ไฟล์ task ล่าสุดและซิงก์ Git บน <code>main</code> โดยไม่ต้องย้ำกติกาเริ่มต้นยาว ๆ ในห้องเดิม (ไม่ใช้ร่วมกับ <code>--run</code> หรือ <code>--auto</code>)</span>
+                <span class="lang-en"><code>--next</code> outputs a short continuation prompt that re-reads <code>.ai/memory/active-state.md</code> and the next task while syncing Git on <code>main</code>, ideal for persistent role rooms (cannot be combined with <code>--run</code> or <code>--auto</code>).</span>
               </li>
               <li>
                 <span class="lang-th">ดึงคำสั่ง Verification Gates จาก <code>.ai/config.yaml</code> มาใส่ใน prompt และรองรับ <code>default_tool</code> (ตัวเลือก) เพื่อไม่ต้องพิมพ์ <code>--tool</code> ซ้ำ</span>
@@ -409,12 +413,12 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
                 <span class="lang-en">Passing <code>--tool claude</code> prepends <code>CLAUDE.md</code> to the required read list and appends a tool-specific hint.</span>
               </li>
               <li>
-                <span class="lang-th">ใช้ <code>--dry-run</code> ร่วมกับ <code>--run</code> เพื่อดูคำสั่งที่จะรันจริงก่อนเปิด session, ใช้ <code>--model</code> เพื่อเลือกโมเดล, และใช้ <code>--raw</code> เพื่อพิมพ์เฉพาะ prompt โดยไม่แตะ clipboard</span>
-                <span class="lang-en">Use <code>--dry-run</code> with <code>--run</code> to preview the launch command, <code>--model</code> to override the model, and <code>--raw</code> to print only the prompt without touching the clipboard.</span>
+                <span class="lang-th">ใช้ <code>--dry-run</code> ร่วมกับ <code>--run</code> หรือ <code>--auto</code> เพื่อดูแผนคิวงานและคำสั่งที่จะรันจริงก่อนเปิด session, ใช้ <code>--model</code> เพื่อเลือกโมเดล, และใช้ <code>--raw</code> เพื่อพิมพ์เฉพาะ prompt โดยไม่แตะ clipboard</span>
+                <span class="lang-en">Use <code>--dry-run</code> with <code>--run</code> or <code>--auto</code> to preview the launch command or dependency execution plan, <code>--model</code> to override the model, and <code>--raw</code> to print only the prompt without touching the clipboard.</span>
               </li>
               <li>
-                <span class="lang-th">ป้องกันการเรียกซ้อนอัตโนมัติ: มีเฉพาะ <code>orchestrator</code> ที่เรียก <code>--run</code> เปิด session ลูกได้ (จำกัดความลึกไม่เกิน <code>2</code>)</span>
-                <span class="lang-en">Includes recursion guards: only <code>orchestrator</code> may invoke nested <code>--run</code> calls, capped at depth <code>2</code>.</span>
+                <span class="lang-th">ป้องกันการเรียกซ้อนอัตโนมัติ: มีเฉพาะ <code>orchestrator</code> ที่เรียก <code>--run</code> หรือ <code>--auto</code> เปิด session ลูกได้ (จำกัดความลึกไม่เกิน <code>2</code>)</span>
+                <span class="lang-en">Includes recursion guards: only <code>orchestrator</code> may invoke nested <code>--run</code> or <code>--auto</code> calls, capped at depth <code>2</code>.</span>
               </li>
             </ul>
             <div class="code-block">
@@ -429,7 +433,8 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
 octo spawn coder --task TASK-001 --tool claude
 octo spawn coder --task TASK-002 --tool claude --next
 octo spawn coder --task TASK-001 --tool codex --run --dry-run
-octo spawn coder --task TASK-001 --tool antigravity --run</code></pre>
+octo spawn --auto --dry-run
+octo spawn --auto --tool codex</code></pre>
             </div>
           </article>
 
@@ -674,6 +679,7 @@ octo spawn coder --task TASK-001 --tool antigravity --run</code></pre>
 ├── DESIGN.md              # Target users, core flows, edge/error states
 ├── ARCHITECTURE.md        # Boundaries, data flow, invariants
 └── .ai/
+    ├── .gitignore         # Ignores local raw logs (handoff/*.txt, *.log)
     ├── config.yaml        # Preset, roles, memory thresholds, verify commands
     ├── memory/
     │   ├── core.md        # Permanent rules &amp; promoted decisions
@@ -880,13 +886,18 @@ updated_at: 2026-12-26T17:45:00+07:00
             </li>
             <li>
               <code>.ai/memory/active-state.md</code>:
-              <span class="lang-th">ความจำระยะสั้น คุมให้ไม่เกิน <strong>250 บรรทัด (~2,000 tokens)</strong> เก็บเฉพาะโฟกัสปัจจุบัน งานที่กำลังทำ blocker และ next actions</span>
-              <span class="lang-en">Short-term working memory kept under <strong>250 lines (~2,000 tokens)</strong> for current focus, active tasks, blockers, and next actions.</span>
+              <span class="lang-th">ความจำระยะสั้น คุมให้ไม่เกิน <strong>250 บรรทัด (~2,000 tokens)</strong> เก็บเฉพาะโฟกัสปัจจุบัน งานที่กำลังทำ blocker และ next actions (ตัดรายละเอียดผลเทสของงานที่ <code>done</code> แล้วออกเสมอ)</span>
+              <span class="lang-en">Short-term working memory kept under <strong>250 lines (~2,000 tokens)</strong> for current focus, active tasks, blockers, and next actions (drop test details of already-<code>done</code> tasks).</span>
+            </li>
+            <li>
+              <code>.ai/handoff/verification-*.txt</code>:
+              <span class="lang-th">ไฟล์เก็บผลเทสดิบขนาดยาวที่ถูก ignore ด้วย <code>.ai/.gitignore</code> เพื่อคุมให้ Handoff Notes ใน <code>TASK-*.md</code> กระชับไม่เกิน ~150 บรรทัดและไม่เปลือง context window ตอนส่งต่องาน</span>
+              <span class="lang-en">Local gitignored files for verbose raw command transcripts so Handoff Notes inside <code>TASK-*.md</code> stay under ~150 lines without bloating downstream context windows.</span>
             </li>
             <li>
               <code>.ai/memory/archive/milestone-XX.md</code>:
-              <span class="lang-th">คลังเก็บประวัติงานและ milestone ที่จบแล้ว เมื่อ <code>octo status</code> เตือนให้รัน <code>octo compact</code></span>
-              <span class="lang-en">Archive for finished milestones and completed history created when <code>octo compact</code> runs.</span>
+              <span class="lang-th">คลังเก็บประวัติงานและ milestone ที่จบแล้ว เมื่อ <code>octo status</code> เตือนให้รัน <code>octo compact</code> (ส่วนไฟล์ <code>MEMORY.md</code> ส่วนตัวของแอป AI แต่ละค่าย ให้ใช้เก็บเฉพาะสไตล์ส่วนตัวข้ามโปรเจกต์ ไม่ใช้เก็บสถานะงานของ repo)</span>
+              <span class="lang-en">Archive for finished milestones and completed history created when <code>octo compact</code> runs (keep global tool <code>MEMORY.md</code> files strictly for personal cross-project preferences, never repo state).</span>
             </li>
           </ul>
         </section>
@@ -938,24 +949,24 @@ updated_at: 2026-12-26T17:45:00+07:00
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">สร้างงานจาก <code>task-template.md</code></span>
-                  <span class="lang-en">Create tasks from <code>task-template.md</code></span>
+                  <span class="lang-th">ปรึกษา <code>advisor</code> และสร้างงานจาก <code>task-template.md</code></span>
+                  <span class="lang-en">Consult <code>advisor</code> and create tasks from <code>task-template.md</code></span>
                 </p>
                 <p>
-                  <span class="lang-th">คัดลอก <code>.ai/contracts/task-template.md</code> ไปที่ <code>.ai/handoff/TASK-001.md</code> แล้วกำหนด <code>owner</code> และ acceptance criteria</span>
-                  <span class="lang-en">Copy <code>.ai/contracts/task-template.md</code> to <code>.ai/handoff/TASK-001.md</code> with an <code>owner</code> and acceptance criteria.</span>
+                  <span class="lang-th">เมื่อต้องคิดฟีเจอร์ใหม่หรือมีข้อแลกเปลี่ยนเชิงโดเมน ให้รัน <code>octo spawn advisor</code> เพื่อช่วย brainstorm และตัด scope ก่อน จากนั้นคัดลอก <code>.ai/contracts/task-template.md</code> ไปที่ <code>.ai/handoff/TASK-001.md</code> พร้อมกำหนด <code>owner</code> และ <code>depends_on</code> (หากเป็นโปรเจกต์เก่าที่เคย <code>init</code> ไปก่อนมี role ใหม่ รัน <code>octo init --preset standard --yes</code> แล้วเพิ่มชื่อ role ลง <code>.ai/config.yaml</code> ได้โดยไม่ทับไฟล์เดิม)</span>
+                  <span class="lang-en">When brainstorming a feature or weighing domain rules, run <code>octo spawn advisor</code> to sanity-check scope first, then create tasks in <code>.ai/handoff/TASK-001.md</code> from <code>.ai/contracts/task-template.md</code> with <code>owner</code> and <code>depends_on</code>. To backfill a newly added preset role into an older repo without overwriting existing files, re-run <code>octo init --preset standard --yes</code> and add the role name to <code>.ai/config.yaml</code>.</span>
                 </p>
               </div>
             </li>
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">สร้าง prompt ส่งให้เอเจนต์ด้วย <code>octo spawn</code></span>
-                  <span class="lang-en">Start sessions with <code>octo spawn</code></span>
+                  <span class="lang-th">ส่งงานเข้าห้องแชตประจำบทบาท หรือรันคิวอัตโนมัติด้วย <code>octo spawn</code></span>
+                  <span class="lang-en">Run dedicated role rooms or auto-queue with <code>octo spawn</code></span>
                 </p>
                 <p>
-                  <span class="lang-th">แยกห้องแชตประจำตำแหน่งตามบทบาท (<strong>1 Role = 1 Chat Room</strong> เช่น ห้อง Coder, ห้อง Code Reviewer, ห้อง QA) เพื่อไม่ให้ context ข้ามบทบาทปนกันและไม่ให้ sidebar รก เปิดห้องครั้งแรกด้วย <code>octo spawn coder --task TASK-001</code> ส่วนงานถัดไปในห้องเดิมให้เติม <code>--next</code> (หรือใช้ <code>--run</code> เมื่อต้องการให้เปิด session CLI แยกอัตโนมัติ)</span>
-                  <span class="lang-en">Keep one dedicated chat room per role (<strong>1 Role = 1 Chat Room</strong>, such as Coder, Code Reviewer, QA) so roles stay isolated without cluttering your sidebar. Open a role room with <code>octo spawn coder --task TASK-001</code>, use <code>--next</code> for subsequent tasks in that same room, or pass <code>--run</code> to launch an isolated CLI session automatically.</span>
+                  <span class="lang-th">โหมดแชต GUI: แยกห้องแชตประจำตำแหน่งตามบทบาท (<strong>1 Role = 1 Chat Room</strong> เช่น ห้อง Coder, ห้อง Code Reviewer, ห้อง QA) เปิดห้องครั้งแรกด้วย <code>octo spawn coder --task TASK-001</code> และเติม <code>--next</code> สำหรับงานถัดไปในห้องเดิม โหมดคิว CLI อัตโนมัติ: รัน <code>octo spawn --auto --dry-run</code> เพื่อตรวจลำดับคิว แล้วรัน <code>octo spawn --auto</code> ให้ CLI ไล่ส่งงานและส่งตรวจ <code>code-reviewer</code> ต่อเนื่องจนจบหรือจนกว่าจะเจองาน <code>hitl_required</code></span>
+                  <span class="lang-en">In GUI chats, keep one dedicated chat room per role (<strong>1 Role = 1 Chat Room</strong>): open a room with <code>octo spawn coder --task TASK-001</code> and pass <code>--next</code> for follow-up tasks in that room. For hands-off terminal execution, preview the queue with <code>octo spawn --auto --dry-run</code> and run <code>octo spawn --auto</code> to dispatch ready tasks and <code>code-reviewer</code> checks sequentially until done or paused on <code>hitl_required</code>.</span>
                 </p>
               </div>
             </li>

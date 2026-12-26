@@ -1,0 +1,3 @@
+# Keep raw verification command logs local so handoff TASK-*.md files stay lean
+handoff/*.txt
+handoff/*.log

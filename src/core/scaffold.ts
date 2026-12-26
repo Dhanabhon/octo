@@ -92,6 +92,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     { source: 'root/DESIGN.md', target: 'DESIGN.md', render: true },
     { source: 'root/ARCHITECTURE.md', target: 'ARCHITECTURE.md', render: true },
     { source: 'config.yaml', target: '.ai/config.yaml', render: true },
+    { source: 'ai-gitignore', target: '.ai/.gitignore', render: false },
     { source: 'memory/core.md', target: '.ai/memory/core.md', render: true },
     { source: 'memory/active-state.md', target: '.ai/memory/active-state.md', render: true },
     { source: 'contracts/task-template.md', target: '.ai/contracts/task-template.md', render: false },

@@ -2,6 +2,7 @@ import { access, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import clipboard from 'clipboardy';
 import {
+  DEFAULT_MEMORY_THRESHOLDS,
   getAiDir,
   isValidTool,
   loadConfig,
@@ -18,22 +19,31 @@ import {
   formatLaunchCommand,
   TOOL_BINARIES,
 } from '../core/launcher.ts';
+import { runAutoQueue, type QueuePromptParams } from '../core/queue.ts';
 
 export interface SpawnCommandOptions {
   task?: string;
   tool?: string;
   next?: boolean;
   run?: boolean;
+  auto?: boolean;
   dryRun?: boolean;
   raw?: boolean;
   model?: string;
+  maxTasks?: string | number;
+  maxRetries?: string | number;
+  review?: boolean;
+  adviseHitl?: boolean;
   cwd?: string;
 }
+
+const DEFAULT_MAX_TASKS = 20;
+const DEFAULT_MAX_RETRIES = 2;
 
 const TOOL_HINTS: Record<ToolName, string> = {
   antigravity: 'Tool hint (Antigravity): Follow workspace rules and verify with terminal output before closing.',
   claude: 'Tool hint (Claude Code): Start by confirming CLAUDE.md pointer and AGENTS.md rules.',
-  codex: 'Tool hint (Codex): Keep edits scoped to the active task and report exact verification command output.',
+  codex: 'Tool hint (Codex): Keep edits scoped to the active task, summarize verification exit codes/counts in Handoff Notes, and write verbose raw logs to .ai/handoff/verification-*.txt.',
 };
 
 async function exists(filePath: string): Promise<boolean> {
@@ -56,6 +66,32 @@ async function listAvailableRoles(cwd: string): Promise<string[]> {
   } catch {
     return [];
   }
+}
+
+function parseIntegerOption(
+  raw: string | number | undefined,
+  fallback: number,
+  minValue: number,
+  flagName: string,
+): { ok: true; value: number } | { ok: false; error: string } {
+  if (raw === undefined) {
+    return { ok: true, value: fallback };
+  }
+  const str = typeof raw === 'number' ? String(raw) : raw.trim();
+  if (!/^-?\d+$/.test(str)) {
+    return {
+      ok: false,
+      error: `Invalid ${flagName} "${String(raw)}". Expected an integer >= ${minValue}.`,
+    };
+  }
+  const parsed = Number.parseInt(str, 10);
+  if (!Number.isSafeInteger(parsed) || parsed < minValue) {
+    return {
+      ok: false,
+      error: `Invalid ${flagName} "${String(raw)}". Expected an integer >= ${minValue}.`,
+    };
+  }
+  return { ok: true, value: parsed };
 }
 
 function buildStarterPrompt(params: {
@@ -110,22 +146,22 @@ function buildStarterPrompt(params: {
 
   if (taskRelativePath) {
     lines.push(
-      `- Work strictly within the scope of \`${taskRelativePath}\` and record concise progress/output in its Handoff Notes.`,
+      `- Work strictly within the scope of \`${taskRelativePath}\`. Keep Handoff Notes concise (<150 lines); save verbose raw test/build logs to local ignored \`.ai/handoff/verification-*.txt\` files instead of pasting walls of output into \`${taskRelativePath}\`.`,
     );
   }
 
   if (role === 'orchestrator') {
     lines.push(
-      '- **One role per context window:** Never execute tasks owned by another role in this chat. Dispatch ready tasks via `octo spawn <role> --task <id> --run`, or print `octo spawn <role> --task <id> [--next]` for the human to paste into that role\'s dedicated chat room.',
+      '- **One role per context window:** Never execute tasks owned by another role in this chat. Dispatch ready tasks via `octo spawn --auto` / `octo spawn <role> --task <id> --run`, or print `octo spawn <role> --task <id> [--next]` for the human to paste into that role\'s dedicated chat room.',
     );
   } else {
     lines.push(
-      `- **One role per context window:** Stay strictly in the \`${role}\` role. Do NOT call \`octo spawn --run\` or execute tasks owned by other roles in this chat; stop at handoff and note the next role/task.`,
+      `- **One role per context window:** Stay strictly in the \`${role}\` role. Do NOT call \`octo spawn --run\` or \`octo spawn --auto\` or execute tasks owned by other roles in this chat; stop at handoff and note the next role/task.`,
     );
   }
 
   lines.push(
-    '- At task end, update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (keep under 250 lines).',
+    '- At task end, update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (keep under 250 lines and ~2,000 tokens; drop verbose details of already-`done` tasks from Current Focus).',
   );
 
   if (resolvedTool) {
@@ -133,6 +169,36 @@ function buildStarterPrompt(params: {
   }
 
   return lines.join('\n');
+}
+
+function buildAutoQueuePrompt(params: QueuePromptParams): string {
+  const base = buildStarterPrompt({
+    role: params.role,
+    roleRelativePath: params.roleRelativePath,
+    projectLabel: params.projectLabel,
+    taskRelativePath: params.taskRelativePath,
+    verificationCommands: params.verificationCommands,
+    resolvedTool: params.resolvedTool,
+  });
+
+  const { step, taskRelativePath } = params;
+  let contextLine: string;
+
+  if (step.kind === 'review') {
+    contextLine = `Auto-queue context: Review completed work for \`${taskRelativePath}\` against acceptance criteria and Verification Gates. Set frontmatter \`status: done\` if approved, \`status: in_progress\` with concrete action items in Handoff Notes if rework is needed, or \`status: hitl_required\` if human approval is required.`;
+  } else if (step.kind === 'rework') {
+    const retryBadge =
+      step.retryNumber !== undefined && step.maxRetries !== undefined
+        ? ` (rework ${step.retryNumber} of ${step.maxRetries})`
+        : '';
+    contextLine = `Auto-queue context: \`code-reviewer\` returned \`${taskRelativePath}\` to \`in_progress\`${retryBadge}. Address all blocking review items in Handoff Notes, re-run all Verification Gates, and set \`status: review\` when resolved.`;
+  } else if (step.kind === 'hitl_brief') {
+    contextLine = `Auto-queue context: \`${taskRelativePath}\` entered \`status: hitl_required\`. Append a concise 1-minute plain-language Human Decision Brief (Decision needed, Options A/B, Recommended choice) to its Handoff Notes. Keep \`status: hitl_required\` and do NOT change \`owner\`.`;
+  } else {
+    contextLine = `Auto-queue context: Check \`git status\` before editing, complete \`${taskRelativePath}\`, run all Verification Gates, and set frontmatter \`status: review\` (or \`blocked\` / \`hitl_required\` if gated) before exiting.`;
+  }
+
+  return `${base}\n\n${contextLine}`;
 }
 
 function buildNextPrompt(params: {
@@ -176,11 +242,11 @@ function buildNextPrompt(params: {
 
   if (taskRelativePath) {
     lines.push(
-      `- Update \`${taskRelativePath}\` (\`status\`, \`updated_at\`, concise Handoff Notes) and \`.ai/memory/active-state.md\` (<250 lines).`,
+      `- Update \`${taskRelativePath}\` (\`status\`, \`updated_at\`, concise Handoff Notes <150 lines with raw logs in \`.ai/handoff/verification-*.txt\`) and \`.ai/memory/active-state.md\` (<250 lines, ~2,000 tokens; prune \`done\` task logs from Current Focus).`,
     );
   } else {
     lines.push(
-      '- Update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (<250 lines), then output the next `octo spawn <role> --task <id> --next` command.',
+      '- Update task frontmatter (`status`, `updated_at`) and `.ai/memory/active-state.md` (<250 lines, ~2,000 tokens; prune `done` task logs from Current Focus), then output the next `octo spawn <role> --task <id> --next` command.',
     );
   }
 
@@ -192,28 +258,81 @@ function buildNextPrompt(params: {
 }
 
 export async function runSpawnCommand(
-  roleInput: string,
+  roleInput: string | undefined,
   options: SpawnCommandOptions = {},
 ): Promise<void> {
   const cwd = options.cwd ?? process.cwd();
-  const role = roleInput.trim().replace(/\.md$/i, '');
+  const isAuto = Boolean(options.auto);
+  const role = roleInput ? roleInput.trim().replace(/\.md$/i, '') : undefined;
 
-  if (!isSafeIdentifier(role)) {
+  if (!isAuto && !role) {
+    console.error(
+      'Missing required argument <role> (or pass --auto to dispatch ready tasks from .ai/handoff/).',
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  if (role !== undefined && !isSafeIdentifier(role)) {
     console.error(`Invalid role name "${roleInput}".`);
     process.exitCode = 1;
     return;
   }
 
-  if (options.dryRun && !options.run) {
-    console.error('--dry-run requires --run.');
+  if (
+    !isAuto &&
+    (options.maxTasks !== undefined ||
+      options.maxRetries !== undefined ||
+      options.review === false ||
+      Boolean(options.adviseHitl))
+  ) {
+    console.error(
+      '--max-tasks, --max-retries, --no-review, and --advise-hitl require --auto.',
+    );
     process.exitCode = 1;
     return;
   }
 
-  if (options.next && options.run) {
+  if (options.dryRun && !options.run && !isAuto) {
+    console.error('--dry-run requires --run or --auto.');
+    process.exitCode = 1;
+    return;
+  }
+
+  if (options.next && (options.run || isAuto)) {
     console.error(
-      '--next cannot be combined with --run (use --next to paste into an existing role chat, or --run to launch a fresh CLI session).',
+      '--next cannot be combined with --run or --auto (use --next to paste into an existing role chat, or --run / --auto to launch CLI sessions).',
     );
+    process.exitCode = 1;
+    return;
+  }
+
+  if (isAuto && options.raw) {
+    console.error('--raw cannot be combined with --auto.');
+    process.exitCode = 1;
+    return;
+  }
+
+  const maxTasksParsed = parseIntegerOption(
+    options.maxTasks,
+    DEFAULT_MAX_TASKS,
+    1,
+    '--max-tasks',
+  );
+  if (!maxTasksParsed.ok) {
+    console.error(maxTasksParsed.error);
+    process.exitCode = 1;
+    return;
+  }
+
+  const maxRetriesParsed = parseIntegerOption(
+    options.maxRetries,
+    DEFAULT_MAX_RETRIES,
+    0,
+    '--max-retries',
+  );
+  if (!maxRetriesParsed.ok) {
+    console.error(maxRetriesParsed.error);
     process.exitCode = 1;
     return;
   }
@@ -231,10 +350,10 @@ export async function runSpawnCommand(
     explicitTool = normalizedTool;
   }
 
-  if (options.run) {
+  if (options.run || isAuto) {
     const recursion = checkLaunchRecursion();
     if (!recursion.allowed) {
-      console.error(recursion.reason ?? 'Nested `octo spawn --run` is not allowed.');
+      console.error(recursion.reason ?? 'Nested `octo spawn --run` / `--auto` is not allowed.');
       process.exitCode = 1;
       return;
     }
@@ -247,15 +366,19 @@ export async function runSpawnCommand(
     return;
   }
 
-  const roleRelativePath = path.posix.join('.ai', 'roles', `${role}.md`);
-  const roleFullPath = path.join(aiDir, 'roles', `${role}.md`);
-  if (!(await exists(roleFullPath))) {
-    const available = await listAvailableRoles(cwd);
-    const listText = available.length > 0 ? available.join(', ') : '(none)';
-    console.error(`Role file not found: ${roleRelativePath}`);
-    console.error(`Available roles: ${listText}`);
-    process.exitCode = 1;
-    return;
+  const availableRolesList = await listAvailableRoles(cwd);
+  const availableRoles = new Set(availableRolesList);
+
+  if (role !== undefined) {
+    const roleRelativePath = path.posix.join('.ai', 'roles', `${role}.md`);
+    const roleFullPath = path.join(aiDir, 'roles', `${role}.md`);
+    if (!(await exists(roleFullPath))) {
+      const listText = availableRolesList.length > 0 ? availableRolesList.join(', ') : '(none)';
+      console.error(`Role file not found: ${roleRelativePath}`);
+      console.error(`Available roles: ${listText}`);
+      process.exitCode = 1;
+      return;
+    }
   }
 
   let taskRelativePath: string | null = null;
@@ -281,16 +404,21 @@ export async function runSpawnCommand(
   const config = await loadConfig(cwd);
   let resolvedTool: ToolName | undefined = explicitTool ?? config?.default_tool;
 
-  if (options.run && !resolvedTool) {
+  if ((options.run || isAuto) && !resolvedTool) {
     const detected = await detectInstalledTool();
     if (!detected) {
-      console.error(
-        'No supported AI CLI found on PATH. Install one of: agy (antigravity), claude, or codex, or specify --tool.',
-      );
-      process.exitCode = 1;
-      return;
+      if (isAuto && options.dryRun) {
+        resolvedTool = 'codex';
+      } else {
+        console.error(
+          'No supported AI CLI found on PATH. Install one of: agy (antigravity), claude, or codex, or specify --tool.',
+        );
+        process.exitCode = 1;
+        return;
+      }
+    } else {
+      resolvedTool = detected;
     }
-    resolvedTool = detected;
   }
 
   const projectLabel = config ? config.project_name : path.basename(cwd);
@@ -298,6 +426,45 @@ export async function runSpawnCommand(
     config && config.verification.commands.length > 0
       ? config.verification.commands
       : [];
+
+  if (isAuto && resolvedTool) {
+    if (!options.dryRun) {
+      const binaryName = TOOL_BINARIES[resolvedTool];
+      const binaryPath = await findExecutableOnPath(binaryName);
+      if (!binaryPath) {
+        console.error(
+          `CLI binary "${binaryName}" for tool "${resolvedTool}" was not found on PATH. Install it or pick another --tool (${Object.values(TOOL_BINARIES).join(', ')}).`,
+        );
+        process.exitCode = 1;
+        return;
+      }
+    }
+
+    await runAutoQueue({
+      cwd,
+      tool: resolvedTool,
+      model: options.model,
+      roleFilter: role,
+      taskFilter: options.task,
+      dryRun: Boolean(options.dryRun),
+      maxTasks: maxTasksParsed.value,
+      maxRetries: maxRetriesParsed.value,
+      autoReview: options.review !== false,
+      adviseHitl: Boolean(options.adviseHitl),
+      projectLabel,
+      verificationCommands,
+      memoryThresholds: config?.memory ?? DEFAULT_MEMORY_THRESHOLDS,
+      availableRoles,
+      buildPrompt: buildAutoQueuePrompt,
+    });
+    return;
+  }
+
+  if (!role) {
+    return;
+  }
+
+  const roleRelativePath = path.posix.join('.ai', 'roles', `${role}.md`);
 
   const prompt = options.next
     ? buildNextPrompt({

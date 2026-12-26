@@ -12,7 +12,7 @@
 ## Layout
 - `src/index.ts` — `commander` CLI entry point.
 - `src/commands/` — `init.ts`, `spawn.ts`, `status.ts`, `compact.ts`.
-- `src/core/` — `config.ts`, `frontmatter.ts`, `memory.ts`, `scaffold.ts`.
+- `src/core/` — `config.ts`, `frontmatter.ts`, `launcher.ts`, `memory.ts`, `queue.ts`, `scaffold.ts`.
 - `src/templates/` — Root docs, `config.yaml`, memory files, 9 role prompts, and task/issue/ADR contracts.
 
 ## Conventions

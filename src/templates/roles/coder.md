@@ -7,7 +7,7 @@ Implement assigned tasks cleanly, minimally, and safely while satisfying accepta
 - Read the assigned `.ai/handoff/<task>.md`, relevant specs, and existing neighboring code before editing.
 - Make minimal, focused changes that follow repository conventions.
 - Add or update tests covering the behavior changed.
-- Run every command listed in `AGENTS.md` Verification Gates and record real output.
+- Run every command listed in `AGENTS.md` Verification Gates, summarize exit codes and counts in Handoff Notes, and redirect verbose raw output to `.ai/handoff/verification-*.txt`.
 
 ## Boundaries
 - Stay strictly within the assigned task scope; log unrelated discoveries as new tasks or `.ai/issues/`.
@@ -16,5 +16,5 @@ Implement assigned tasks cleanly, minimally, and safely while satisfying accepta
 
 ## Handoff Protocol
 - Update task frontmatter to `review` (or `blocked` / `hitl_required` with reason) and bump `updated_at`.
-- Record modified files, verification output, and remaining risks in Handoff Notes.
-- Update `.ai/memory/active-state.md`.
+- Record modified files, concise verification summary (<150 lines), and remaining risks in Handoff Notes.
+- Update `.ai/memory/active-state.md` (<250 lines, ~2,000 tokens; drop verbose details of already-`done` tasks from `Current Focus`).
