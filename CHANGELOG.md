@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-26
+
+### Added
+- **`octo` CLI** (`src/index.ts`) built with `commander`, runnable directly in both Bun and Node.js 22+ (zero-runtime ESM TypeScript with explicit `.ts` imports).
+- **4 MVP commands** (`src/commands/`):
+  - `octo init [--preset solo|standard|full] [--force] [--name <name>] [--verify <command>] [-y, --yes]` — interactive `@clack/prompts` wizard with non-TTY/`--yes` fallback, preset role filtering, and safe skip-by-default unless `--force` is passed.
+  - `octo spawn <role> [--task <id>] [--tool antigravity|claude|codex]` — validates role and optional handoff task, prints a self-contained session starter prompt to `stdout`, and copies it to the clipboard via `clipboardy`.
+  - `octo status` — scans `.ai/handoff/*.md` and `.ai/issues/*.md` YAML frontmatter, displays tasks by status, highlights the **HITL Attention Queue**, summarizes open issues by severity, and reports `.ai/memory/active-state.md` health.
+  - `octo compact` — checks `.ai/memory/active-state.md` line/token thresholds, suggests the next `.ai/memory/archive/milestone-XX.md` file, prints a structured compaction prompt, and copies it to the clipboard.
+- **Core utilities** (`src/core/`):
+  - `config.ts` — preset/role/tool definitions, validators, and `.ai/config.yaml` load/save helpers.
+  - `frontmatter.ts` — `gray-matter` parsing with `Date` normalization, safe identifier checks, and task lookup.
+  - `memory.ts` — line counting, rough token estimation (`ceil(chars / 4)`), and archive numbering.
+  - `scaffold.ts` — template resolution via `import.meta.url`, variable substitution, and non-destructive scaffolding.
+- **Templates** (`src/templates/`):
+  - Root docs: `AGENTS.md` (with Verification Gates and 🟢/🟡/🔴 Autonomy Matrix), 1-line `CLAUDE.md` pointer, `BRIEF.md`, `DESIGN.md`, and `ARCHITECTURE.md`.
+  - Config & memory: `.ai/config.yaml`, `.ai/memory/core.md`, and `.ai/memory/active-state.md`.
+  - 9 role prompts: `orchestrator`, `coder`, `ux-ui`, `qa-edge-tester`, `security-redteam`, `code-reviewer`, `architect`, `devops`, and `advisor` (mapped to `solo`, `standard`, and `full` presets).
+  - Contracts: `task-template.md`, `issue-template.md`, and `adr-template.md`.
+- **Repository setup & docs**: `AGENTS.md`, `README.md`, `CHANGELOG.md`, `.gitignore`, `package.json`, and strict `tsconfig.json`.

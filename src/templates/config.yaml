@@ -1,0 +1,11 @@
+version: "0.1"
+project_name: "{{PROJECT_NAME}}"
+preset: "{{PRESET}}"
+roles:
+{{ROLES_YAML}}
+memory:
+  max_lines: 250
+  max_tokens: 2000
+verification:
+  commands:
+{{VERIFICATION_COMMANDS_YAML}}
