@@ -1,14 +1,10 @@
-![Octopus — Multi-Agent Project Initializer & Memory Protocol](docs/assets/cover.jpg)
+![Octopus: Multi-Agent Project Initializer & Memory Protocol](docs/assets/cover.jpg)
 
 # Octopus (`octo`) v0.1
 
-Lightweight, file-based multi-agent project scaffolder and memory protocol CLI for **Antigravity**, **Claude Code**, and **Codex**.
+Documentation: https://dhanabhon.github.io/octo/ | Roadmap: [ROADMAP.md](ROADMAP.md)
 
-📖 **Documentation:** https://dhanabhon.github.io/octo/ | **Roadmap:** [ROADMAP.md](ROADMAP.md)
-
-- **Zero-runtime:** No agent engine, LLM orchestrator, or web dashboard.
-- **Single source of truth:** Plain Markdown and YAML under `AGENTS.md` and `.ai/`.
-- **Safe by default:** Never overwrites existing files without `--force`.
+`octo` is a small file-based project scaffolder and memory protocol CLI for Antigravity, Claude Code, and Codex. It has no agent runtime, no orchestrator engine, and no local web dashboard. Rules, tasks, issues, and memory live in plain Markdown and YAML under `AGENTS.md` and `.ai/`, and `init` skips existing files unless you pass `--force`.
 
 ## Why I built octo
 
@@ -21,7 +17,7 @@ Picking the name took a quick comparison between Squid and Octopus. Squid was ou
 ## Requirements
 - [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
 
-## Quick Start
+## Quick start
 
 ```bash
 bun install
@@ -38,35 +34,41 @@ octo --help
 ## Commands
 
 ### `octo init [--preset solo|standard|full] [--force] [--name <name>] [--verify <cmd>] [-y, --yes]`
-Scaffolds `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, and `.ai/` structure.
-Runs an interactive `@clack/prompts` wizard in TTY terminals; falls back to flags/defaults in non-interactive shells or when `--yes` is passed.
+Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, and the `.ai/` directory. In a TTY terminal it runs an interactive `@clack/prompts` wizard; in non-interactive shells or with `--yes` it uses your flags and defaults.
 
-| Preset | Included Roles |
+| Preset | Included roles |
 | --- | --- |
 | `solo` | `orchestrator`, `coder`, `ux-ui`, `qa-edge-tester` |
 | `standard` | `solo` + `security-redteam`, `code-reviewer` |
 | `full` | `standard` + `architect`, `devops`, `advisor` |
 
-Existing files are skipped unless `--force` is passed.
+By default, `octo` skips existing files unless you pass `--force`.
 
 ### `octo spawn <role> [--task <id>] [--tool antigravity|claude|codex]`
-Validates `.ai/roles/<role>.md` (and optional `.ai/handoff/<task>.md`), prints a concise self-contained session starter prompt to `stdout`, and copies it to the clipboard.
+Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a session starter prompt to `stdout`, and copies it to your clipboard.
 
 ```bash
 octo spawn coder --task TASK-001 --tool claude
 ```
 
 ### `octo status`
-Scans `.ai/handoff/*.md` and `.ai/issues/*.md` YAML frontmatter and reports:
+Scans YAML frontmatter in `.ai/handoff/*.md` and `.ai/issues/*.md` and prints:
 - Tasks grouped by status (`todo`, `in_progress`, `review`, `blocked`, `hitl_required`, `done`)
-- Highlighted **HITL Attention Queue**
-- Open issues count by severity (`critical`, `high`, `medium`, `low`)
-- **Memory Health** for `.ai/memory/active-state.md` (warns if above thresholds, default `250` lines / `~2,000` tokens)
+- The HITL attention queue (items marked `hitl_required`)
+- Open issue counts by severity (`critical`, `high`, `medium`, `low`)
+- Memory health for `.ai/memory/active-state.md` (warns above `250` lines or `~2,000` tokens by default)
 
 ### `octo compact`
-Checks `.ai/memory/active-state.md` metrics, prints a structured compaction prompt instructing the Orchestrator/Scribe agent to promote permanent decisions to `.ai/memory/core.md` and archive completed items to `.ai/memory/archive/milestone-XX.md`, and copies it to the clipboard.
+Checks the size of `.ai/memory/active-state.md`, prints a compaction prompt for the orchestrator to promote permanent rules into `.ai/memory/core.md` and archive finished work to `.ai/memory/archive/milestone-XX.md`, and copies it to your clipboard.
 
-## Scaffolded Project Layout
+## Scaffolded project layout
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/octo-init-diagram-dark.svg">
+  <img alt="Architecture diagram of files scaffolded by octo init" src="docs/assets/octo-init-diagram.svg">
+</picture>
+
+*Existing files are skipped unless `--force` is passed. Only the roles from the selected preset (`solo`: 4, `standard`: 6, `full`: 9) are copied into `.ai/roles/`.*
 
 ```text
 <project>/
@@ -91,10 +93,10 @@ Checks `.ai/memory/active-state.md` metrics, prints a structured compaction prom
     └── adr/
 ```
 
-## Autonomy Matrix
-- 🟢 **Autonomous:** Reading files, coding in a feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`.
-- 🟡 **Inform:** Adding dependencies, refactoring folder layout, editing `DESIGN.md`.
-- 🔴 **HITL Required:** DB schema/migrations, deleting real data/critical files, handling secrets/API keys, deploying to production.
+## Autonomy matrix
+- Autonomous: Reading files, coding in a feature branch, running tests and lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`.
+- Inform: Adding dependencies, refactoring folder layout, editing `DESIGN.md`.
+- HITL required: DB schema or migrations, deleting real data or critical files, handling secrets or API keys, deploying to production.
 
 ## License
 MIT

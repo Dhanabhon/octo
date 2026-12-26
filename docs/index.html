@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Octopus (octo) — คู่มือการใช้งาน / Documentation</title>
+    <title>Octopus (octo): คู่มือการใช้งาน / Documentation</title>
     <meta
       name="description"
       content="Zero-runtime, file-based multi-agent project scaffolder and memory protocol CLI for Antigravity, Claude Code, and Codex."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://dhanabhon.github.io/octo/" />
-    <meta property="og:title" content="Octopus (octo) — Multi-Agent Project Initializer &amp; Memory Protocol" />
+    <meta property="og:title" content="Octopus (octo): Multi-Agent Project Initializer &amp; Memory Protocol" />
     <meta
       property="og:description"
       content="Zero-runtime, file-based multi-agent project scaffolder and memory protocol CLI for Antigravity, Claude Code, and Codex."
@@ -104,39 +104,45 @@
             </a>
           </li>
           <li>
+            <a class="toc-link" href="#story">
+              <span class="lang-th">ทำไมผมถึงสร้าง octo</span>
+              <span class="lang-en">Why I built octo</span>
+            </a>
+          </li>
+          <li>
             <a class="toc-link" href="#quickstart">
               <span class="lang-th">เริ่มต้นใช้งาน</span>
-              <span class="lang-en">Quick Start</span>
+              <span class="lang-en">Quick start</span>
             </a>
           </li>
           <li>
             <a class="toc-link" href="#commands">
               <span class="lang-th">คำสั่งทั้ง 4</span>
-              <span class="lang-en">CLI Commands</span>
+              <span class="lang-en">CLI commands</span>
             </a>
           </li>
           <li>
             <a class="toc-link" href="#presets">
               <span class="lang-th">Preset และบทบาท</span>
-              <span class="lang-en">Presets &amp; Roles</span>
+              <span class="lang-en">Presets and roles</span>
             </a>
           </li>
           <li>
             <a class="toc-link" href="#structure">
               <span class="lang-th">โครงสร้างไฟล์และสัญญา</span>
-              <span class="lang-en">Structure &amp; Contracts</span>
+              <span class="lang-en">Structure and contracts</span>
             </a>
           </li>
           <li>
             <a class="toc-link" href="#governance">
-              <span class="lang-th">Autonomy Matrix และความจำ</span>
-              <span class="lang-en">Governance &amp; Memory</span>
+              <span class="lang-th">Autonomy matrix และความจำ</span>
+              <span class="lang-en">Governance and memory</span>
             </a>
           </li>
           <li>
             <a class="toc-link" href="#workflow">
               <span class="lang-th">เวิร์กโฟลว์แนะนำ</span>
-              <span class="lang-en">Recommended Workflow</span>
+              <span class="lang-en">Recommended workflow</span>
             </a>
           </li>
         </ul>
@@ -147,7 +153,7 @@
           <figure class="hero-cover">
             <img
               src="assets/cover.jpg"
-              alt="Octopus — Multi-Agent Project Initializer &amp; Memory Protocol"
+              alt="Octopus: Multi-Agent Project Initializer &amp; Memory Protocol"
               width="1774"
               height="887"
               fetchpriority="high"
@@ -155,14 +161,14 @@
           </figure>
           <h1>
             <span class="lang-th">คู่มือ Octopus (<code>octo</code>)</span>
-            <span class="lang-en">Octopus (<code>octo</code>) Manual</span>
+            <span class="lang-en">Octopus (<code>octo</code>) manual</span>
           </h1>
           <p class="hero-lead">
             <span class="lang-th">
-              CLI น้ำหนักเบาแบบ zero-runtime สำหรับจัดโครงสร้างโปรเจกต์ Multi-Agent และโปรโตคอลจัดการความจำด้วยไฟล์ Markdown/YAML ที่ใช้ได้ทั้ง Antigravity, Claude Code และ Codex
+              CLI ตัวเล็กแบบ zero-runtime สำหรับสร้างโครงโปรเจกต์ Multi-Agent และเก็บความจำไว้ในไฟล์ Markdown/YAML ใช้ร่วมกันได้ทั้ง Antigravity, Claude Code และ Codex
             </span>
             <span class="lang-en">
-              A lightweight, zero-runtime multi-agent project scaffolder and Markdown/YAML memory protocol CLI built to work across Antigravity, Claude Code, and Codex.
+              A small zero-runtime CLI for scaffolding multi-agent projects and keeping shared memory in Markdown and YAML across Antigravity, Claude Code, and Codex.
             </span>
           </p>
 
@@ -220,17 +226,48 @@
                 <span class="lang-en">Safe by default</span>
               </p>
               <p class="principle-desc">
-                <span class="lang-th">ไม่เขียนทับไฟล์ที่มีอยู่แล้วในโปรเจกต์ เว้นแต่จะระบุ flag <code>--force</code> อย่างชัดเจน</span>
-                <span class="lang-en">Existing project files are always skipped unless you explicitly pass <code>--force</code>.</span>
+                <span class="lang-th">ไม่เขียนทับไฟล์เดิมในโปรเจกต์ เว้นแต่คุณใส่ flag <code>--force</code></span>
+                <span class="lang-en">Existing project files stay untouched unless you pass <code>--force</code>.</span>
               </p>
             </div>
           </div>
         </section>
 
+        <section id="story">
+          <h2>
+            <span class="lang-th">ทำไมผมถึงสร้าง octo</span>
+            <span class="lang-en">Why I built octo</span>
+          </h2>
+          <p>
+            <span class="lang-th">
+              ทุกครั้งที่ผมเริ่มโปรเจกต์ใหม่กับเครื่องมือ AI coding ก็มักจะวนเจอเรื่องเดิม ๆ เริ่มจากคุยไอเดียใน Gemini, ChatGPT หรือ Claude แล้วขอ prompt หิ้วไปทำต่อใน Antigravity, Claude Code หรือ Codex พอแตกงานออกเป็นหลาย session ก็ต้องมานั่งอธิบายบทบาทเดิมซ้ำใหม่ตลอด (orchestrator, coder, UX/UI, QA, security, DevOps) ที่หนักกว่านั้นคือพอคุยนานขึ้นหรือสลับค่ายกลางทาง บริบทก็ขาด เพราะแต่ละเครื่องมือไม่ได้แชร์ความจำข้ามกัน
+            </span>
+            <span class="lang-en">
+              Every time I started a new project with AI coding tools, I hit the same routine. I would hash out an idea in Gemini, ChatGPT, or Claude, ask for a handoff prompt, and carry it into Antigravity, Claude Code, or Codex. Once work split across sessions, I kept re-explaining the same roles (orchestrator, coder, UX/UI, QA, security, DevOps) from scratch. If a chat ran long or I switched tools halfway through, the shared context broke because none of those tools share memory with each other.
+            </span>
+          </p>
+          <p>
+            <span class="lang-th">
+              ผมไม่ได้อยากสร้าง agent runtime ตัวใหม่มาแข่งกับ framework ที่มีอยู่แล้ว แค่อยากได้กติกาเล็ก ๆ ที่เก็บทุกอย่างเป็นไฟล์ Markdown กับ YAML ไว้ใน repo และมี CLI ตัวจิ๋วไว้สร้างโครงกับเช็กสถานะ พอความจำอยู่ในไฟล์แทนที่จะติดอยู่ในแชต จะย้ายเครื่องมือกลางทางเมื่อไหร่ก็ทำต่อได้ทันที
+            </span>
+            <span class="lang-en">
+              I had no interest in building another agent runtime or competing with existing frameworks. I wanted something smaller: plain Markdown and YAML files checked into the repo, plus a tiny CLI to scaffold and check them. Keeping state in files means I can switch tools mid-project and pick up where I left off.
+            </span>
+          </p>
+          <p>
+            <span class="lang-th">
+              ตอนตั้งชื่อผมลองเทียบระหว่าง Squid กับ Octopus แล้วตัด Squid ทิ้งทันทีเพราะไปชนกับ Squid Proxy ซึ่งจริง ๆ แล้ว Octopus ก็เข้ากับแนวคิดมากกว่า ปลาหมึกยักษ์มีสมองกลางคอยดูภาพรวม ส่วนหนวดทั้ง 8 เส้นมีปมประสาทอิสระที่ทำงานขนานกันได้ คล้ายกับคนหรือ orchestrator ที่คุม agent หลาย session พร้อมกัน ส่วนมาสคอตปลาหมึกใส่ชฎาบนภาพปกมาทีหลัง ตอนอยากได้คาแรกเตอร์น่ารักเรียบ ๆ สไตล์ญี่ปุ่น แต่ยังดูออกชัดว่าเป็นของไทย
+            </span>
+            <span class="lang-en">
+              Picking the name took a quick comparison between Squid and Octopus. Squid was out immediately because of Squid Proxy. Octopus fit better anyway. An octopus has a central brain keeping track of the whole picture while independent nerve clusters run its eight arms in parallel, which is roughly how a human or orchestrator coordinates separate agent sessions. The cover mascot wearing a Thai <em>chada</em> came later, when I wanted a cute, minimal Japanese-style character that still looks clearly Thai.
+            </span>
+          </p>
+        </section>
+
         <section id="quickstart">
           <h2>
-            <span class="lang-th">เริ่มต้นใช้งาน (Quick Start)</span>
-            <span class="lang-en">Quick Start</span>
+            <span class="lang-th">เริ่มต้นใช้งาน</span>
+            <span class="lang-en">Quick start</span>
           </h2>
           <p>
             <span class="lang-th">
@@ -282,15 +319,15 @@ node /path/to/octo/src/index.ts --help</code></pre>
 
         <section id="commands">
           <h2>
-            <span class="lang-th">คำสั่ง CLI ทั้ง 4 คำสั่ง</span>
-            <span class="lang-en">CLI Commands (4 Commands)</span>
+            <span class="lang-th">คำสั่ง CLI ทั้ง 4</span>
+            <span class="lang-en">CLI commands</span>
           </h2>
           <p>
             <span class="lang-th">
-              <code>octo</code> v0.1 จำกัดขอบเขตไว้ที่ 4 คำสั่งหลักเพื่อให้ง่าย เร็ว และตรวจสอบได้
+              ใน v0.1 มีแค่ 4 คำสั่งเท่าที่ต้องใช้จริง
             </span>
             <span class="lang-en">
-              <code>octo</code> v0.1 is strictly scoped to four commands.
+              <code>octo</code> v0.1 has four commands.
             </span>
           </p>
 
@@ -300,24 +337,24 @@ node /path/to/octo/src/index.ts --help</code></pre>
             </h3>
             <p>
               <span class="lang-th">
-                สร้างไฟล์เอกสารหลัก (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) และโครงสร้าง <code>.ai/</code> พร้อมไฟล์บทบาทเฉพาะตาม preset ที่เลือก
+                สร้างไฟล์เอกสารหลัก (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) และโฟลเดอร์ <code>.ai/</code> พร้อมบทบาทเฉพาะตาม preset ที่เลือก
               </span>
               <span class="lang-en">
-                Scaffolds root docs (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) and the <code>.ai/</code> directory containing only the roles included in the chosen preset.
+                Creates the root docs (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) and the <code>.ai/</code> directory with only the roles from your chosen preset.
               </span>
             </p>
             <ul>
               <li>
                 <span class="lang-th">ในเทอร์มินัลแบบ TTY จะเปิด interactive wizard (<code>@clack/prompts</code>) ถามชื่อโปรเจกต์, preset และคำสั่งตรวจสอบ</span>
-                <span class="lang-en">Opens an interactive <code>@clack/prompts</code> wizard in TTY terminals asking for project name, preset tier, and verification command(s).</span>
+                <span class="lang-en">In a TTY terminal, opens an interactive <code>@clack/prompts</code> wizard asking for project name, preset tier, and verification command(s).</span>
               </li>
               <li>
                 <span class="lang-th">เมื่อรันแบบ non-TTY หรือใส่ <code>-y / --yes</code> จะใช้ค่าจาก flags หรือค่าเริ่มต้น (<code>standard</code>, <code>npm run typecheck &amp;&amp; npm test</code>) โดยไม่ค้างรอ input</span>
-                <span class="lang-en">In non-TTY shells or with <code>-y / --yes</code>, falls back cleanly to flags and defaults (<code>standard</code>, <code>npm run typecheck &amp;&amp; npm test</code>).</span>
+                <span class="lang-en">In non-TTY shells or with <code>-y / --yes</code>, uses your flags and defaults (<code>standard</code>, <code>npm run typecheck &amp;&amp; npm test</code>).</span>
               </li>
               <li>
-                <span class="lang-th">รองรับหลายคำสั่ง verification โดยคั่นด้วยเครื่องหมายจุลภาค (<code>,</code>) และจะข้ามไฟล์ที่มีอยู่แล้วเสมอเว้นแต่ใส่ <code>--force</code></span>
-                <span class="lang-en">Accepts comma-separated verification commands and skips existing files unless <code>--force</code> is passed.</span>
+                <span class="lang-th">รองรับหลายคำสั่ง verification โดยคั่นด้วยเครื่องหมายจุลภาค (<code>,</code>) และจะข้ามไฟล์เดิมเสมอเว้นแต่ใส่ <code>--force</code></span>
+                <span class="lang-en">Accepts comma-separated verification commands and skips existing files unless you pass <code>--force</code>.</span>
               </li>
             </ul>
             <div class="code-block">
@@ -342,10 +379,10 @@ octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test"
             </h3>
             <p>
               <span class="lang-th">
-                ตรวจสอบว่า <code>.ai/roles/&lt;role&gt;.md</code> มีอยู่จริง (และค้นหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อระบุ <code>--task</code>) แล้วพิมพ์ session starter prompt ออกทาง <code>stdout</code> พร้อมคัดลอกลง clipboard อัตโนมัติ
+                ตรวจว่ามีไฟล์ <code>.ai/roles/&lt;role&gt;.md</code> อยู่จริง (และหาไฟล์งานใน <code>.ai/handoff/</code> เมื่อใส่ <code>--task</code>) จากนั้นพิมพ์ session starter prompt ออกทาง <code>stdout</code> แล้วคัดลอกลง clipboard ให้
               </span>
               <span class="lang-en">
-                Validates <code>.ai/roles/&lt;role&gt;.md</code> (and resolves optional <code>--task</code> in <code>.ai/handoff/</code>), prints a concise self-contained starter prompt to <code>stdout</code>, and copies it to the clipboard.
+                Checks that <code>.ai/roles/&lt;role&gt;.md</code> exists (along with <code>.ai/handoff/&lt;task&gt;.md</code> if <code>--task</code> is set), prints a session starter prompt to <code>stdout</code>, and copies it to your clipboard.
               </span>
             </p>
             <ul>
@@ -379,10 +416,10 @@ octo spawn coder --task TASK-001 --tool claude</code></pre>
             <h3 class="command-sig"><code>octo status</code></h3>
             <p>
               <span class="lang-th">
-                สแกน YAML frontmatter ของ <code>.ai/handoff/*.md</code> และ <code>.ai/issues/*.md</code> ด้วย <code>gray-matter</code> แล้วสรุปภาพรวมทั้งโปรเจกต์ในหน้าเดียว
+                อ่าน YAML frontmatter ของ <code>.ai/handoff/*.md</code> และ <code>.ai/issues/*.md</code> ด้วย <code>gray-matter</code> แล้วพิมพ์สรุปภาพรวมโปรเจกต์ในหน้าเดียว
               </span>
               <span class="lang-en">
-                Scans YAML frontmatter across <code>.ai/handoff/*.md</code> and <code>.ai/issues/*.md</code> with <code>gray-matter</code> and prints a consolidated terminal summary.
+                Scans YAML frontmatter in <code>.ai/handoff/*.md</code> and <code>.ai/issues/*.md</code> with <code>gray-matter</code> and prints a terminal summary.
               </span>
             </p>
             <ul>
@@ -391,16 +428,16 @@ octo spawn coder --task TASK-001 --tool claude</code></pre>
                 <span class="lang-en">Groups tasks by status: <code>todo</code>, <code>in_progress</code>, <code>review</code>, <code>blocked</code>, <code>hitl_required</code>, <code>done</code>.</span>
               </li>
               <li>
-                <span class="lang-th">แสดง <strong>HITL Attention Queue</strong> รวมทั้ง task และ issue ที่มี <code>status: hitl_required</code></span>
-                <span class="lang-en">Highlights a dedicated <strong>HITL Attention Queue</strong> combining tasks and issues with <code>status: hitl_required</code>.</span>
+                <span class="lang-th">รวม task และ issue ที่ติด <code>status: hitl_required</code> ไว้ในคิว HITL attention queue</span>
+                <span class="lang-en">Lists tasks and issues marked <code>status: hitl_required</code> in the HITL attention queue.</span>
               </li>
               <li>
                 <span class="lang-th">นับจำนวน open issues แยกตาม severity (<code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>)</span>
                 <span class="lang-en">Counts open issues by severity (<code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>).</span>
               </li>
               <li>
-                <span class="lang-th">ตรวจ <strong>Memory Health</strong> ของ <code>.ai/memory/active-state.md</code> และเตือนเมื่อเกิน threshold (ค่าเริ่มต้น 250 บรรทัด หรือ ~2,000 tokens)</span>
-                <span class="lang-en">Checks <strong>Memory Health</strong> for <code>.ai/memory/active-state.md</code> and warns when exceeding thresholds (default 250 lines / ~2,000 tokens).</span>
+                <span class="lang-th">ตรวจขนาด <code>.ai/memory/active-state.md</code> และเตือนเมื่อเกิน threshold (ค่าเริ่มต้น 250 บรรทัด หรือ ~2,000 tokens)</span>
+                <span class="lang-en">Checks <code>.ai/memory/active-state.md</code> and warns above 250 lines or ~2,000 tokens by default.</span>
               </li>
             </ul>
             <div class="code-block">
@@ -419,10 +456,10 @@ octo spawn coder --task TASK-001 --tool claude</code></pre>
             <h3 class="command-sig"><code>octo compact</code></h3>
             <p>
               <span class="lang-th">
-                ตรวจจำนวนบรรทัดและค่าประมาณ token ของ <code>.ai/memory/active-state.md</code> คำนวณชื่อไฟล์ archive ถัดไปอัตโนมัติ (เช่น <code>.ai/memory/archive/milestone-01.md</code>) และสร้าง prompt สำหรับให้ Orchestrator/Scribe บีบอัดความจำ พร้อมคัดลอกลง clipboard
+                ตรวจจำนวนบรรทัดและค่าประมาณ token ของ <code>.ai/memory/active-state.md</code> เลือกชื่อไฟล์ archive ถัดไปให้ (เช่น <code>.ai/memory/archive/milestone-01.md</code>) แล้วพิมพ์ prompt สำหรับให้ orchestrator บีบอัดความจำ พร้อมคัดลอกลง clipboard
               </span>
               <span class="lang-en">
-                Checks line count and token estimate of <code>.ai/memory/active-state.md</code>, computes the next archive path (e.g. <code>.ai/memory/archive/milestone-01.md</code>), prints a structured compaction prompt for the Orchestrator/Scribe agent, and copies it to the clipboard.
+                Checks line count and token estimate of <code>.ai/memory/active-state.md</code>, picks the next archive path (e.g. <code>.ai/memory/archive/milestone-01.md</code>), prints a compaction prompt for the orchestrator, and copies it to your clipboard.
               </span>
             </p>
             <div class="code-block">
@@ -440,15 +477,15 @@ octo spawn coder --task TASK-001 --tool claude</code></pre>
 
         <section id="presets">
           <h2>
-            <span class="lang-th">Preset และบทบาททั้ง 9 (Presets &amp; Roles)</span>
-            <span class="lang-en">Presets &amp; Roles</span>
+            <span class="lang-th">Preset และบทบาททั้ง 9</span>
+            <span class="lang-en">Presets and roles</span>
           </h2>
           <p>
             <span class="lang-th">
-              เลือก preset ให้ตรงกับขนาดทีมหรืองาน เพื่อให้ <code>.ai/roles/</code> กระชับและไม่รก context
+              เลือก preset ให้เหมาะกับขนาดโปรเจกต์ เพื่อไม่ให้ <code>.ai/roles/</code> ใหญ่เกินจำเป็น
             </span>
             <span class="lang-en">
-              Pick the tier that matches your project so <code>.ai/roles/</code> stays lean and focused.
+              Pick the preset that fits your project so <code>.ai/roles/</code> stays small.
             </span>
           </p>
 
@@ -572,13 +609,34 @@ octo spawn coder --task TASK-001 --tool claude</code></pre>
 
         <section id="structure">
           <h2>
-            <span class="lang-th">โครงสร้างไฟล์และสัญญา (Structure &amp; Contracts)</span>
-            <span class="lang-en">Workspace Structure &amp; Contracts</span>
+            <span class="lang-th">โครงสร้างไฟล์และสัญญา</span>
+            <span class="lang-en">Workspace structure and contracts</span>
           </h2>
           <p>
             <span class="lang-th">โครงสร้างที่ <code>octo init</code> สร้างขึ้นในโปรเจกต์ของคุณ:</span>
             <span class="lang-en">Files created inside your project by <code>octo init</code>:</span>
           </p>
+
+          <figure class="diagram-figure">
+            <img
+              class="diagram-img diagram-light"
+              src="assets/octo-init-diagram.svg"
+              alt="Architecture diagram of files scaffolded by octo init (light theme)"
+            />
+            <img
+              class="diagram-img diagram-dark"
+              src="assets/octo-init-diagram-dark.svg"
+              alt="Architecture diagram of files scaffolded by octo init (dark theme)"
+            />
+            <figcaption>
+              <span class="lang-th">
+                แผนภาพโครงสร้างที่ <code>octo init</code> สร้างขึ้น: ไฟล์ที่มีอยู่แล้วจะถูกข้ามเสมอเว้นแต่ใส่ <code>--force</code> และคัดลอกเฉพาะ role ของ preset ที่เลือก (<code>solo</code> 4 / <code>standard</code> 6 / <code>full</code> 9)
+              </span>
+              <span class="lang-en">
+                Overview of what <code>octo init</code> scaffolds: existing files are skipped unless <code>--force</code> is passed, and only roles from the selected preset (<code>solo</code> 4 / <code>standard</code> 6 / <code>full</code> 9) are copied.
+              </span>
+            </figcaption>
+          </figure>
 
           <div class="code-block">
             <div class="code-header">
@@ -692,23 +750,23 @@ updated_at: 2026-12-26T17:45:00+07:00
 
         <section id="governance">
           <h2>
-            <span class="lang-th">Autonomy Matrix และโปรโตคอลความจำ</span>
-            <span class="lang-en">Autonomy Matrix &amp; Memory Hygiene</span>
+            <span class="lang-th">Autonomy matrix และโปรโตคอลความจำ</span>
+            <span class="lang-en">Autonomy matrix and memory</span>
           </h2>
           <p>
             <span class="lang-th">
-              <code>AGENTS.md</code> ที่สร้างขึ้นกำหนดระดับการตัดสินใจของเอเจนต์ไว้อย่างชัดเจน 3 ระดับ:
+              ไฟล์ <code>AGENTS.md</code> ที่สร้างขึ้นแบ่งระดับการตัดสินใจของเอเจนต์เป็น 3 ระดับ:
             </span>
             <span class="lang-en">
-              The scaffolded <code>AGENTS.md</code> enforces three explicit autonomy tiers:
+              The scaffolded <code>AGENTS.md</code> sets three autonomy tiers:
             </span>
           </p>
 
           <div class="matrix">
             <div class="matrix-card matrix-card--auto">
               <p class="matrix-title">
-                <span class="lang-th">Autonomous — ทำได้ทันที</span>
-                <span class="lang-en">Autonomous — No approval</span>
+                <span class="lang-th">Autonomous (ทำได้ทันที)</span>
+                <span class="lang-en">Autonomous (no approval)</span>
               </p>
               <ul>
                 <li>
@@ -732,8 +790,8 @@ updated_at: 2026-12-26T17:45:00+07:00
 
             <div class="matrix-card matrix-card--inform">
               <p class="matrix-title">
-                <span class="lang-th">Inform — ทำแล้วรายงาน</span>
-                <span class="lang-en">Inform — Do &amp; report</span>
+                <span class="lang-th">Inform (ทำแล้วรายงาน)</span>
+                <span class="lang-en">Inform (do and report)</span>
               </p>
               <ul>
                 <li>
@@ -753,8 +811,8 @@ updated_at: 2026-12-26T17:45:00+07:00
 
             <div class="matrix-card matrix-card--hitl">
               <p class="matrix-title">
-                <span class="lang-th">HITL Required — หยุดถามมนุษย์</span>
-                <span class="lang-en">HITL Required — Stop &amp; ask</span>
+                <span class="lang-th">HITL required (หยุดถามมนุษย์)</span>
+                <span class="lang-en">HITL required (stop and ask)</span>
               </p>
               <ul>
                 <li>
@@ -780,31 +838,31 @@ updated_at: 2026-12-26T17:45:00+07:00
           <div class="callout">
             <p>
               <span class="lang-th">
-                <strong>Verification Gate:</strong> ห้ามเปลี่ยนสถานะงานเป็น <code>review</code> หรือ <code>done</code> จนกว่าคำสั่งใน <code>.ai/config.yaml</code> จะรันผ่านและบันทึกผลลัพธ์จริงใน Handoff Notes
+                <strong>Verification gate:</strong> ห้ามเปลี่ยนสถานะงานเป็น <code>review</code> หรือ <code>done</code> จนกว่าคำสั่งใน <code>.ai/config.yaml</code> จะรันผ่านและบันทึกผลลัพธ์จริงใน Handoff Notes
               </span>
               <span class="lang-en">
-                <strong>Verification Gate:</strong> Never move a task to <code>review</code> or <code>done</code> until every command in <code>.ai/config.yaml</code> passes and its output is recorded in Handoff Notes.
+                <strong>Verification gate:</strong> Never move a task to <code>review</code> or <code>done</code> until every command in <code>.ai/config.yaml</code> passes and its output is recorded in Handoff Notes.
               </span>
             </p>
           </div>
 
           <h3>
-            <span class="lang-th">การแบ่งชั้นความจำ (Memory Lifecycle)</span>
-            <span class="lang-en">Memory Lifecycle</span>
+            <span class="lang-th">การแบ่งชั้นความจำ</span>
+            <span class="lang-en">Memory lifecycle</span>
           </h3>
           <ul>
             <li>
-              <strong><code>.ai/memory/core.md</code></strong> —
-              <span class="lang-th">กฎถาวร, tech stack, invariants และข้อตัดสินใจสำคัญที่โปรโมตแล้ว</span>
+              <code>.ai/memory/core.md</code>:
+              <span class="lang-th">กฎถาวร, tech stack, invariants และข้อตัดสินใจที่ตกลงกันแล้ว</span>
               <span class="lang-en">Permanent rules, tech stack, invariants, and promoted architectural decisions.</span>
             </li>
             <li>
-              <strong><code>.ai/memory/active-state.md</code></strong> —
+              <code>.ai/memory/active-state.md</code>:
               <span class="lang-th">ความจำระยะสั้น คุมให้ไม่เกิน <strong>250 บรรทัด (~2,000 tokens)</strong> เก็บเฉพาะโฟกัสปัจจุบัน งานที่กำลังทำ blocker และ next actions</span>
               <span class="lang-en">Short-term working memory kept under <strong>250 lines (~2,000 tokens)</strong> for current focus, active tasks, blockers, and next actions.</span>
             </li>
             <li>
-              <strong><code>.ai/memory/archive/milestone-XX.md</code></strong> —
+              <code>.ai/memory/archive/milestone-XX.md</code>:
               <span class="lang-th">คลังเก็บประวัติงานและ milestone ที่จบแล้ว เมื่อ <code>octo status</code> เตือนให้รัน <code>octo compact</code></span>
               <span class="lang-en">Archive for finished milestones and completed history created when <code>octo compact</code> runs.</span>
             </li>
@@ -814,7 +872,7 @@ updated_at: 2026-12-26T17:45:00+07:00
         <section id="workflow">
           <h2>
             <span class="lang-th">เวิร์กโฟลว์การใช้งานแนะนำ</span>
-            <span class="lang-en">Recommended Workflow</span>
+            <span class="lang-en">Recommended workflow</span>
           </h2>
           <ol class="workflow-steps">
             <li class="workflow-step">
@@ -896,10 +954,17 @@ updated_at: 2026-12-26T17:45:00+07:00
 
     <footer class="site-footer">
       <div>
-        <strong>Octopus (octo)</strong> v0.1.0 — MIT License
+        <strong>Octopus (octo)</strong> v0.1.0, MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/Dhanabhon/octo" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a
+          href="https://github.com/Dhanabhon/octo/blob/main/ROADMAP.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Roadmap
+        </a>
         <a
           href="https://github.com/Dhanabhon/octo/blob/main/CHANGELOG.md"
           target="_blank"
