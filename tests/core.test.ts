@@ -267,19 +267,27 @@ describe('core/detect & marker merging', () => {
     );
     assert.equal(secondMerge.changed, false);
 
-    // Upgrading preset updates the marker block in-place
+    // Upgrading preset updates the marker block in-place while preserving any custom Autonomy Matrix rules
+    const customizedContent = firstMerge.content.replace(
+      'Modifying DB schemas/migrations',
+      'Modifying custom encrypted archive format v3',
+    );
     const varsFull = buildTemplateVars({
       projectName: 'demo',
       preset: 'full',
       verificationCommands: ['bun test'],
     });
     const thirdMerge = mergeMarkerBlock(
-      firstMerge.content,
+      customizedContent,
       buildAgentsMergeBlock(varsFull),
       hasOctoGovernanceInAgentsMd,
     );
     assert.equal(thirdMerge.changed, true);
     assert.equal(thirdMerge.content.includes('Preset: `full`'), true);
+    assert.equal(
+      thirdMerge.content.includes('Modifying custom encrypted archive format v3'),
+      true,
+    );
     assert.equal(thirdMerge.content.includes('Keep this block intact.'), true);
   });
 });

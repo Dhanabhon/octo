@@ -134,6 +134,11 @@ export function buildClaudeMergeBlock(): string {
   ].join('\n');
 }
 
+function extractAutonomyMatrixSection(block: string): string | null {
+  const match = block.match(/(### Autonomy Matrix\r?\n[\s\S]*?)(?=\r?\n### |\r?\n<!-- OCTO_END -->)/);
+  return match?.[1] ? match[1].trimEnd() : null;
+}
+
 export function mergeMarkerBlock(
   existingContent: string,
   markerBlock: string,
@@ -143,9 +148,18 @@ export function mergeMarkerBlock(
   const endIdx = existingContent.indexOf(OCTO_MARKER_END);
 
   if (startIdx !== -1 && endIdx !== -1 && startIdx < endIdx) {
+    const existingBlock = existingContent.slice(startIdx, endIdx + OCTO_MARKER_END.length);
+    const existingMatrix = extractAutonomyMatrixSection(existingBlock);
+    const incomingMatrix = extractAutonomyMatrixSection(markerBlock);
+
+    let effectiveBlock = markerBlock;
+    if (existingMatrix && incomingMatrix && existingMatrix !== incomingMatrix) {
+      effectiveBlock = markerBlock.replace(incomingMatrix, existingMatrix);
+    }
+
     const nextContent =
       existingContent.slice(0, startIdx) +
-      markerBlock +
+      effectiveBlock +
       existingContent.slice(endIdx + OCTO_MARKER_END.length);
     return {
       changed: nextContent !== existingContent,
@@ -330,37 +344,33 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
       continue;
     }
 
-    // Safe marker-block merge for existing AGENTS.md and CLAUDE.md
+    // Safe marker-block merge for existing AGENTS.md and CLAUDE.md (explicit --merge only)
     if (
       exists &&
       !options.force &&
+      merge &&
       (entry.target === 'AGENTS.md' || entry.target === 'CLAUDE.md')
     ) {
       const existingRaw = await readFile(targetPath, 'utf8');
-      const hasExistingMarker =
-        existingRaw.includes(OCTO_MARKER_START) && existingRaw.includes(OCTO_MARKER_END);
+      const markerBlock =
+        entry.target === 'AGENTS.md'
+          ? buildAgentsMergeBlock(markdownVars)
+          : buildClaudeMergeBlock();
+      const alreadyPresentCheck =
+        entry.target === 'AGENTS.md'
+          ? (c: string) => hasOctoGovernanceInAgentsMd(c)
+          : (c: string) => /\.ai\/memory\/active-state\.md/i.test(c);
 
-      if (merge || (upgrade && hasExistingMarker)) {
-        const markerBlock =
-          entry.target === 'AGENTS.md'
-            ? buildAgentsMergeBlock(markdownVars)
-            : buildClaudeMergeBlock();
-        const alreadyPresentCheck =
-          entry.target === 'AGENTS.md'
-            ? (c: string) => hasOctoGovernanceInAgentsMd(c)
-            : (c: string) => /\.ai\/memory\/active-state\.md/i.test(c);
-
-        const mergeOutcome = mergeMarkerBlock(existingRaw, markerBlock, alreadyPresentCheck);
-        if (mergeOutcome.changed) {
-          if (!dryRun) {
-            await writeFile(targetPath, mergeOutcome.content, 'utf8');
-          }
-          merged.push(entry.target);
-        } else {
-          skipped.push(entry.target);
+      const mergeOutcome = mergeMarkerBlock(existingRaw, markerBlock, alreadyPresentCheck);
+      if (mergeOutcome.changed) {
+        if (!dryRun) {
+          await writeFile(targetPath, mergeOutcome.content, 'utf8');
         }
-        continue;
+        merged.push(entry.target);
+      } else {
+        skipped.push(entry.target);
       }
+      continue;
     }
 
     const sourcePath = path.join(TEMPLATES_DIR, entry.source);
