@@ -1,7 +1,7 @@
 {
   "name": "octo",
   "version": "0.2.1",
-  "description": "Lightweight, file-based multi-agent project scaffolder and memory protocol CLI",
+  "description": "File-based context window, role, and memory manager for Antigravity, Claude Code, and Codex. Zero agent runtime.",
   "type": "module",
   "license": "MIT",
   "bin": {

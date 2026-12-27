@@ -14,7 +14,7 @@ const program = new Command();
 program
   .name('octo')
   .description(
-    `Octopus (octo) v${cliVersion} — lightweight, file-based multi-agent project scaffolder and memory protocol CLI`,
+    `Octopus (octo) v${cliVersion} — file-based context window, role, and memory manager for Antigravity, Claude Code, and Codex`,
   )
   .version(cliVersion, '-v, --version', 'Display installed octo version number');
 

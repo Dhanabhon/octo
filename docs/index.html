@@ -6,14 +6,14 @@
     <title>Octopus (octo): คู่มือการใช้งาน / Documentation</title>
     <meta
       name="description"
-      content="Zero-runtime, file-based multi-agent project scaffolder and memory protocol CLI for Antigravity, Claude Code, and Codex."
+      content="File-based context window, role, and memory manager for Antigravity, Claude Code, and Codex. Zero agent runtime."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://dhanabhon.github.io/octo/" />
-    <meta property="og:title" content="Octopus (octo): Multi-Agent Project Initializer &amp; Memory Protocol" />
+    <meta property="og:title" content="Octopus (octo): File-Based Context Window, Role &amp; Memory Manager" />
     <meta
       property="og:description"
-      content="Zero-runtime, file-based multi-agent project scaffolder and memory protocol CLI for Antigravity, Claude Code, and Codex."
+      content="File-based context window, role, and memory manager for Antigravity, Claude Code, and Codex. Zero agent runtime."
     />
     <meta property="og:image" content="https://dhanabhon.github.io/octo/assets/cover.jpg" />
     <meta property="og:image:width" content="1774" />
@@ -110,6 +110,12 @@
             </a>
           </li>
           <li>
+            <a class="toc-link" href="#context">
+              <span class="lang-th">การบริหาร Context Window</span>
+              <span class="lang-en">Context windows</span>
+            </a>
+          </li>
+          <li>
             <a class="toc-link" href="#quickstart">
               <span class="lang-th">เริ่มต้นใช้งาน</span>
               <span class="lang-en">Quick start</span>
@@ -165,10 +171,10 @@
           </h1>
           <p class="hero-lead">
             <span class="lang-th">
-              CLI ตัวเล็กแบบ zero-runtime สำหรับสร้างโครงโปรเจกต์ Multi-Agent และเก็บความจำไว้ในไฟล์ Markdown/YAML ใช้ร่วมกันได้ทั้ง Antigravity, Claude Code และ Codex
+              CLI ตัวเล็กแบบ zero-runtime สำหรับบริหาร Context Window แยกบทบาทเอเจนต์ และคุมงบความจำผ่านไฟล์ Markdown/YAML ใช้ร่วมกันได้ทั้ง Antigravity, Claude Code และ Codex
             </span>
             <span class="lang-en">
-              A small zero-runtime CLI for scaffolding multi-agent projects and keeping shared memory in Markdown and YAML across Antigravity, Claude Code, and Codex.
+              A file-based context window, role, and memory manager CLI for Antigravity, Claude Code, and Codex, with zero agent runtime.
             </span>
           </p>
 
@@ -272,6 +278,37 @@
               </span>
             </p>
           </div>
+        </section>
+
+        <section id="context">
+          <h2>
+            <span class="lang-th">การบริหาร Context Window (และงานแบบไหนไม่จำเป็นต้องใช้)</span>
+            <span class="lang-en">How octo manages context windows</span>
+          </h2>
+          <p>
+            <span class="lang-th">
+              การลากแชตเดียวยาว ๆ มักพังด้วยเหตุผลซ้ำเดิม ทุกครั้งที่สั่งงานต่อ ระบบต้องส่งประวัติแชตทั้งหมดซ้ำเข้าไปใหม่ทุก Turn ทั้งเปลือง Token ทบต้นและทำให้โมเดลค่อย ๆ ลืมกติกาที่ตกลงไว้ตอนต้นแชต พอเอาห้องแชตทำหน้าที่เป็นทั้งพื้นที่คิดงานตรงหน้าและที่เก็บความจำระยะยาวปนกัน คุณภาพโค้ดช่วงท้ายก็เริ่มรวน
+            </span>
+            <span class="lang-en">
+              Long single-session chats degrade fast. Every turn resends the entire chat history, burning tokens on old output while the model slowly forgets your early rules. Treating a chat thread as both working RAM and long-term project storage is where most multi-step AI coding runs fall apart.
+            </span>
+          </p>
+          <p>
+            <span class="lang-th">
+              <code>octo</code> เลยแยก Context Window ให้เป็นแค่ RAM ชั่วคราวที่ล้างทิ้งเมื่อไหร่ก็ได้ แล้วเก็บความจำจริงไว้เป็นไฟล์ใน <code>.ai/</code> แทน แต่ละ Session จะโหลดเฉพาะบทบาทเดียว กฎถาวรจาก <code>core.md</code> สถานะงานล่าสุดใน <code>active-state.md</code> (คุมเพดานไม่เกิน 250 บรรทัด หรือราว 2,000 tokens) และโจทย์งานเดียวใน <code>TASK-XXX.md</code> ส่วนผลรันเทสยาว ๆ แยกเก็บไว้ใน <code>verification-*.txt</code> ที่ไม่อัปขึ้น Git และย้ายงานที่จบแล้วเข้า <code>archive/</code> การแยก <code>code-reviewer</code> กับ <code>qa-edge-tester</code> ออกไปตรวจใน Context Window ใหม่ยังช่วยตัดอคติเวลาโมเดลตรวจโค้ดที่ตัวเองเพิ่งเขียนเองสด ๆ ด้วย
+            </span>
+            <span class="lang-en">
+              <code>octo</code> treats the context window as disposable RAM and <code>.ai/</code> as structured disk storage. Each session loads one role prompt, durable rules from <code>core.md</code>, a bounded <code>active-state.md</code> (under 250 lines and roughly 2,000 tokens), and one scoped <code>TASK-XXX.md</code> file. Verbose test transcripts go into gitignored <code>verification-*.txt</code> files, and finished milestones move to <code>archive/</code>. Running <code>code-reviewer</code> or <code>qa-edge-tester</code> in a fresh context window also removes the confirmation bias you get when an agent grades code it just wrote five seconds ago.
+            </span>
+          </p>
+          <p>
+            <span class="lang-th">
+              แน่นอนว่าวิธีนี้มีข้อแลกเปลี่ยน การส่งไม้ต่อข้าม Session จะรู้เรื่องเท่าที่ตัวก่อนหน้าจดลง Handoff Notes เท่านั้น การเปิด Session ใหม่ทุกครั้งต้องเสียเวลา 10 ถึง 30 วินาทีแรกอ่านไฟล์ตั้งต้น และรันคนเขียนโค้ด 2 ตัวแก้ไฟล์ในโฟลเดอร์เดียวกันพร้อมกันไม่ได้ถ้าไม่แยก <code>git worktree</code> ดังนั้นถ้าเป็นงานเล็กอย่างแก้คำผิดหรือแก้โค้ดแค่สองบรรทัด สั่งในแชตเดียวจบเร็วกว่ามาก แต่งานจริงที่แตะหลายไฟล์ ทำต่อเนื่องหลายวัน หรือต้องสลับค่ายระหว่าง Antigravity, Claude Code และ Codex การคุม Context ให้เล็กและเก็บสถานะไว้บนไฟล์คุ้มกว่าชัดเจน
+            </span>
+            <span class="lang-en">
+              This setup has real trade-offs. Handing work across sessions is lossy if an agent forgets to write down <em>why</em> an approach failed in Handoff Notes. Cold-starting a fresh session takes 10 to 30 seconds to read rules and inspect files, and two coding sessions cannot edit the same working tree in parallel without separate git worktrees. For a two-line bug fix or typo, skip the roles and use a single chat. For multi-file work spanning days or switching between Antigravity, Claude Code, and Codex, keeping context small and on disk pays for itself quickly.
+            </span>
+          </p>
         </section>
 
         <section id="quickstart">

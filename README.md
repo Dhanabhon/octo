@@ -4,7 +4,7 @@
 
 Documentation: https://dhanabhon.github.io/octo/ | Roadmap: [ROADMAP.md](ROADMAP.md)
 
-`octo` is a small file-based project scaffolder and memory protocol CLI for Antigravity, Claude Code, and Codex. It has no agent runtime, no orchestrator engine, and no local web dashboard. Rules, tasks, issues, and memory live in plain Markdown and YAML under `AGENTS.md` and `.ai/`, and `init` skips existing files unless you pass `--force`.
+`octo` is a file-based context window, role, and memory manager CLI for Antigravity, Claude Code, and Codex. It has no agent runtime, no orchestrator engine, and no local web dashboard. Rules, tasks, issues, and memory live in plain Markdown and YAML under `AGENTS.md` and `.ai/`, and `init` skips existing files unless you pass `--force`.
 
 ## Why I built octo
 
@@ -16,6 +16,14 @@ Picking the name took a quick comparison between Squid and Octopus. Squid was ou
 
 > [!NOTE]
 > I (Tom) built `octo` around my own workflow and pain points, not as a claim to the best way to run AI agents. If a plain file-based setup fits how you work, feel free to fork or adapt it to your own repos.
+
+## How octo manages context windows
+
+Long single-session chats degrade fast. Every turn resends the entire chat history, burning tokens on old output while the model slowly forgets your early rules. Treating a chat thread as both working RAM and long-term project storage is where most multi-step AI coding runs fall apart.
+
+`octo` treats the context window as disposable RAM and `.ai/` as structured disk storage. Each session loads one role prompt, durable rules from `core.md`, a bounded `active-state.md` (under 250 lines and roughly 2,000 tokens), and one scoped `TASK-XXX.md` file. Verbose test transcripts go into gitignored `verification-*.txt` files, and finished milestones move to `archive/`. Running `code-reviewer` or `qa-edge-tester` in a fresh context window also removes the confirmation bias you get when an agent grades code it just wrote five seconds ago.
+
+This setup has real trade-offs. Handing work across sessions is lossy if an agent forgets to write down *why* an approach failed in Handoff Notes. Cold-starting a fresh session takes 10 to 30 seconds to read rules and inspect files, and two coding sessions cannot edit the same working tree in parallel without separate git worktrees. For a two-line bug fix or typo, skip the roles and use a single chat. For multi-file work spanning days or switching between Antigravity, Claude Code, and Codex, keeping context small and on disk pays for itself quickly.
 
 ## Requirements
 - [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
