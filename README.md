@@ -7,9 +7,9 @@
 [![Docs](https://img.shields.io/badge/docs-manual-2b6cb0)](https://dhanabhon.github.io/octo/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 
-Documentation: https://dhanabhon.github.io/octo/ | Roadmap: [ROADMAP.md](ROADMAP.md) | Changelog: [CHANGELOG.md](CHANGELOG.md)
+[Full manual (EN / ไทย)](https://dhanabhon.github.io/octo/) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-`octo` is a file-based context window, role, and memory manager CLI for Antigravity, Claude Code, and Codex. It has no agent runtime, no orchestrator engine, and no local web dashboard. Rules, tasks, issues, and memory live in plain Markdown and YAML under `AGENTS.md` and `.ai/`, and `init` skips existing files unless you pass `--force`.
+`octo` is a file-based context window, role, and memory manager CLI for Antigravity, Claude Code, and Codex. It has no agent runtime, no LLM orchestrator engine, and no local web dashboard. All rules, tasks, issues, and memory live in plain Markdown and YAML under `AGENTS.md` and `.ai/`.
 
 ## Why I built octo
 
@@ -39,134 +39,99 @@ This setup has real trade-offs. Handing work across sessions is lossy if an agen
 
 *[Open interactive workflow diagram](https://dhanabhon.github.io/octo/diagrams/octo-how-it-works.html)*
 
-1. `octo init` (Terminal): Scaffolds `AGENTS.md`, `CLAUDE.md`, and `.ai/` (or merges an `octo` governance block into an existing `AGENTS.md` with `octo init --merge`) and detects your repo's verification commands.
-2. Plan in `orchestrator` / `advisor` (AI session): Reads your project specs (or backfills them from existing code), sanity-checks scope with `advisor`, and writes small task files in `.ai/handoff/TASK-*.md` with an `owner` and `depends_on` list.
-3. Dispatch roles with `octo spawn` (Terminal -> AI session): Paste scoped prompts into one dedicated GUI chat per role (`octo spawn coder --task TASK-001`, then `--next`), or run `octo spawn --auto` so the CLI dispatches ready tasks and `code-reviewer` sessions sequentially through `agy`, `claude`, or `codex`.
-4. Gate on verification, review, and HITL (AI session + Terminal): Each role runs your configured Verification Gates and logs raw output to `.ai/handoff/verification-*.txt`. `code-reviewer` checks the diff in a separate context window (`done` unlocks dependent tasks; `in_progress` triggers bounded rework). Risky actions pause immediately at `status: hitl_required`, surfaced by `octo status`.
-5. `octo compact` (Terminal -> Orchestrator session): At the end of a milestone or when `active-state.md` nears 250 lines (~2,000 tokens), `octo compact` generates a prompt to promote durable rules to `core.md` and move finished history into `.ai/memory/archive/`.
-
-## Requirements
-- [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
+1. `octo init` (Terminal): Scaffolds `AGENTS.md`, `CLAUDE.md`, and `.ai/` (auto-detecting verification commands; use `--merge` on existing repos).
+2. Plan (AI session): `orchestrator` and `advisor` scope requirements and create numbered tasks in `.ai/handoff/TASK-*.md` with an `owner` and `depends_on` list.
+3. Dispatch (Terminal -> AI session): Paste prompts into one dedicated chat per role (`octo spawn coder --task TASK-001`, then `--next`), or run `octo spawn --auto` to execute ready tasks and `code-reviewer` checks sequentially via `agy`, `claude`, or `codex`.
+4. Gate (AI session + Terminal): Each role runs Verification Gates before marking `review`. `code-reviewer` audits in a separate context window (`done` unlocks dependent tasks; `in_progress` triggers bounded rework). Risky actions pause at `status: hitl_required`, surfaced by `octo status`.
+5. Compact (Terminal -> Orchestrator): At milestone end, `octo compact` promotes durable rules to `core.md`, archives completed work to `.ai/memory/archive/`, and resets `active-state.md`.
 
 ## Quick start
+
+Requires [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
 
 ```bash
 # Install globally via Bun
 bun add -g github:Dhanabhon/octo
-octo version
-octo update
 
-# Or run from a local clone
-bun install
-bun run typecheck
-bun run src/index.ts --help
+# Initialize a new or existing repo (existing files are skipped by default)
+cd your-project
+octo init --preset standard --merge
+
+# Check workspace & Git hygiene anytime
+octo status
+octo doctor
 ```
+
+To run from a local clone instead: `bun install && bun run src/index.ts --help` (or `node src/index.ts --help`).
 
 ## Commands
 
-### `octo init [--preset solo|standard|full] [--merge] [--upgrade] [--dry-run] [--force] [--name <name>] [--verify <cmd>] [-y, --yes]`
-Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, and the `.ai/` directory. `octo init` automatically detects verification commands from root and nested manifests (`package.json`, `apps/*/ui/package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) and prints a ready-to-paste bootstrap prompt when onboarding an existing non-empty repository.
+| Command | Purpose | Key flags |
+| --- | --- | --- |
+| `octo init` | Scaffold `.ai/` & root docs, auto-detect verify commands, or sync templates | `--preset solo\|standard\|full`, `--merge`, `--upgrade`, `--dry-run`, `--force`, `--yes` |
+| `octo new <kind> [title]` | Create next numbered `task`, `issue`, or `adr` with YAML frontmatter | `--owner`, `--priority`, `--severity`, `--depends-on`, `--dry-run` |
+| `octo spawn [role]` | Copy role prompt, launch one CLI session, or auto-run the task queue | `--task`, `--tool`, `--next`, `--run`, `--auto`, `--dry-run`, `--max-retries`, `--no-review`, `--advise-hitl`, `--model`, `--raw` |
+| `octo status` | Show ready vs. waiting tasks, HITL queue, open issues, and memory health | `--hitl`, `--all`, `--json` |
+| `octo compact` | Generate a compaction prompt to archive completed work and trim working memory | |
+| `octo doctor` | Validate frontmatter, dependency cycles, role sync, and stale Git branches/worktrees | `--strict`, `--json` |
+| `octo version` | Show installed version, commit hash, runtime, and latest GitHub status | `--no-check`, `--json`, `-v` |
+| `octo update` | Self-update `octo` to the latest commit on GitHub | `--check`, `--dry-run`, `--force`, `--ref` |
 
-| Preset | Included roles |
-| --- | --- |
-| `solo` | `orchestrator`, `coder`, `ux-ui`, `qa-edge-tester` |
-| `standard` | `solo` + `security-redteam`, `code-reviewer`, `advisor` |
-| `full` | `standard` + `architect`, `devops` |
-
-By default, `octo` skips existing files unless you opt in:
-- `--dry-run`: preview files that would be created, merged, updated, or skipped without writing.
-- `--merge`: safely append or update `<!-- OCTO_START --> ... <!-- OCTO_END -->` governance blocks in existing `AGENTS.md` and `CLAUDE.md` files without touching your other rules.
-- `--upgrade`: refresh built-in `.ai/roles/`, `.ai/contracts/`, `.ai/.gitignore`, and sync `.ai/config.yaml` (including preset upgrades like `solo` -> `standard` -> `full`) without touching project docs or `.ai/memory/`.
-- `--force`: overwrite all scaffolded files.
-
-### `octo new <task|issue|adr> [title] [--owner <role>] [--priority <p>] [--severity <s>] [--depends-on <ids>] [--dry-run]`
-Creates the next numbered file (`.ai/handoff/TASK-XXX.md`, `.ai/issues/ISSUE-XXX.md`, or `.ai/adr/ADR-XXX.md`) with pre-filled YAML frontmatter and timestamps without overwriting existing files.
+See the [full CLI reference](https://dhanabhon.github.io/octo/#commands) for every option and workflow detail.
 
 ```bash
+# Common examples
 octo new task "Add PDF export" --owner coder --priority high --depends-on TASK-001
-octo new issue "Empty file crash" --severity high
-octo new adr "Keep state in plain Markdown"
+octo spawn coder --task TASK-002 --tool claude          # Open a role chat room
+octo spawn coder --task TASK-003 --tool claude --next   # Next task in the same room
+octo spawn --auto --dry-run                             # Preview dependency queue
+octo spawn --auto --tool codex --advise-hitl            # Auto-run ready tasks + reviews
+octo init --upgrade                                     # Sync latest role templates safely
 ```
 
-### `octo spawn [role] [--task <id>] [--tool antigravity|claude|codex] [--next] [--run] [--auto] [--dry-run] [--raw] [--model <model>]`
-Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a prompt to `stdout`, and copies it to your clipboard. Keep one dedicated chat room per role (`1 Role = 1 Context Window`): run `octo spawn` once to open a role's chat room, pass `--next` for follow-up tasks in that same role room, and compact/reset per milestone with `octo compact`.
+### Role presets
 
-For automated CLI runs, pass `--run` to launch one isolated CLI session via `agy`, `claude`, or `codex`, or pass `--auto` to run ready `.ai/handoff/` tasks in dependency and priority order with automatic `code-reviewer` gates and bounded rework retries (`--max-retries`, default `2`; `--max-tasks`, default `20`; `--no-review` to skip review; `--advise-hitl` to append a 1-minute `advisor` decision brief when a task hits `hitl_required`).
+| Preset | Roles | Included |
+| --- | --- | --- |
+| `solo` | 4 | `orchestrator`, `coder`, `ux-ui`, `qa-edge-tester` |
+| `standard` | 7 | `solo` + `security-redteam`, `code-reviewer`, `advisor` |
+| `full` | 9 | `standard` + `architect`, `devops` |
 
-```bash
-# Open a dedicated role chat room (first task)
-octo spawn coder --task TASK-001 --tool claude
-
-# Send the next task into that same role chat room
-octo spawn coder --task TASK-002 --tool claude --next
-
-# Launch a fresh isolated CLI session directly (or preview with --dry-run)
-octo spawn coder --task TASK-001 --tool codex --run --dry-run
-octo spawn coder --task TASK-001 --tool antigravity --run
-
-# Preview or run the deterministic task queue (todo -> code-reviewer -> done)
-octo spawn --auto --dry-run
-octo spawn --auto --tool codex
-```
-
-Pass `--raw` to print only the prompt to `stdout` without touching the clipboard, or `--model <model>` to forward a model override when using `--run` or `--auto`. (`--next` is for pasting into an existing role chat and cannot be combined with `--run` or `--auto`.) Set an optional `default_tool` in `.ai/config.yaml` (`antigravity`, `claude`, or `codex`) to avoid repeating `--tool`. Nested `--run` and `--auto` calls are blocked for non-orchestrator roles and capped at depth `2`.
-
-### `octo status [--hitl] [--json] [--all]`
-Scans YAML frontmatter in `.ai/handoff/*.md` and `.ai/issues/*.md` and prints:
-- Tasks grouped by status (`todo` split into `ready` vs. `waiting on depends_on`, `in_progress`, `review`, `blocked`, `hitl_required`, and `done` collapsed to the latest 5 unless `--all` is passed)
-- The HITL attention queue (items marked `hitl_required`, or view alone with `--hitl`)
-- Open issue counts by severity (`critical`, `high`, `medium`, `low`)
-- Memory health for `.ai/memory/active-state.md` (warns above `250` lines or `~2,000` tokens by default; pass `--json` for machine output)
-
-### `octo compact`
-Checks the size of `.ai/memory/active-state.md`, prints a compaction prompt for the orchestrator to promote permanent rules into `.ai/memory/core.md` and archive finished work to `.ai/memory/archive/milestone-XX.md`, and copies it to your clipboard.
-
-### `octo doctor [--json] [--strict]`
-Validates `.ai/config.yaml`, `AGENTS.md` / `CLAUDE.md` governance pointers, role-vs-config consistency, YAML frontmatter syntax, duplicate IDs, broken or circular `depends_on` chains, bloated handoff files, and lingering merged Git branches or linked `git worktree` directories occupying disk space.
-
-### `octo version [--no-check] [--json] [--ref <ref>]`
-Prints the installed `octo` version, commit hash, install channel (`bun-global`, `git-checkout`, or `package`), runtime (`bun` or `node`), and checks GitHub for newer commits on `main` (pass `--no-check` for offline output or `octo -v` / `octo --version` for the bare version string).
-
-### `octo update [--check] [--dry-run] [--force] [--ref <ref>]`
-Checks the latest commit and version on `github:Dhanabhon/octo` and updates your installation automatically (`bun add -g github:Dhanabhon/octo#<sha>` for global Bun installs, or `git pull --ff-only` when running from a clean local clone). Use `--check` to inspect without installing or `--dry-run` to preview the command.
-
-## Scaffolded project layout
+## Workspace layout
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/octo-init-diagram-dark.svg">
   <img alt="Architecture diagram of files scaffolded by octo init" src="docs/assets/octo-init-diagram.svg">
 </picture>
 
-*Existing files are skipped unless `--force` is passed. Only the roles from the selected preset (`solo`: 4, `standard`: 7, `full`: 9) are copied into `.ai/roles/`. [Open interactive scaffold diagram](https://dhanabhon.github.io/octo/diagrams/octo-init.html).*
+*[Open interactive scaffold diagram](https://dhanabhon.github.io/octo/diagrams/octo-init.html)*
 
 ```text
 <project>/
-├── AGENTS.md
-├── CLAUDE.md
-├── BRIEF.md
-├── DESIGN.md
-├── ARCHITECTURE.md
+├── AGENTS.md              # Rules, Verification Gates, Autonomy Matrix
+├── CLAUDE.md              # 1-line pointer for Claude Code
+├── BRIEF.md               # Problem, goals, non-goals
+├── DESIGN.md              # User flows, UI/UX, error states
+├── ARCHITECTURE.md        # Module boundaries and invariants
 └── .ai/
-    ├── .gitignore
-    ├── config.yaml
-    ├── memory/
-    │   ├── core.md
-    │   ├── active-state.md
-    │   └── archive/
-    ├── roles/
-    ├── contracts/
-    │   ├── task-template.md
-    │   ├── issue-template.md
-    │   └── adr-template.md
-    ├── handoff/
-    ├── issues/
-    └── adr/
+    ├── .gitignore         # Ignores local raw logs (handoff/*.txt, *.log)
+    ├── config.yaml        # Preset, roles, memory thresholds, verify commands
+    ├── memory/            # core.md, active-state.md, archive/
+    ├── roles/             # Prompts for the selected preset only
+    ├── contracts/         # task, issue, and adr templates
+    ├── handoff/           # Active & completed TASK-*.md files
+    ├── issues/            # Bug, edge-case, and security ISSUE-*.md files
+    └── adr/               # Architecture Decision Records
 ```
 
 ## Autonomy matrix
-- Autonomous: Reading files, coding in a feature branch, running tests and lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`, and cleaning up verified merged feature branches (`git branch -d`, never `-D`) or temporary `git worktree` directories immediately after merging into `main`.
-- Inform: Adding dependencies, refactoring folder layout, editing `DESIGN.md`.
-- HITL required: DB schema or migrations, deleting real data or critical files, handling secrets or API keys, deploying to production.
+
+| Tier | Scope |
+| --- | --- |
+| Autonomous | Reading files, coding in a feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `active-state.md`, and cleaning up verified merged branches (`git branch -d`, never `-D`) or temporary `git worktree` directories after merging into `main`. |
+| Inform | Adding dependencies, refactoring folder layout, editing `DESIGN.md`. |
+| HITL required | DB schemas or migrations, deleting real data or critical files, handling secrets or API keys, deploying to production. |
 
 ## License
+
 MIT
