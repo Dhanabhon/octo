@@ -135,6 +135,7 @@ function buildStarterPrompt(params: {
     'Operating rules:',
     '- Follow the Autonomy Matrix in `AGENTS.md` (🟢 Autonomous / 🟡 Inform / 🔴 HITL Required).',
     '- Stop immediately and set `status: hitl_required` before any 🔴 action (DB schema/migrations, deleting real data/critical files, handling secrets/API keys, production deploys).',
+    '- Post-merge Git hygiene: when an authorized task merges a feature branch into `main`, delete the merged branch (`git branch -d`, never `-D`) and remove/prune any temporary `git worktree` in that same task.',
   ];
 
   if (verificationCommands.length > 0) {

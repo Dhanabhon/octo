@@ -27,7 +27,7 @@ Run before marking any task `review` or `done`:
 Summarize each command's exit code and pass/fail counts in Handoff Notes. Redirect verbose raw logs to local ignored `.ai/handoff/verification-*.txt` files instead of pasting long transcripts into `TASK-*.md`. If a check cannot be run, note why explicitly in the handoff file and leave the task in `blocked` or `in_progress`.
 
 ## Autonomy Matrix
-- 🟢 **Autonomous (No approval needed):** Reading files, coding in feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`.
+- 🟢 **Autonomous (No approval needed):** Reading files, coding in feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`, and cleaning up already-merged feature branches (`git branch -d`, never `-D`) or temporary `git worktree` directories immediately after an authorized merge into `main`.
 - 🟡 **Inform (Do & report):** Adding new dependencies, refactoring folder layout, editing `DESIGN.md`.
 - 🔴 **HITL Required (Stop and ask human):** Modifying DB schema/migrations, deleting real data/critical files, handling secrets/API keys, deploying to production. Set task `status: hitl_required` and document the exact decision needed.
 

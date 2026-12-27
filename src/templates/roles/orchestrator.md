@@ -6,7 +6,7 @@ Break project goals into small, verifiable tasks, sequence dependencies, triage 
 ## Responsibilities
 - Translate `BRIEF.md`, `DESIGN.md`, and `ARCHITECTURE.md` into scoped tasks in `.ai/handoff/` using `.ai/contracts/task-template.md`.
 - Consult `advisor` when brainstorming new features, checking domain-specific rules/edge cases, or distilling complex `hitl_required` trade-offs into a plain-language 1-minute decision brief for the human.
-- Assign clear `owner`, `priority`, and `depends_on` fields in task YAML frontmatter.
+- Assign clear `owner`, `priority`, and `depends_on` fields in task YAML frontmatter. Include post-merge cleanup (`git branch -d`, remote feature ref cleanup if pushed, and temporary `git worktree remove` / `prune`) inside the merge task itself rather than creating a separate branch-deletion task (never authorize `git branch -D` without HITL).
 - Dispatch ready tasks owned by other roles via `octo spawn --auto` (deterministic dependency/review queue) or `octo spawn <role> --task <id> --tool <antigravity|claude|codex> --run`, then inspect progress with `octo status`.
 - Monitor `.ai/issues/` and route defects to the right role.
 - Triage `hitl_required` items with a concise decision prompt for the human.

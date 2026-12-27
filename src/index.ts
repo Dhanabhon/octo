@@ -1,7 +1,9 @@
 #!/usr/bin/env bun
 import { Command } from 'commander';
 import { runCompactCommand } from './commands/compact.ts';
+import { runDoctorCommand } from './commands/doctor.ts';
 import { runInitCommand } from './commands/init.ts';
+import { runNewCommand } from './commands/new.ts';
 import { runSpawnCommand } from './commands/spawn.ts';
 import { runStatusCommand } from './commands/status.ts';
 import { runUpdateCommand } from './commands/update.ts';
@@ -41,6 +43,34 @@ program
   }) => {
     await runInitCommand(options);
   });
+
+program
+  .command('new <kind> [title]')
+  .description('Create the next numbered task, issue, or adr contract file')
+  .option('--title <title>', 'Title for the new task, issue, or ADR')
+  .option('--owner <role>', 'Assigned owner role (default: coder, or architect/orchestrator for adr)')
+  .option('--created-by <actor>', 'Creator role or actor (default: human)')
+  .option('--priority <priority>', 'Priority (low | medium | high | critical; default: medium)')
+  .option('--severity <severity>', 'Issue severity (low | medium | high | critical; default: matches priority)')
+  .option('--depends-on <ids>', 'Comma-separated task IDs for depends_on (e.g. TASK-001,TASK-002)')
+  .option('--dry-run', 'Preview the numbered filename and contents without writing', false)
+  .action(
+    async (
+      kind: string,
+      title: string | undefined,
+      options: {
+        title?: string;
+        owner?: string;
+        createdBy?: string;
+        priority?: string;
+        severity?: string;
+        dependsOn?: string;
+        dryRun?: boolean;
+      },
+    ) => {
+      await runNewCommand(kind, title, options);
+    },
+  );
 
 program
   .command('spawn [role]')
@@ -101,9 +131,12 @@ program
 
 program
   .command('status')
-  .description('Scan tasks, HITL queue, open issues, and active-state memory health')
-  .action(async () => {
-    await runStatusCommand();
+  .description('Scan tasks (ready vs. dependency-blocked), HITL queue, open issues, and memory health')
+  .option('--hitl', 'Show only the HITL Attention Queue', false)
+  .option('--json', 'Output status report as JSON', false)
+  .option('--all', 'List all completed done tasks instead of only the latest 5', false)
+  .action(async (options: { hitl?: boolean; json?: boolean; all?: boolean }) => {
+    await runStatusCommand(options);
   });
 
 program
@@ -111,6 +144,15 @@ program
   .description('Generate and copy a memory compaction prompt for active-state.md')
   .action(async () => {
     await runCompactCommand();
+  });
+
+program
+  .command('doctor')
+  .description('Validate frontmatter, task dependency graph, role consistency, and Git branch/worktree hygiene')
+  .option('--json', 'Output diagnostics as JSON', false)
+  .option('--strict', 'Exit with non-zero status on warnings as well as errors', false)
+  .action(async (options: { json?: boolean; strict?: boolean }) => {
+    await runDoctorCommand(options);
   });
 
 program

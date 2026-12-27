@@ -15,6 +15,7 @@ Implement assigned tasks cleanly, minimally, and safely while satisfying accepta
 - Stop and set `status: hitl_required` before modifying DB schemas/migrations, deleting real data/critical files, handling secrets, or deploying to production.
 
 ## Handoff Protocol
+- When a task includes merging a feature branch into `main`, complete post-merge cleanup in that same task: delete the verified merged local branch with `git branch -d <branch>` (never `-D`), delete the merged remote feature branch with `--force-with-lease` if it was pushed, and remove/prune any temporary `git worktree` (`git worktree remove` + `git worktree prune`) so stale branches and build directories do not linger.
 - Update task frontmatter to `review` (or `blocked` / `hitl_required` with reason) and bump `updated_at`.
 - Record modified files, concise verification summary (<150 lines), and remaining risks in Handoff Notes.
 - Update `.ai/memory/active-state.md` (<250 lines, ~2,000 tokens; drop verbose details of already-`done` tasks from `Current Focus`).

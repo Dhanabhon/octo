@@ -79,6 +79,15 @@ By default, `octo` skips existing files unless you opt in:
 - `--upgrade`: refresh built-in `.ai/roles/`, `.ai/contracts/`, `.ai/.gitignore`, and sync `.ai/config.yaml` (including preset upgrades like `solo` -> `standard` -> `full`) without touching project docs or `.ai/memory/`.
 - `--force`: overwrite all scaffolded files.
 
+### `octo new <task|issue|adr> [title] [--owner <role>] [--priority <p>] [--severity <s>] [--depends-on <ids>] [--dry-run]`
+Creates the next numbered file (`.ai/handoff/TASK-XXX.md`, `.ai/issues/ISSUE-XXX.md`, or `.ai/adr/ADR-XXX.md`) with pre-filled YAML frontmatter and timestamps without overwriting existing files.
+
+```bash
+octo new task "Add PDF export" --owner coder --priority high --depends-on TASK-001
+octo new issue "Empty file crash" --severity high
+octo new adr "Keep state in plain Markdown"
+```
+
 ### `octo spawn [role] [--task <id>] [--tool antigravity|claude|codex] [--next] [--run] [--auto] [--dry-run] [--raw] [--model <model>]`
 Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a prompt to `stdout`, and copies it to your clipboard. Keep one dedicated chat room per role (`1 Role = 1 Context Window`): run `octo spawn` once to open a role's chat room, pass `--next` for follow-up tasks in that same role room, and compact/reset per milestone with `octo compact`.
 
@@ -102,15 +111,18 @@ octo spawn --auto --tool codex
 
 Pass `--raw` to print only the prompt to `stdout` without touching the clipboard, or `--model <model>` to forward a model override when using `--run` or `--auto`. (`--next` is for pasting into an existing role chat and cannot be combined with `--run` or `--auto`.) Set an optional `default_tool` in `.ai/config.yaml` (`antigravity`, `claude`, or `codex`) to avoid repeating `--tool`. Nested `--run` and `--auto` calls are blocked for non-orchestrator roles and capped at depth `2`.
 
-### `octo status`
+### `octo status [--hitl] [--json] [--all]`
 Scans YAML frontmatter in `.ai/handoff/*.md` and `.ai/issues/*.md` and prints:
-- Tasks grouped by status (`todo`, `in_progress`, `review`, `blocked`, `hitl_required`, `done`)
-- The HITL attention queue (items marked `hitl_required`)
+- Tasks grouped by status (`todo` split into `ready` vs. `waiting on depends_on`, `in_progress`, `review`, `blocked`, `hitl_required`, and `done` collapsed to the latest 5 unless `--all` is passed)
+- The HITL attention queue (items marked `hitl_required`, or view alone with `--hitl`)
 - Open issue counts by severity (`critical`, `high`, `medium`, `low`)
-- Memory health for `.ai/memory/active-state.md` (warns above `250` lines or `~2,000` tokens by default)
+- Memory health for `.ai/memory/active-state.md` (warns above `250` lines or `~2,000` tokens by default; pass `--json` for machine output)
 
 ### `octo compact`
 Checks the size of `.ai/memory/active-state.md`, prints a compaction prompt for the orchestrator to promote permanent rules into `.ai/memory/core.md` and archive finished work to `.ai/memory/archive/milestone-XX.md`, and copies it to your clipboard.
+
+### `octo doctor [--json] [--strict]`
+Validates `.ai/config.yaml`, `AGENTS.md` / `CLAUDE.md` governance pointers, role-vs-config consistency, YAML frontmatter syntax, duplicate IDs, broken or circular `depends_on` chains, bloated handoff files, and lingering merged Git branches or linked `git worktree` directories occupying disk space.
 
 ### `octo version [--no-check] [--json] [--ref <ref>]`
 Prints the installed `octo` version, commit hash, install channel (`bun-global`, `git-checkout`, or `package`), runtime (`bun` or `node`), and checks GitHub for newer commits on `main` (pass `--no-check` for offline output or `octo -v` / `octo --version` for the bare version string).
@@ -152,7 +164,7 @@ Checks the latest commit and version on `github:Dhanabhon/octo` and updates your
 ```
 
 ## Autonomy matrix
-- Autonomous: Reading files, coding in a feature branch, running tests and lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`.
+- Autonomous: Reading files, coding in a feature branch, running tests and lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`, and cleaning up verified merged feature branches (`git branch -d`, never `-D`) or temporary `git worktree` directories immediately after merging into `main`.
 - Inform: Adding dependencies, refactoring folder layout, editing `DESIGN.md`.
 - HITL required: DB schema or migrations, deleting real data or critical files, handling secrets or API keys, deploying to production.
 

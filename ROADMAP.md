@@ -33,12 +33,13 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 - [x] Automated unit and integration test suite (`bun test` and `node --test`) covering core utilities, CLI commands, and edge cases
 - [x] GitHub Actions CI running typecheck and tests on both Bun and Node.js 22+
 
-## v0.3: Workflow quality-of-life and diagnostics
+## v0.3: Workflow quality-of-life and diagnostics (Shipped)
 
-- [ ] `octo new task|issue|adr` to generate numbered files (`TASK-XXX.md`, `ISSUE-XXX.md`, `ADR-XXX.md`) with timestamps and owner pre-filled
-- [ ] Dependency-aware `octo status` highlighting ready tasks vs. dependency-blocked tasks
-- [ ] `--hitl` and `--json` output flags for `octo status`
-- [ ] `octo doctor` to validate YAML frontmatter, broken `depends_on` references, config-vs-file role mismatches, and `CLAUDE.md` pointer integrity
+- [x] `octo new task|issue|adr` to generate numbered files (`TASK-XXX.md`, `ISSUE-XXX.md`, `ADR-XXX.md`) with timestamps and owner pre-filled
+- [x] Dependency-aware `octo status` highlighting ready tasks vs. dependency-blocked tasks (plus compact `done` preview and `--all`)
+- [x] `--hitl` and `--json` output flags for `octo status`
+- [x] `octo doctor` to validate YAML frontmatter, broken/circular `depends_on` references, config-vs-file role mismatches, `CLAUDE.md` pointer integrity, and lingering merged Git branches / stale `git worktree` checkouts
+- [x] Post-merge Git cleanup rules (`git branch -d` and `git worktree remove` / `prune`) baked into scaffolded governance and role templates
 
 ## v0.4: Distribution and team reuse
 

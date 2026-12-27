@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-27
+
+### Added
+- `octo new <task|issue|adr> [title]` (`--owner`, `--priority`, `--severity`, `--depends-on`, `--created-by`, `--dry-run`) to generate sequential numbered contracts (`TASK-XXX.md`, `ISSUE-XXX.md`, `ADR-XXX.md`) with pre-filled YAML frontmatter.
+- Dependency-aware `octo status` (`--hitl`, `--json`, `--all`): separates `todo` tasks into `ready` vs. `waiting on depends_on`, collapses long `done` lists to the latest 5 by default, and adds focused `--hitl` and machine-readable `--json` modes.
+- `octo doctor` (`--json`, `--strict`) to validate `.ai/config.yaml`, `AGENTS.md` / `CLAUDE.md` pointers, role-vs-config mismatches, duplicate IDs, broken or circular `depends_on` graphs, bloated handoff files, and lingering merged Git branches or linked `git worktree` directories occupying disk space.
+- Post-merge Git branch and worktree cleanup rules (`git branch -d`, never `-D`, plus `git worktree remove` / `prune` within the merge task itself) across `AGENTS.md`, `coder.md`, `orchestrator.md`, and `octo spawn` prompts.
+
+### Fixed
+- `octo init --upgrade` and `--merge` now preserve custom project-specific `### Autonomy Matrix` rules inside existing `<!-- OCTO_START --> ... <!-- OCTO_END -->` blocks.
+
 ## [0.2.1] - 2026-12-27
 
 ### Added

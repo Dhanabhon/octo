@@ -40,7 +40,7 @@
         <div class="brand-group">
           <a class="brand" href="#overview">
             <span>octo</span>
-            <span class="brand-version">v0.2.1</span>
+            <span class="brand-version">v0.3.0</span>
           </a>
         </div>
 
@@ -368,15 +368,15 @@ node /path/to/octo/src/index.ts --help</code></pre>
 
         <section id="commands">
           <h2>
-            <span class="lang-th">คำสั่ง CLI ทั้ง 6</span>
+            <span class="lang-th">คำสั่ง CLI ทั้ง 8</span>
             <span class="lang-en">CLI commands</span>
           </h2>
           <p>
             <span class="lang-th">
-              ใน v0.2 มี 6 คำสั่งหลักที่ครอบคลุมทั้งการทำงานในโปรเจกต์และการอัปเดตตัว CLI
+              ใน v0.3 มี 8 คำสั่งที่ครอบคลุมตั้งแต่การตั้งค่าโปรเจกต์ การสร้างงาน การตรวจสุขภาพไฟล์/กิ่ง Git ไปจนถึงการอัปเดตตัว CLI
             </span>
             <span class="lang-en">
-              <code>octo</code> v0.2 includes six commands covering project workflows and CLI updates.
+              <code>octo</code> v0.3 includes eight commands covering scaffolding, numbered contracts, queue execution, workspace/Git diagnostics, and self-updates.
             </span>
           </p>
 
@@ -426,6 +426,32 @@ octo init --preset standard --merge
 
 # Upgrade an older octo workspace to a larger preset or newer role templates
 octo init --preset full --upgrade</code></pre>
+            </div>
+          </article>
+
+          <article class="command-block">
+            <h3 class="command-sig">
+              <code>octo new &lt;task|issue|adr&gt; [title] [--owner &lt;role&gt;] [--priority &lt;p&gt;] [--severity &lt;s&gt;] [--depends-on &lt;ids&gt;] [--dry-run]</code>
+            </h3>
+            <p>
+              <span class="lang-th">
+                สร้างไฟล์สัญญาตัวถัดไปอัตโนมัติ (<code>.ai/handoff/TASK-XXX.md</code>, <code>.ai/issues/ISSUE-XXX.md</code> หรือ <code>.ai/adr/ADR-XXX.md</code>) โดยคำนวณเลขลำดับถัดไปจากไฟล์ที่มีอยู่และเติม YAML frontmatter พร้อมเวลาปัจจุบันให้ครบโดยไม่ทับไฟล์เดิม
+              </span>
+              <span class="lang-en">
+                Creates the next sequential contract file (<code>.ai/handoff/TASK-XXX.md</code>, <code>.ai/issues/ISSUE-XXX.md</code>, or <code>.ai/adr/ADR-XXX.md</code>) with pre-filled YAML frontmatter and timestamps without overwriting existing files.
+              </span>
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-label">bash</span>
+                <button type="button" class="copy-btn" data-copy>
+                  <span class="lang-th">คัดลอก</span>
+                  <span class="lang-en">Copy</span>
+                </button>
+              </div>
+              <pre><code>octo new task "Add PDF export" --owner coder --priority high --depends-on TASK-001
+octo new issue "Crash on empty input" --severity high
+octo new adr "Keep state in plain Markdown"</code></pre>
             </div>
           </article>
 
@@ -485,31 +511,27 @@ octo spawn --auto --tool codex</code></pre>
           </article>
 
           <article class="command-block">
-            <h3 class="command-sig"><code>octo status</code></h3>
+            <h3 class="command-sig"><code>octo status [--hitl] [--json] [--all]</code></h3>
             <p>
               <span class="lang-th">
-                อ่าน YAML frontmatter ของ <code>.ai/handoff/*.md</code> และ <code>.ai/issues/*.md</code> ด้วย <code>gray-matter</code> แล้วพิมพ์สรุปภาพรวมโปรเจกต์ในหน้าเดียว
+                อ่าน YAML frontmatter ของ <code>.ai/handoff/*.md</code> และ <code>.ai/issues/*.md</code> แล้วสรุปภาพรวมโปรเจกต์ในหน้าเดียว พร้อมตรวจความพร้อมของ dependency
               </span>
               <span class="lang-en">
-                Scans YAML frontmatter in <code>.ai/handoff/*.md</code> and <code>.ai/issues/*.md</code> with <code>gray-matter</code> and prints a terminal summary.
+                Scans YAML frontmatter in <code>.ai/handoff/*.md</code> and <code>.ai/issues/*.md</code> and prints a dependency-aware project summary.
               </span>
             </p>
             <ul>
               <li>
-                <span class="lang-th">จัดกลุ่มงานตามสถานะทั้ง 6: <code>todo</code>, <code>in_progress</code>, <code>review</code>, <code>blocked</code>, <code>hitl_required</code>, <code>done</code></span>
-                <span class="lang-en">Groups tasks by status: <code>todo</code>, <code>in_progress</code>, <code>review</code>, <code>blocked</code>, <code>hitl_required</code>, <code>done</code>.</span>
+                <span class="lang-th">แยกงาน <code>todo</code> ว่าตัวไหน <code>[ready]</code> พร้อมทำทันที หรือ <code>[waiting on ...]</code> ติดรองานแม่ และย่อรายการ <code>done</code> ให้แสดงเฉพาะ 5 งานล่าสุดโดยอัตโนมัติ (ใส่ <code>--all</code> เพื่อกางดูทั้งหมด)</span>
+                <span class="lang-en">Marks <code>todo</code> tasks as <code>[ready]</code> vs. <code>[waiting on ...]</code> based on <code>depends_on</code>, and collapses long <code>done</code> lists to the latest 5 items unless <code>--all</code> is passed.</span>
               </li>
               <li>
-                <span class="lang-th">รวม task และ issue ที่ติด <code>status: hitl_required</code> ไว้ในคิว HITL attention queue</span>
-                <span class="lang-en">Lists tasks and issues marked <code>status: hitl_required</code> in the HITL attention queue.</span>
+                <span class="lang-th">ใส่ <code>--hitl</code> เพื่อดูเฉพาะคิวที่รอมนุษย์ตัดสินใจ หรือ <code>--json</code> สำหรับเชื่อมต่อกับ script อื่น</span>
+                <span class="lang-en">Pass <code>--hitl</code> to view only the HITL attention queue, or <code>--json</code> for structured JSON output.</span>
               </li>
               <li>
-                <span class="lang-th">นับจำนวน open issues แยกตาม severity (<code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>)</span>
-                <span class="lang-en">Counts open issues by severity (<code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>).</span>
-              </li>
-              <li>
-                <span class="lang-th">ตรวจขนาด <code>.ai/memory/active-state.md</code> และเตือนเมื่อเกิน threshold (ค่าเริ่มต้น 250 บรรทัด หรือ ~2,000 tokens)</span>
-                <span class="lang-en">Checks <code>.ai/memory/active-state.md</code> and warns above 250 lines or ~2,000 tokens by default.</span>
+                <span class="lang-th">นับจำนวน open issues แยกตาม severity (<code>critical</code>, <code>high</code>, <code>medium</code>, <code>low</code>) และเตือนเมื่อ <code>active-state.md</code> เกิน 250 บรรทัด หรือ ~2,000 tokens</span>
+                <span class="lang-en">Counts open issues by severity and warns when <code>active-state.md</code> exceeds 250 lines or ~2,000 tokens.</span>
               </li>
             </ul>
             <div class="code-block">
@@ -520,7 +542,10 @@ octo spawn --auto --tool codex</code></pre>
                   <span class="lang-en">Copy</span>
                 </button>
               </div>
-              <pre><code>octo status</code></pre>
+              <pre><code>octo status
+octo status --hitl
+octo status --all
+octo status --json</code></pre>
             </div>
           </article>
 
@@ -543,6 +568,30 @@ octo spawn --auto --tool codex</code></pre>
                 </button>
               </div>
               <pre><code>octo compact</code></pre>
+            </div>
+          </article>
+
+          <article class="command-block">
+            <h3 class="command-sig"><code>octo doctor [--json] [--strict]</code></h3>
+            <p>
+              <span class="lang-th">
+                ตรวจสอบสุขภาพของทั้งโฟลเดอร์ <code>.ai/</code> และความสะอาดของ Git: เช็ก YAML frontmatter ผิดรูปแบบ, เลข ID ซ้ำ, <code>depends_on</code> ที่ชี้ไปงานไม่มีจริงหรือวนเป็นวงกลม, บทบาทใน <code>config.yaml</code> ที่ไม่ตรงกับไฟล์ใน <code>.ai/roles/</code>, พอยน์เตอร์ใน <code>AGENTS.md</code> / <code>CLAUDE.md</code> รวมถึงตรวจจับกิ่ง Git ที่ merge เข้า <code>main</code> แล้วแต่ยังลืมลบ และ <code>git worktree</code> ที่ค้างกินพื้นที่ดิสก์
+              </span>
+              <span class="lang-en">
+                Audits <code>.ai/</code> workspace integrity and Git hygiene: validates YAML frontmatter, duplicate IDs, broken or circular <code>depends_on</code> references, role mismatches between <code>config.yaml</code> and <code>.ai/roles/</code>, <code>AGENTS.md</code> / <code>CLAUDE.md</code> pointers, and lingering merged Git branches or linked <code>git worktree</code> directories consuming disk space.
+              </span>
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span class="code-label">bash</span>
+                <button type="button" class="copy-btn" data-copy>
+                  <span class="lang-th">คัดลอก</span>
+                  <span class="lang-en">Copy</span>
+                </button>
+              </div>
+              <pre><code>octo doctor
+octo doctor --strict
+octo doctor --json</code></pre>
             </div>
           </article>
 
@@ -935,6 +984,10 @@ updated_at: 2026-12-26T17:45:00+07:00
                   <span class="lang-th">อัปเดต <code>.ai/handoff/</code>, <code>.ai/issues/</code> และ <code>active-state.md</code></span>
                   <span class="lang-en">Updating <code>.ai/handoff/</code>, <code>.ai/issues/</code>, and <code>active-state.md</code></span>
                 </li>
+                <li>
+                  <span class="lang-th">ลบกิ่งที่ merge เข้า <code>main</code> ครบแล้วด้วย <code>git branch -d</code> (ห้าม <code>-D</code>) และลบ <code>git worktree</code> ชั่วคราวหลัง merge เสร็จใน Task เดียวกัน</span>
+                  <span class="lang-en">Cleaning up verified merged branches with <code>git branch -d</code> (never <code>-D</code>) and removing temporary <code>git worktree</code> checkouts right after merging into <code>main</code></span>
+                </li>
               </ul>
             </div>
 
@@ -1177,7 +1230,7 @@ updated_at: 2026-12-26T17:45:00+07:00
 
     <footer class="site-footer">
       <div>
-        <strong>Octopus (octo)</strong> v0.2.1, MIT License
+        <strong>Octopus (octo)</strong> v0.3.0, MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/Dhanabhon/octo" target="_blank" rel="noopener noreferrer">GitHub</a>

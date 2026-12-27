@@ -116,7 +116,7 @@ export function buildAgentsMergeBlock(vars: Record<string, string>): string {
     'Summarize exit codes and pass/fail counts in Handoff Notes (<150 lines) and redirect verbose raw output to `.ai/handoff/verification-*.txt`.',
     '',
     '### Autonomy Matrix',
-    '- 🟢 **Autonomous:** Reading files, coding in a feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`.',
+    '- 🟢 **Autonomous:** Reading files, coding in a feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`, and cleaning up already-merged feature branches (`git branch -d`, never `-D`) or temporary `git worktree` checkouts immediately after an authorized merge into `main`.',
     '- 🟡 **Inform:** Adding new dependencies, refactoring folder layout, editing `DESIGN.md`.',
     '- 🔴 **HITL Required (stop and set `status: hitl_required`):** Modifying DB schemas/migrations, deleting real data/critical files, handling secrets/API keys, deploying to production.',
     '',
