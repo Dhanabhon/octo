@@ -40,7 +40,7 @@
         <div class="brand-group">
           <a class="brand" href="#overview">
             <span>octo</span>
-            <span class="brand-version">v0.3.0</span>
+            <span class="brand-version">v0.3.1</span>
           </a>
         </div>
 
@@ -491,6 +491,10 @@ octo new adr "Keep state in plain Markdown"</code></pre>
               <li>
                 <span class="lang-th">ป้องกันการเรียกซ้อนอัตโนมัติ: มีเฉพาะ <code>orchestrator</code> ที่เรียก <code>--run</code> หรือ <code>--auto</code> เปิด session ลูกได้ (จำกัดความลึกไม่เกิน <code>2</code>)</span>
                 <span class="lang-en">Includes recursion guards: only <code>orchestrator</code> may invoke nested <code>--run</code> or <code>--auto</code> calls, capped at depth <code>2</code>.</span>
+              </li>
+              <li>
+                <span class="lang-th">โหมด headless sandbox: <code>--run</code> และ <code>--auto</code> เรียก <code>agy --mode auto --sandbox</code> (Antigravity), <code>codex exec -s workspace-write</code> (Codex) และ <code>claude --permission-mode acceptEdits</code> (Claude Code) หาก session หยุดเพราะคำสั่งเทอร์มินัลถูกปฏิเสธ (เช่น บัญชีองค์กรหรือคำสั่งนอก sandbox) ให้เพิ่มกฎ <code>permissions.allow</code> แบบจำกัดขอบเขตใน <code>settings.json</code> ของ CLI นั้น หรือสลับด้วย <code>--tool codex</code></span>
+                <span class="lang-en">Headless sandbox modes: <code>--run</code> and <code>--auto</code> invoke <code>agy --mode auto --sandbox</code> (Antigravity), <code>codex exec -s workspace-write</code> (Codex), and <code>claude --permission-mode acceptEdits</code> (Claude Code). If a session stops because shell commands were denied (for example, on org-managed accounts or outside the sandbox), add scoped <code>permissions.allow</code> rules in that CLI's <code>settings.json</code> or pass <code>--tool codex</code>.</span>
               </li>
             </ul>
             <div class="code-block">
@@ -1230,7 +1234,7 @@ updated_at: 2026-12-26T17:45:00+07:00
 
     <footer class="site-footer">
       <div>
-        <strong>Octopus (octo)</strong> v0.3.0, MIT License
+        <strong>Octopus (octo)</strong> v0.3.1, MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/Dhanabhon/octo" target="_blank" rel="noopener noreferrer">GitHub</a>

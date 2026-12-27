@@ -14,6 +14,7 @@ import {
   buildLaunchPlan,
   executeLaunchPlan,
   formatLaunchCommand,
+  getHeadlessStallHint,
   type LaunchPlan,
 } from './launcher.ts';
 import { getMemoryHealth } from './memory.ts';
@@ -557,6 +558,7 @@ export async function runAutoQueue(options: AutoQueueOptions): Promise<AutoQueue
   let dispatched = 0;
   let stoppedOnError = false;
   let stopReason: string | null = null;
+  let stopHint: string | null = null;
 
   while (dispatched < options.maxTasks) {
     const currentScan = await scanHandoffTasks(options.cwd);
@@ -689,6 +691,10 @@ export async function runAutoQueue(options: AutoQueueOptions): Promise<AutoQueue
       // Status remained `review` (or moved back to `todo` unexpectedly).
       stopReason = `code-reviewer exited with ${updatedTask.id} in status "${newStatus}" (expected "done", "in_progress", "blocked", or "hitl_required"). Stopping queue so you can inspect.`;
       console.error(`[octo auto] ${stopReason}`);
+      stopHint = getHeadlessStallHint(options.tool);
+      if (stopHint) {
+        console.error(`[octo auto] ${stopHint}`);
+      }
       stoppedOnError = true;
       process.exitCode = 1;
       break;
@@ -719,6 +725,10 @@ export async function runAutoQueue(options: AutoQueueOptions): Promise<AutoQueue
     // subsequent tasks on a potentially half-edited working tree.
     stopReason = `Role "${step.role}" exited with ${updatedTask.id} still in status "${newStatus}" (expected "review", "done", "blocked", or "hitl_required"). Stopping queue to protect the working tree.`;
     console.error(`[octo auto] ${stopReason}`);
+    stopHint = getHeadlessStallHint(options.tool);
+    if (stopHint) {
+      console.error(`[octo auto] ${stopHint}`);
+    }
     stoppedOnError = true;
     process.exitCode = 1;
     break;
@@ -756,6 +766,9 @@ export async function runAutoQueue(options: AutoQueueOptions): Promise<AutoQueue
   }
   if (stopReason) {
     summary.push(`Stopped early:    ${stopReason}`);
+  }
+  if (stopHint) {
+    summary.push(`Hint:             ${stopHint}`);
   }
 
   if (awaitingReview.length > 0) {

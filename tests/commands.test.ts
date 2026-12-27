@@ -298,7 +298,59 @@ describe('core/queue & commands/status/compact/version', () => {
         runVersionCommand({ check: false, json: true }),
       );
       const parsedVersion = JSON.parse(versionOut.stdout) as { version: string };
-      assert.equal(parsedVersion.version, '0.3.0');
+      assert.equal(parsedVersion.version, '0.3.1');
+    });
+  });
+
+  it('prints permission hint when antigravity exits 0 without advancing task status', async () => {
+    await withTempDir(async (dir) => {
+      await captureConsole(() =>
+        runInitCommand({ cwd: dir, preset: 'standard', yes: true }),
+      );
+
+      await writeFile(
+        path.join(dir, '.ai', 'handoff', 'TASK-001.md'),
+        [
+          '---',
+          'id: TASK-001',
+          'title: Task TASK-001',
+          'owner: coder',
+          'created_by: orchestrator',
+          'status: todo',
+          'priority: high',
+          'depends_on: []',
+          'updated_at: 2026-12-28T00:00:00Z',
+          '---',
+          '',
+          '## Handoff Notes',
+          '- Ready.',
+        ].join('\n'),
+        'utf8',
+      );
+
+      const queueOut = await captureConsole(() =>
+        runAutoQueue({
+          cwd: dir,
+          tool: 'antigravity',
+          dryRun: false,
+          maxTasks: 5,
+          maxRetries: 2,
+          autoReview: true,
+          adviseHitl: false,
+          projectLabel: 'test-proj',
+          verificationCommands: ['bun test'],
+          availableRoles: new Set(PRESET_ROLES.standard),
+          buildPrompt: (p) => `${p.role}:${p.taskRelativePath}:${p.step.kind}`,
+          executePlan: async () => 0,
+        }),
+      );
+
+      assert.equal(queueOut.result.stoppedOnError, true);
+      assert.equal(process.exitCode, 1);
+      assert.equal(queueOut.stderr.includes('permissions.allow'), true);
+      assert.equal(queueOut.stderr.includes('--tool codex'), true);
+      assert.equal(queueOut.stdout.includes('Hint:'), true);
+      assert.equal(queueOut.stdout.includes('permissions.allow'), true);
     });
   });
 });

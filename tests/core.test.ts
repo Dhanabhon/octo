@@ -25,6 +25,7 @@ import {
   buildLaunchPlan,
   checkLaunchRecursion,
   formatLaunchCommand,
+  getHeadlessStallHint,
 } from '../src/core/launcher.ts';
 import {
   countLines,
@@ -323,7 +324,7 @@ describe('core/launcher & core/version', () => {
     assert.equal(plan.args.includes('--model'), true);
   });
 
-  it('places -p immediately before the prompt for antigravity (agy)', () => {
+  it('places -p immediately before the prompt for antigravity (agy) with sandboxed auto mode', () => {
     const plan = buildLaunchPlan({
       tool: 'antigravity',
       role: 'coder',
@@ -332,10 +333,10 @@ describe('core/launcher & core/version', () => {
       env: {},
     });
     assert.equal(plan.command, 'agy');
-    assert.deepEqual(plan.args, ['--mode', 'accept-edits', '-p', 'Run TASK-001']);
+    assert.deepEqual(plan.args, ['--mode', 'auto', '--sandbox', '-p', 'Run TASK-001']);
     assert.equal(
       formatLaunchCommand(plan),
-      'agy --mode accept-edits -p <prompt (12 chars)>',
+      'agy --mode auto --sandbox -p <prompt (12 chars)>',
     );
 
     const planWithModel = buildLaunchPlan({
@@ -348,7 +349,8 @@ describe('core/launcher & core/version', () => {
     });
     assert.deepEqual(planWithModel.args, [
       '--mode',
-      'accept-edits',
+      'auto',
+      '--sandbox',
       '--model',
       'Gemini Neon (Medium)',
       '-p',
@@ -356,8 +358,22 @@ describe('core/launcher & core/version', () => {
     ]);
     assert.equal(
       formatLaunchCommand(planWithModel),
-      'agy --mode accept-edits --model "Gemini Neon (Medium)" -p <prompt (12 chars)>',
+      'agy --mode auto --sandbox --model "Gemini Neon (Medium)" -p <prompt (12 chars)>',
     );
+  });
+
+  it('returns actionable headless stall hints per tool', () => {
+    const agyHint = getHeadlessStallHint('antigravity');
+    assert.ok(agyHint);
+    assert.equal(agyHint.includes('permissions.allow'), true);
+    assert.equal(agyHint.includes('--tool codex'), true);
+
+    const claudeHint = getHeadlessStallHint('claude');
+    assert.ok(claudeHint);
+    assert.equal(claudeHint.includes('acceptEdits'), true);
+    assert.equal(claudeHint.includes('.claude/settings.json'), true);
+
+    assert.equal(getHeadlessStallHint('codex'), null);
   });
 
   it('compares SemVer and short/full commit hashes accurately', () => {

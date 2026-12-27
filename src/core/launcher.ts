@@ -118,7 +118,7 @@ export function buildLaunchPlan(options: BuildLaunchPlanOptions): LaunchPlan {
   let args: string[];
 
   if (options.tool === 'antigravity') {
-    args = ['--mode', 'accept-edits'];
+    args = ['--mode', 'auto', '--sandbox'];
     if (model) {
       args.push('--model', model);
     }
@@ -166,6 +166,16 @@ export function formatLaunchCommand(plan: LaunchPlan): string {
     return quoteDisplayArg(arg);
   });
   return [plan.command, ...displayArgs].join(' ');
+}
+
+export function getHeadlessStallHint(tool: ToolName): string | null {
+  if (tool === 'antigravity') {
+    return 'Hint (Antigravity): If a terminal command was auto-denied in headless mode (for example, on an org account or outside the sandbox), add scoped command(...) rules under permissions.allow in ~/.gemini/antigravity-cli/settings.json, or re-run with --tool codex.';
+  }
+  if (tool === 'claude') {
+    return 'Hint (Claude Code): --permission-mode acceptEdits only auto-approves file edits. Add scoped Bash(...) rules under permissions.allow in .claude/settings.json, or re-run with --tool codex or --tool antigravity.';
+  }
+  return null;
 }
 
 export async function executeLaunchPlan(plan: LaunchPlan): Promise<number> {

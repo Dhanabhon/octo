@@ -89,6 +89,9 @@ octo spawn --auto --tool codex --advise-hitl            # Auto-run ready tasks +
 octo init --upgrade                                     # Sync latest role templates safely
 ```
 
+Headless runs (`--run` / `--auto`) use `agy --mode auto --sandbox` for Antigravity, `codex exec -s workspace-write` for Codex, and `claude --permission-mode acceptEdits` for Claude Code.
+If a headless session exits without advancing task status (for example, on org-managed Antigravity accounts or Claude Code shell commands), add scoped `permissions.allow` rules in that CLI's `settings.json` or pass `--tool codex`.
+
 ### Role presets
 
 | Preset | Roles | Included |
