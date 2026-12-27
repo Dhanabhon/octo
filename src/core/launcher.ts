@@ -118,11 +118,11 @@ export function buildLaunchPlan(options: BuildLaunchPlanOptions): LaunchPlan {
   let args: string[];
 
   if (options.tool === 'antigravity') {
-    args = ['-p', '--mode', 'accept-edits'];
+    args = ['--mode', 'accept-edits'];
     if (model) {
       args.push('--model', model);
     }
-    args.push(options.prompt);
+    args.push('-p', options.prompt);
   } else if (options.tool === 'claude') {
     args = ['-p', '--permission-mode', 'acceptEdits'];
     if (model) {

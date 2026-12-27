@@ -24,6 +24,7 @@ import {
 import {
   buildLaunchPlan,
   checkLaunchRecursion,
+  formatLaunchCommand,
 } from '../src/core/launcher.ts';
 import {
   countLines,
@@ -320,6 +321,43 @@ describe('core/launcher & core/version', () => {
     assert.equal(plan.env.OCTO_SPAWN_DEPTH, '1');
     assert.equal(plan.env.OCTO_SPAWN_ROLE, 'coder');
     assert.equal(plan.args.includes('--model'), true);
+  });
+
+  it('places -p immediately before the prompt for antigravity (agy)', () => {
+    const plan = buildLaunchPlan({
+      tool: 'antigravity',
+      role: 'coder',
+      prompt: 'Run TASK-001',
+      cwd: '/tmp/demo',
+      env: {},
+    });
+    assert.equal(plan.command, 'agy');
+    assert.deepEqual(plan.args, ['--mode', 'accept-edits', '-p', 'Run TASK-001']);
+    assert.equal(
+      formatLaunchCommand(plan),
+      'agy --mode accept-edits -p <prompt (12 chars)>',
+    );
+
+    const planWithModel = buildLaunchPlan({
+      tool: 'antigravity',
+      role: 'coder',
+      prompt: 'Run TASK-001',
+      cwd: '/tmp/demo',
+      model: 'Gemini Neon (Medium)',
+      env: {},
+    });
+    assert.deepEqual(planWithModel.args, [
+      '--mode',
+      'accept-edits',
+      '--model',
+      'Gemini Neon (Medium)',
+      '-p',
+      'Run TASK-001',
+    ]);
+    assert.equal(
+      formatLaunchCommand(planWithModel),
+      'agy --mode accept-edits --model "Gemini Neon (Medium)" -p <prompt (12 chars)>',
+    );
   });
 
   it('compares SemVer and short/full commit hashes accurately', () => {
