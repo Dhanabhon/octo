@@ -1,8 +1,13 @@
 ![Octopus: Multi-Agent Project Initializer & Memory Protocol](docs/assets/cover.jpg)
 
-# Octopus (`octo`) v0.2
+# Octopus (`octo`)
 
-Documentation: https://dhanabhon.github.io/octo/ | Roadmap: [ROADMAP.md](ROADMAP.md)
+[![Version](https://img.shields.io/github/package-json/v/Dhanabhon/octo?label=version&color=0f5c5c)](CHANGELOG.md)
+[![CI](https://github.com/Dhanabhon/octo/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhanabhon/octo/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-manual-2b6cb0)](https://dhanabhon.github.io/octo/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
+
+Documentation: https://dhanabhon.github.io/octo/ | Roadmap: [ROADMAP.md](ROADMAP.md) | Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 `octo` is a file-based context window, role, and memory manager CLI for Antigravity, Claude Code, and Codex. It has no agent runtime, no orchestrator engine, and no local web dashboard. Rules, tasks, issues, and memory live in plain Markdown and YAML under `AGENTS.md` and `.ai/`, and `init` skips existing files unless you pass `--force`.
 
