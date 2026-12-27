@@ -1,9 +1,20 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PRESET_ROLES, type PresetName } from './config.ts';
+import { stringify } from 'yaml';
+import {
+  ALL_ROLES,
+  loadConfig,
+  PRESET_ROLES,
+  type OctoConfig,
+  type PresetName,
+} from './config.ts';
+import { hasOctoGovernanceInAgentsMd } from './detect.ts';
 
 const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url));
+
+export const OCTO_MARKER_START = '<!-- OCTO_START -->';
+export const OCTO_MARKER_END = '<!-- OCTO_END -->';
 
 export interface ScaffoldOptions {
   cwd: string;
@@ -11,10 +22,18 @@ export interface ScaffoldOptions {
   preset: PresetName;
   verificationCommands: string[];
   force: boolean;
+  merge?: boolean;
+  upgrade?: boolean;
+  dryRun?: boolean;
+  explicitName?: boolean;
+  explicitPreset?: boolean;
+  explicitVerify?: boolean;
 }
 
 export interface ScaffoldResult {
   created: string[];
+  merged: string[];
+  updated: string[];
   overwritten: string[];
   skipped: string[];
   roles: string[];
@@ -24,6 +43,7 @@ interface TemplateFileEntry {
   source: string;
   target: string;
   render: boolean;
+  protocolManaged: boolean;
 }
 
 export function renderTemplate(template: string, vars: Record<string, string>): string {
@@ -49,10 +69,11 @@ async function fileExists(targetPath: string): Promise<boolean> {
 export function buildTemplateVars(options: {
   projectName: string;
   preset: PresetName;
+  roles?: readonly string[];
   verificationCommands: string[];
   createdAt?: string;
 }): Record<string, string> {
-  const roles = PRESET_ROLES[options.preset];
+  const roles = options.roles ?? PRESET_ROLES[options.preset];
   const commands =
     options.verificationCommands.length > 0
       ? options.verificationCommands
@@ -71,41 +92,207 @@ export function buildTemplateVars(options: {
   };
 }
 
+export function buildAgentsMergeBlock(vars: Record<string, string>): string {
+  return [
+    OCTO_MARKER_START,
+    '## Multi-Agent Workspace (`octo`)',
+    '',
+    `Preset: \`${vars.PRESET ?? 'standard'}\``,
+    '',
+    'Shared workspace state lives under `.ai/`:',
+    '- `.ai/config.yaml` — Active preset, roles, memory thresholds, and verification commands.',
+    '- `.ai/memory/core.md` — Permanent rules, stack, and promoted decisions.',
+    '- `.ai/memory/active-state.md` — Short-term working memory (<250 lines, ~2,000 tokens).',
+    '- `.ai/roles/` — Role prompts (`1 Role = 1 Context Window`).',
+    '- `.ai/handoff/` — Active and completed task contracts (`TASK-*.md`; keep raw logs in `.ai/handoff/verification-*.txt`).',
+    '- `.ai/issues/` — Bug, edge-case, and security issue reports (`ISSUE-*.md`).',
+    '- `.ai/adr/` — Architecture Decision Records.',
+    '',
+    '### Verification Gates',
+    'Run before marking any task `review` or `done`:',
+    '',
+    vars.VERIFICATION_COMMANDS ?? '- `npm run typecheck && npm test`',
+    '',
+    'Summarize exit codes and pass/fail counts in Handoff Notes (<150 lines) and redirect verbose raw output to `.ai/handoff/verification-*.txt`.',
+    '',
+    '### Autonomy Matrix',
+    '- 🟢 **Autonomous:** Reading files, coding in a feature branch, running tests/lint, updating `.ai/handoff/`, `.ai/issues/`, and `.ai/memory/active-state.md`.',
+    '- 🟡 **Inform:** Adding new dependencies, refactoring folder layout, editing `DESIGN.md`.',
+    '- 🔴 **HITL Required (stop and set `status: hitl_required`):** Modifying DB schemas/migrations, deleting real data/critical files, handling secrets/API keys, deploying to production.',
+    '',
+    '### Active Roles',
+    vars.ROLES_LIST ?? '',
+    OCTO_MARKER_END,
+  ].join('\n');
+}
+
+export function buildClaudeMergeBlock(): string {
+  return [
+    OCTO_MARKER_START,
+    'Read `AGENTS.md` and `.ai/memory/active-state.md` before taking any action, and follow all rules, verification gates, and autonomy levels defined in `AGENTS.md`.',
+    OCTO_MARKER_END,
+  ].join('\n');
+}
+
+export function mergeMarkerBlock(
+  existingContent: string,
+  markerBlock: string,
+  alreadyPresentCheck: (content: string) => boolean,
+): { changed: boolean; content: string } {
+  const startIdx = existingContent.indexOf(OCTO_MARKER_START);
+  const endIdx = existingContent.indexOf(OCTO_MARKER_END);
+
+  if (startIdx !== -1 && endIdx !== -1 && startIdx < endIdx) {
+    const nextContent =
+      existingContent.slice(0, startIdx) +
+      markerBlock +
+      existingContent.slice(endIdx + OCTO_MARKER_END.length);
+    return {
+      changed: nextContent !== existingContent,
+      content: nextContent,
+    };
+  }
+
+  if (alreadyPresentCheck(existingContent)) {
+    return {
+      changed: false,
+      content: existingContent,
+    };
+  }
+
+  const trimmed = existingContent.trimEnd();
+  const nextContent =
+    trimmed.length === 0 ? `${markerBlock}\n` : `${trimmed}\n\n${markerBlock}\n`;
+
+  return {
+    changed: nextContent !== existingContent,
+    content: nextContent,
+  };
+}
+
+function mergeRolesOrdered(
+  preset: PresetName,
+  existingRoles: readonly string[],
+): string[] {
+  const targetPresetRoles = [...PRESET_ROLES[preset]];
+  const union = new Set<string>([...targetPresetRoles, ...existingRoles]);
+
+  const ordered: string[] = [];
+  for (const builtIn of ALL_ROLES) {
+    if (union.has(builtIn)) {
+      ordered.push(builtIn);
+      union.delete(builtIn);
+    }
+  }
+  for (const custom of existingRoles) {
+    if (union.has(custom)) {
+      ordered.push(custom);
+      union.delete(custom);
+    }
+  }
+  return ordered;
+}
+
+function arraysEqual(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export async function scaffoldProject(options: ScaffoldOptions): Promise<ScaffoldResult> {
-  const roles = [...PRESET_ROLES[options.preset]];
+  const dryRun = Boolean(options.dryRun);
+  const merge = Boolean(options.merge);
+  const upgrade = Boolean(options.upgrade);
+  const builtInSet = new Set<string>(ALL_ROLES);
+
+  let existingConfig: OctoConfig | null = null;
+  if (!options.force) {
+    try {
+      existingConfig = await loadConfig(options.cwd);
+    } catch {
+      existingConfig = null;
+    }
+  }
+
+  const effectivePreset: PresetName =
+    existingConfig && !options.explicitPreset ? existingConfig.preset : options.preset;
+  const effectiveProjectName =
+    existingConfig && !options.explicitName
+      ? existingConfig.project_name
+      : options.projectName;
+  const effectiveVerifyCommands =
+    existingConfig && !options.explicitVerify && existingConfig.verification.commands.length > 0
+      ? existingConfig.verification.commands
+      : options.verificationCommands;
+
+  const roles = existingConfig
+    ? mergeRolesOrdered(effectivePreset, existingConfig.roles)
+    : [...PRESET_ROLES[effectivePreset]];
+
   const vars = buildTemplateVars({
-    projectName: options.projectName,
-    preset: options.preset,
-    verificationCommands: options.verificationCommands,
+    projectName: effectiveProjectName,
+    preset: effectivePreset,
+    roles,
+    verificationCommands: effectiveVerifyCommands,
   });
 
-  // For markdown prose headers, keep unescaped project name.
   const markdownVars: Record<string, string> = {
     ...vars,
-    PROJECT_NAME: options.projectName,
+    PROJECT_NAME: effectiveProjectName,
   };
 
+  const builtInActiveRoles = roles.filter((role) => builtInSet.has(role));
+
   const entries: TemplateFileEntry[] = [
-    { source: 'root/AGENTS.md', target: 'AGENTS.md', render: true },
-    { source: 'root/CLAUDE.md', target: 'CLAUDE.md', render: true },
-    { source: 'root/BRIEF.md', target: 'BRIEF.md', render: true },
-    { source: 'root/DESIGN.md', target: 'DESIGN.md', render: true },
-    { source: 'root/ARCHITECTURE.md', target: 'ARCHITECTURE.md', render: true },
-    { source: 'config.yaml', target: '.ai/config.yaml', render: true },
-    { source: 'ai-gitignore', target: '.ai/.gitignore', render: false },
-    { source: 'memory/core.md', target: '.ai/memory/core.md', render: true },
-    { source: 'memory/active-state.md', target: '.ai/memory/active-state.md', render: true },
-    { source: 'contracts/task-template.md', target: '.ai/contracts/task-template.md', render: false },
-    { source: 'contracts/issue-template.md', target: '.ai/contracts/issue-template.md', render: false },
-    { source: 'contracts/adr-template.md', target: '.ai/contracts/adr-template.md', render: false },
-    ...roles.map((role) => ({
+    { source: 'root/AGENTS.md', target: 'AGENTS.md', render: true, protocolManaged: false },
+    { source: 'root/CLAUDE.md', target: 'CLAUDE.md', render: true, protocolManaged: false },
+    { source: 'root/BRIEF.md', target: 'BRIEF.md', render: true, protocolManaged: false },
+    { source: 'root/DESIGN.md', target: 'DESIGN.md', render: true, protocolManaged: false },
+    { source: 'root/ARCHITECTURE.md', target: 'ARCHITECTURE.md', render: true, protocolManaged: false },
+    { source: 'config.yaml', target: '.ai/config.yaml', render: true, protocolManaged: false },
+    { source: 'ai-gitignore', target: '.ai/.gitignore', render: false, protocolManaged: true },
+    { source: 'memory/core.md', target: '.ai/memory/core.md', render: true, protocolManaged: false },
+    {
+      source: 'memory/active-state.md',
+      target: '.ai/memory/active-state.md',
+      render: true,
+      protocolManaged: false,
+    },
+    {
+      source: 'contracts/task-template.md',
+      target: '.ai/contracts/task-template.md',
+      render: false,
+      protocolManaged: true,
+    },
+    {
+      source: 'contracts/issue-template.md',
+      target: '.ai/contracts/issue-template.md',
+      render: false,
+      protocolManaged: true,
+    },
+    {
+      source: 'contracts/adr-template.md',
+      target: '.ai/contracts/adr-template.md',
+      render: false,
+      protocolManaged: true,
+    },
+    ...builtInActiveRoles.map((role) => ({
       source: `roles/${role}.md`,
       target: `.ai/roles/${role}.md`,
       render: false,
+      protocolManaged: true,
     })),
   ];
 
   const created: string[] = [];
+  const merged: string[] = [];
+  const updated: string[] = [];
   const overwritten: string[] = [];
   const skipped: string[] = [];
 
@@ -113,9 +300,67 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     const targetPath = path.join(options.cwd, entry.target);
     const exists = await fileExists(targetPath);
 
-    if (exists && !options.force) {
-      skipped.push(entry.target);
+    // Special handling for existing .ai/config.yaml when not forcing a full overwrite:
+    // keep custom settings (default_tool, memory) while syncing upgraded preset/roles/verify.
+    if (exists && !options.force && entry.target === '.ai/config.yaml' && existingConfig) {
+      const configChanged =
+        existingConfig.preset !== effectivePreset ||
+        existingConfig.project_name !== effectiveProjectName ||
+        !arraysEqual(existingConfig.roles, roles) ||
+        !arraysEqual(existingConfig.verification.commands, effectiveVerifyCommands);
+
+      if (configChanged) {
+        const nextConfig: OctoConfig = {
+          ...existingConfig,
+          project_name: effectiveProjectName,
+          preset: effectivePreset,
+          roles,
+          verification: {
+            commands: effectiveVerifyCommands,
+          },
+        };
+        if (!dryRun) {
+          await mkdir(path.dirname(targetPath), { recursive: true });
+          await writeFile(targetPath, stringify(nextConfig), 'utf8');
+        }
+        updated.push(entry.target);
+      } else {
+        skipped.push(entry.target);
+      }
       continue;
+    }
+
+    // Safe marker-block merge for existing AGENTS.md and CLAUDE.md
+    if (
+      exists &&
+      !options.force &&
+      (entry.target === 'AGENTS.md' || entry.target === 'CLAUDE.md')
+    ) {
+      const existingRaw = await readFile(targetPath, 'utf8');
+      const hasExistingMarker =
+        existingRaw.includes(OCTO_MARKER_START) && existingRaw.includes(OCTO_MARKER_END);
+
+      if (merge || (upgrade && hasExistingMarker)) {
+        const markerBlock =
+          entry.target === 'AGENTS.md'
+            ? buildAgentsMergeBlock(markdownVars)
+            : buildClaudeMergeBlock();
+        const alreadyPresentCheck =
+          entry.target === 'AGENTS.md'
+            ? (c: string) => hasOctoGovernanceInAgentsMd(c)
+            : (c: string) => /\.ai\/memory\/active-state\.md/i.test(c);
+
+        const mergeOutcome = mergeMarkerBlock(existingRaw, markerBlock, alreadyPresentCheck);
+        if (mergeOutcome.changed) {
+          if (!dryRun) {
+            await writeFile(targetPath, mergeOutcome.content, 'utf8');
+          }
+          merged.push(entry.target);
+        } else {
+          skipped.push(entry.target);
+        }
+        continue;
+      }
     }
 
     const sourcePath = path.join(TEMPLATES_DIR, entry.source);
@@ -124,8 +369,30 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
       ? renderTemplate(raw, entry.target.endsWith('.yaml') ? vars : markdownVars)
       : raw;
 
-    await mkdir(path.dirname(targetPath), { recursive: true });
-    await writeFile(targetPath, content, 'utf8');
+    // Safe protocol-template sync (--upgrade) for built-in roles, contracts, and .ai/.gitignore
+    if (exists && !options.force && upgrade && entry.protocolManaged) {
+      const currentRaw = await readFile(targetPath, 'utf8');
+      if (currentRaw !== content) {
+        if (!dryRun) {
+          await mkdir(path.dirname(targetPath), { recursive: true });
+          await writeFile(targetPath, content, 'utf8');
+        }
+        updated.push(entry.target);
+      } else {
+        skipped.push(entry.target);
+      }
+      continue;
+    }
+
+    if (exists && !options.force) {
+      skipped.push(entry.target);
+      continue;
+    }
+
+    if (!dryRun) {
+      await mkdir(path.dirname(targetPath), { recursive: true });
+      await writeFile(targetPath, content, 'utf8');
+    }
 
     if (exists) {
       overwritten.push(entry.target);
@@ -149,10 +416,19 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
       continue;
     }
 
-    await mkdir(path.dirname(targetPath), { recursive: true });
-    await writeFile(targetPath, '', 'utf8');
+    if (!dryRun) {
+      await mkdir(path.dirname(targetPath), { recursive: true });
+      await writeFile(targetPath, '', 'utf8');
+    }
     created.push(relTarget);
   }
 
-  return { created, overwritten, skipped, roles };
+  return {
+    created,
+    merged,
+    updated,
+    overwritten,
+    skipped,
+    roles,
+  };
 }

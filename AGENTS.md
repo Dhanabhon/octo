@@ -12,7 +12,8 @@
 ## Layout
 - `src/index.ts` — `commander` CLI entry point.
 - `src/commands/` — `init.ts`, `spawn.ts`, `status.ts`, `compact.ts`, `version.ts`, `update.ts`.
-- `src/core/` — `config.ts`, `frontmatter.ts`, `launcher.ts`, `memory.ts`, `queue.ts`, `scaffold.ts`, `version.ts`.
+- `src/core/` — `config.ts`, `detect.ts`, `frontmatter.ts`, `launcher.ts`, `memory.ts`, `queue.ts`, `scaffold.ts`, `version.ts`.
+- `tests/` — Cross-runtime (`bun test` + `node --test`) unit and integration tests.
 - `src/templates/` — Root docs, `config.yaml`, memory files, 9 role prompts, and task/issue/ADR contracts.
 
 ## Conventions
@@ -22,5 +23,6 @@
 
 ## Verification Gate
 Run before finishing any change:
-- `bunx tsc --noEmit` (or `npm run typecheck`)
+- `bun run typecheck` (or `npm run typecheck`)
+- `bun test` and `npm run test:node`
 - Smoke test `init --preset standard`, `status`, `spawn coder`, and `compact` in a temporary directory (`/tmp/octo-test`).

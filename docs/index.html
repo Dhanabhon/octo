@@ -40,7 +40,7 @@
         <div class="brand-group">
           <a class="brand" href="#overview">
             <span>octo</span>
-            <span class="brand-version">v0.2.0</span>
+            <span class="brand-version">v0.2.1</span>
           </a>
         </div>
 
@@ -345,28 +345,32 @@ node /path/to/octo/src/index.ts --help</code></pre>
 
           <article class="command-block">
             <h3 class="command-sig">
-              <code>octo init [--preset solo|standard|full] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
+              <code>octo init [--preset solo|standard|full] [--merge] [--upgrade] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
             </h3>
             <p>
               <span class="lang-th">
-                สร้างไฟล์เอกสารหลัก (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) และโฟลเดอร์ <code>.ai/</code> พร้อมบทบาทเฉพาะตาม preset ที่เลือก
+                สร้างไฟล์เอกสารหลัก (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) และโฟลเดอร์ <code>.ai/</code> พร้อมบทบาทเฉพาะตาม preset ที่เลือก โดยตรวจจับคำสั่ง verification จากไฟล์ manifest ในโปรเจกต์ให้อัตโนมัติ (<code>package.json</code>, <code>apps/*/ui/package.json</code>, <code>Cargo.toml</code>, <code>pyproject.toml</code>, <code>go.mod</code>)
               </span>
               <span class="lang-en">
-                Creates the root docs (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) and the <code>.ai/</code> directory with only the roles from your chosen preset.
+                Creates the root docs (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>BRIEF.md</code>, <code>DESIGN.md</code>, <code>ARCHITECTURE.md</code>) and the <code>.ai/</code> directory for your chosen preset, auto-detecting verification commands from root and nested manifests (<code>package.json</code>, <code>apps/*/ui/package.json</code>, <code>Cargo.toml</code>, <code>pyproject.toml</code>, <code>go.mod</code>).
               </span>
             </p>
             <ul>
               <li>
-                <span class="lang-th">ในเทอร์มินัลแบบ TTY จะเปิด interactive wizard (<code>@clack/prompts</code>) ถามชื่อโปรเจกต์, preset และคำสั่งตรวจสอบ</span>
-                <span class="lang-en">In a TTY terminal, opens an interactive <code>@clack/prompts</code> wizard asking for project name, preset tier, and verification command(s).</span>
+                <span class="lang-th"><code>--dry-run</code> แสดงพรีวิวไฟล์ที่จะสร้าง ผสาน หรืออัปเดตโดยไม่เขียนลงดิสก์</span>
+                <span class="lang-en"><code>--dry-run</code> previews files that would be created, merged, updated, or skipped without writing to disk.</span>
               </li>
               <li>
-                <span class="lang-th">เมื่อรันแบบ non-TTY หรือใส่ <code>-y / --yes</code> จะใช้ค่าจาก flags หรือค่าเริ่มต้น (<code>standard</code>, <code>npm run typecheck &amp;&amp; npm test</code>) โดยไม่ค้างรอ input</span>
-                <span class="lang-en">In non-TTY shells or with <code>-y / --yes</code>, uses your flags and defaults (<code>standard</code>, <code>npm run typecheck &amp;&amp; npm test</code>).</span>
+                <span class="lang-th"><code>--merge</code> ต่อท้ายหรืออัปเดตบล็อก <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> ใน <code>AGENTS.md</code> และ <code>CLAUDE.md</code> เดิมอย่างปลอดภัยโดยไม่กระทบกฎเดิมของโปรเจกต์</span>
+                <span class="lang-en"><code>--merge</code> safely appends or updates <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> blocks inside existing <code>AGENTS.md</code> and <code>CLAUDE.md</code> files without disturbing existing rules.</span>
               </li>
               <li>
-                <span class="lang-th">รองรับหลายคำสั่ง verification โดยคั่นด้วยเครื่องหมายจุลภาค (<code>,</code>) และจะข้ามไฟล์เดิมเสมอเว้นแต่ใส่ <code>--force</code></span>
-                <span class="lang-en">Accepts comma-separated verification commands and skips existing files unless you pass <code>--force</code>.</span>
+                <span class="lang-th"><code>--upgrade</code> ซิงก์เทมเพลตมาตรฐานของระบบ (<code>.ai/roles/</code>, <code>.ai/contracts/</code>, <code>.ai/.gitignore</code> และอัปเกรด preset ใน <code>.ai/config.yaml</code>) ให้เป็นรุ่นล่าสุดโดยไม่แตะต้องเอกสารโปรเจกต์หรือความจำใน <code>.ai/memory/</code></span>
+                <span class="lang-en"><code>--upgrade</code> refreshes built-in protocol templates (<code>.ai/roles/</code>, <code>.ai/contracts/</code>, <code>.ai/.gitignore</code>, and preset/role sync in <code>.ai/config.yaml</code>) without touching project docs or <code>.ai/memory/</code>.</span>
+              </li>
+              <li>
+                <span class="lang-th">ในเทอร์มินัลแบบ TTY จะเปิด interactive wizard (<code>@clack/prompts</code>) ส่วนโหมด non-TTY หรือเมื่อใส่ <code>-y / --yes</code> จะใช้ค่าจาก flags หรือค่าที่ตรวจพบทันที และจะข้ามไฟล์เดิมเสมอเว้นแต่เลือกใช้ <code>--merge</code>, <code>--upgrade</code> หรือ <code>--force</code></span>
+                <span class="lang-en">Runs an interactive <code>@clack/prompts</code> wizard in TTY shells, or uses flags and auto-detected defaults in non-TTY shells / with <code>-y / --yes</code>. Skips existing files unless <code>--merge</code>, <code>--upgrade</code>, or <code>--force</code> is passed.</span>
               </li>
             </ul>
             <div class="code-block">
@@ -377,11 +381,14 @@ node /path/to/octo/src/index.ts --help</code></pre>
                   <span class="lang-en">Copy</span>
                 </button>
               </div>
-              <pre><code># Interactive wizard
-octo init
+              <pre><code># Preview onboarding on an existing repo without writing files
+octo init --merge --dry-run
 
-# Non-interactive setup
-octo init --preset standard --name my-app --verify "bunx tsc --noEmit, bun test" --yes</code></pre>
+# Onboard an existing repo and merge octo rules into AGENTS.md safely
+octo init --preset standard --merge
+
+# Upgrade an older octo workspace to a larger preset or newer role templates
+octo init --preset full --upgrade</code></pre>
             </div>
           </article>
 
@@ -985,8 +992,8 @@ updated_at: 2026-12-26T17:45:00+07:00
                   <span class="lang-en">For a new project, add concise goals, user flows, and module boundaries to <code>BRIEF.md</code>, <code>DESIGN.md</code>, and <code>ARCHITECTURE.md</code>.</span>
                 </p>
                 <p>
-                  <span class="lang-th">ถ้าเป็นโปรเจกต์ที่ดำเนินการไปแล้ว ไม่ต้องเขียนเองตั้งแต่ต้น ให้รัน <code>octo spawn orchestrator</code> แล้วส่ง prompt ด้านล่างให้เอเจนต์ช่วยเติมเอกสารจากโค้ดจริง จากนั้นตรวจทานสั้น ๆ (และหากมี <code>AGENTS.md</code> หรือ <code>CLAUDE.md</code> เดิมที่ถูกข้ามไป ให้คัดลอกส่วน Verification Gates และ Autonomy Matrix ไปต่อท้าย)</span>
-                  <span class="lang-en">For an existing project, do not write those files from scratch. Run <code>octo spawn orchestrator</code>, add the prompt below so the agent backfills docs from the real codebase, and review the result. If an existing <code>AGENTS.md</code> or <code>CLAUDE.md</code> was skipped, append the Verification Gates and Autonomy Matrix sections.</span>
+                  <span class="lang-th">ถ้าเป็นโปรเจกต์ที่ดำเนินการไปแล้ว ให้รัน <code>octo init --merge</code> เพื่อผสานบล็อกกติกาเข้า <code>AGENTS.md</code> เดิมอัตโนมัติโดยไม่ทับกฎเดิม จากนั้นรัน <code>octo spawn orchestrator</code> แล้วส่ง bootstrap prompt ที่ CLI พิมพ์ออกมาให้เอเจนต์ช่วยเติมเอกสารจากโค้ดจริง</span>
+                  <span class="lang-en">For an existing project, run <code>octo init --merge</code> to append the <code>octo</code> governance block into any existing <code>AGENTS.md</code> without overwriting it, then run <code>octo spawn orchestrator</code> and paste the printed bootstrap prompt below so the agent backfills docs from real code.</span>
                 </p>
                 <div class="code-block">
                   <div class="code-header">
@@ -1007,8 +1014,8 @@ updated_at: 2026-12-26T17:45:00+07:00
                   <span class="lang-en">Consult <code>advisor</code> and create tasks from <code>task-template.md</code></span>
                 </p>
                 <p>
-                  <span class="lang-th">เมื่อต้องคิดฟีเจอร์ใหม่หรือมีข้อแลกเปลี่ยนเชิงโดเมน ให้รัน <code>octo spawn advisor</code> เพื่อช่วย brainstorm และตัด scope ก่อน จากนั้นคัดลอก <code>.ai/contracts/task-template.md</code> ไปที่ <code>.ai/handoff/TASK-001.md</code> พร้อมกำหนด <code>owner</code> และ <code>depends_on</code> (หากเป็นโปรเจกต์เก่าที่เคย <code>init</code> ไปก่อนมี role ใหม่ รัน <code>octo init --preset standard --yes</code> แล้วเพิ่มชื่อ role ลง <code>.ai/config.yaml</code> ได้โดยไม่ทับไฟล์เดิม)</span>
-                  <span class="lang-en">When brainstorming a feature or weighing domain rules, run <code>octo spawn advisor</code> to sanity-check scope first, then create tasks in <code>.ai/handoff/TASK-001.md</code> from <code>.ai/contracts/task-template.md</code> with <code>owner</code> and <code>depends_on</code>. To backfill a newly added preset role into an older repo without overwriting existing files, re-run <code>octo init --preset standard --yes</code> and add the role name to <code>.ai/config.yaml</code>.</span>
+                  <span class="lang-th">เมื่อต้องคิดฟีเจอร์ใหม่หรือมีข้อแลกเปลี่ยนเชิงโดเมน ให้รัน <code>octo spawn advisor</code> เพื่อช่วย brainstorm และตัด scope ก่อน จากนั้นคัดลอก <code>.ai/contracts/task-template.md</code> ไปที่ <code>.ai/handoff/TASK-001.md</code> พร้อมกำหนด <code>owner</code> และ <code>depends_on</code> (หากต้องการซิงก์เทมเพลตบทบาทล่าสุดหรือขยับ preset ในโปรเจกต์เดิม ให้รัน <code>octo init --upgrade</code> ได้ทันทีโดยไม่ทับไฟล์ความจำ)</span>
+                  <span class="lang-en">When brainstorming a feature or weighing domain rules, run <code>octo spawn advisor</code> to sanity-check scope first, then create tasks in <code>.ai/handoff/TASK-001.md</code> from <code>.ai/contracts/task-template.md</code> with <code>owner</code> and <code>depends_on</code>. To sync updated role templates or upgrade presets in an existing workspace without touching memory files, run <code>octo init --upgrade</code>.</span>
                 </p>
               </div>
             </li>
@@ -1055,7 +1062,7 @@ updated_at: 2026-12-26T17:45:00+07:00
 
     <footer class="site-footer">
       <div>
-        <strong>Octopus (octo)</strong> v0.2.0, MIT License
+        <strong>Octopus (octo)</strong> v0.2.1, MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/Dhanabhon/octo" target="_blank" rel="noopener noreferrer">GitHub</a>

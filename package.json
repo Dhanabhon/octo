@@ -1,6 +1,6 @@
 {
   "name": "octo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Lightweight, file-based multi-agent project scaffolder and memory protocol CLI",
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "test:node": "node --test tests/*.test.ts",
     "octo": "bun run src/index.ts"
   },
   "dependencies": {

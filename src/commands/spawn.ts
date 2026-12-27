@@ -1,4 +1,4 @@
-import { access, readdir } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import clipboard from 'clipboardy';
 import {
@@ -9,6 +9,7 @@ import {
   TOOLS,
   type ToolName,
 } from '../core/config.ts';
+import { hasOctoGovernanceInAgentsMd } from '../core/detect.ts';
 import { findTaskFile, isSafeIdentifier, listHandoffFiles } from '../core/frontmatter.ts';
 import {
   buildLaunchPlan,
@@ -364,6 +365,24 @@ export async function runSpawnCommand(
     console.error('No .ai/ directory found in current directory. Run `octo init` first.');
     process.exitCode = 1;
     return;
+  }
+
+  const agentsPath = path.join(cwd, 'AGENTS.md');
+  if (!(await exists(agentsPath))) {
+    console.error(
+      '[octo] Warning: AGENTS.md not found in project root. Run `octo init` to create it.',
+    );
+  } else {
+    try {
+      const agentsRaw = await readFile(agentsPath, 'utf8');
+      if (!hasOctoGovernanceInAgentsMd(agentsRaw)) {
+        console.error(
+          '[octo] Warning: AGENTS.md does not mention both `.ai/` and the Autonomy Matrix. Run `octo init --merge` to append the octo governance block safely.',
+        );
+      }
+    } catch {
+      // Ignore unreadable AGENTS.md while spawning.
+    }
   }
 
   const availableRolesList = await listAvailableRoles(cwd);

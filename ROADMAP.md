@@ -19,19 +19,19 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 - [x] Direct ESM execution in both Bun and Node.js 22+
 - [x] Bilingual GitHub Pages manual (`docs/`) and `CHANGELOG.md`
 
-## v0.2: Existing-project ergonomics, tests, and CI
+## v0.2: Existing-project ergonomics, tests, and CI (Shipped)
 
-- [ ] Auto-detect verification commands from existing project manifests at both the root and common nested workspace/app directories (for example `Cargo.toml` + `apps/*/ui/package.json`, `pyproject.toml`, `go.mod`) during `octo init`
-- [ ] Detect non-empty repositories during `octo init` and provide a ready-to-paste bootstrap prompt so an agent can backfill `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, `core.md`, and `active-state.md` from real code
-- [ ] Support `octo init --dry-run` to preview `CREATE` vs. `SKIP` files on existing repositories before writing
-- [ ] Safe `--merge` mode for existing `AGENTS.md` and `CLAUDE.md` files using marker blocks (`<!-- OCTO_START -->` / `<!-- OCTO_END -->`) so `octo` coexists with existing rules and other tool blocks
-- [ ] Warn in `octo spawn` when an existing `AGENTS.md` does not yet contain an `octo` Autonomy Matrix or `.ai/` pointer section
+- [x] Auto-detect verification commands from existing project manifests at both the root and common nested workspace/app directories (for example `Cargo.toml` + `apps/*/ui/package.json`, `pyproject.toml`, `go.mod`) during `octo init`
+- [x] Detect non-empty repositories during `octo init` and provide a ready-to-paste bootstrap prompt so an agent can backfill `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, `core.md`, and `active-state.md` from real code
+- [x] Support `octo init --dry-run` to preview `CREATE` vs. `SKIP` files on existing repositories before writing
+- [x] Safe `--merge` mode for existing `AGENTS.md` and `CLAUDE.md` files using marker blocks (`<!-- OCTO_START -->` / `<!-- OCTO_END -->`) so `octo` coexists with existing rules and other tool blocks
+- [x] Warn in `octo spawn` when an existing `AGENTS.md` does not yet contain an `octo` Autonomy Matrix or `.ai/` pointer section
 - [x] Add `octo spawn ... --run` for CLI tools (`agy` / `claude` / `codex`) to launch a fresh terminal session directly with the starter prompt
 - [x] Add deterministic file-based queue runner (`octo spawn --auto` / `--dry-run`) dispatching ready tasks by `depends_on` and priority with automatic `code-reviewer` checks and bounded rework retries
 - [x] Add `octo version` and `octo update` commands to inspect installed commit/version status and self-update from GitHub
-- [ ] Preset upgrade path (for example `solo` to `standard` or `full`) that adds new roles and keeps `.ai/config.yaml` in sync
-- [ ] Automated unit and integration test suite (`bun test`) covering core utilities, CLI commands, and edge cases
-- [ ] GitHub Actions CI running typecheck and tests on both Bun and Node.js 22+
+- [x] Preset upgrade path (`octo init --preset <tier> --upgrade`) that adds new roles, refreshes built-in role/contract templates safely, and keeps `.ai/config.yaml` in sync without touching project docs or memory
+- [x] Automated unit and integration test suite (`bun test` and `node --test`) covering core utilities, CLI commands, and edge cases
+- [x] GitHub Actions CI running typecheck and tests on both Bun and Node.js 22+
 
 ## v0.3: Workflow quality-of-life and diagnostics
 

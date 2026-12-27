@@ -22,12 +22,18 @@ program
   .command('init')
   .description('Scaffold AGENTS.md, CLAUDE.md, root docs, and .ai/ workspace structure')
   .option('--preset <preset>', 'Role preset tier (solo | standard | full)')
-  .option('--force', 'Overwrite existing files', false)
+  .option('--merge', 'Safely merge <!-- OCTO_START --> governance blocks into existing AGENTS.md and CLAUDE.md', false)
+  .option('--upgrade', 'Refresh built-in .ai/roles/, .ai/contracts/, .ai/.gitignore, and .ai/config.yaml without touching project docs or memory', false)
+  .option('--dry-run', 'Preview files that would be created, merged, updated, or skipped without writing', false)
+  .option('--force', 'Overwrite all scaffolded files (destructive)', false)
   .option('--name <name>', 'Project name (skips name prompt)')
   .option('--verify <command>', 'Verification command(s) (comma-separated)')
   .option('-y, --yes', 'Skip interactive prompts and use flags/defaults', false)
   .action(async (options: {
     preset?: string;
+    merge?: boolean;
+    upgrade?: boolean;
+    dryRun?: boolean;
     force?: boolean;
     name?: string;
     verify?: string;

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-27
+
+### Added
+- Existing-project auto-detection in `octo init` (`src/core/detect.ts`): detects verification commands across root and nested workspace manifests (`package.json`, `apps/*/ui/package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) and prints a ready-to-paste bootstrap prompt on non-empty repositories.
+- `octo init --dry-run` to preview `CREATE` / `MERGE` / `UPDATE` / `SKIP` actions without writing files.
+- `octo init --merge` to safely append or update `<!-- OCTO_START --> ... <!-- OCTO_END -->` governance blocks in existing `AGENTS.md` and `CLAUDE.md` files without touching other rules.
+- Preset upgrade and safe template sync (`octo init [--preset <tier>] --upgrade`): adds new preset roles, syncs `.ai/config.yaml`, and refreshes built-in `.ai/roles/`, `.ai/contracts/`, and `.ai/.gitignore` without overwriting project docs or `.ai/memory/`.
+- Governance check in `octo spawn` warning on `stderr` when `AGENTS.md` is missing an `octo` `.ai/` pointer or Autonomy Matrix section.
+- Cross-runtime automated test suite (`tests/core.test.ts`, `tests/commands.test.ts`) running natively on both `bun test` and `node --test` (Node.js 22+), plus GitHub Actions CI (`.github/workflows/ci.yml`).
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

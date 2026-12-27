@@ -36,8 +36,8 @@ bun run src/index.ts --help
 
 ## Commands
 
-### `octo init [--preset solo|standard|full] [--force] [--name <name>] [--verify <cmd>] [-y, --yes]`
-Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, and the `.ai/` directory. In a TTY terminal it runs an interactive `@clack/prompts` wizard; in non-interactive shells or with `--yes` it uses your flags and defaults.
+### `octo init [--preset solo|standard|full] [--merge] [--upgrade] [--dry-run] [--force] [--name <name>] [--verify <cmd>] [-y, --yes]`
+Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, and the `.ai/` directory. `octo init` automatically detects verification commands from root and nested manifests (`package.json`, `apps/*/ui/package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) and prints a ready-to-paste bootstrap prompt when onboarding an existing non-empty repository.
 
 | Preset | Included roles |
 | --- | --- |
@@ -45,7 +45,11 @@ Creates `AGENTS.md`, `CLAUDE.md`, `BRIEF.md`, `DESIGN.md`, `ARCHITECTURE.md`, an
 | `standard` | `solo` + `security-redteam`, `code-reviewer`, `advisor` |
 | `full` | `standard` + `architect`, `devops` |
 
-By default, `octo` skips existing files unless you pass `--force`.
+By default, `octo` skips existing files unless you opt in:
+- `--dry-run`: preview files that would be created, merged, updated, or skipped without writing.
+- `--merge`: safely append or update `<!-- OCTO_START --> ... <!-- OCTO_END -->` governance blocks in existing `AGENTS.md` and `CLAUDE.md` files without touching your other rules.
+- `--upgrade`: refresh built-in `.ai/roles/`, `.ai/contracts/`, `.ai/.gitignore`, and sync `.ai/config.yaml` (including preset upgrades like `solo` -> `standard` -> `full`) without touching project docs or `.ai/memory/`.
+- `--force`: overwrite all scaffolded files.
 
 ### `octo spawn [role] [--task <id>] [--tool antigravity|claude|codex] [--next] [--run] [--auto] [--dry-run] [--raw] [--model <model>]`
 Checks that `.ai/roles/<role>.md` exists (along with `.ai/handoff/<task>.md` if `--task` is set), prints a prompt to `stdout`, and copies it to your clipboard. Keep one dedicated chat room per role (`1 Role = 1 Context Window`): run `octo spawn` once to open a role's chat room, pass `--next` for follow-up tasks in that same role room, and compact/reset per milestone with `octo compact`.

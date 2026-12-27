@@ -1,12 +1,28 @@
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as p from '@clack/prompts';
-import { isValidPreset, PRESETS, PRESET_ROLES, type PresetName } from '../core/config.ts';
+import {
+  isValidPreset,
+  loadConfig,
+  PRESETS,
+  PRESET_ROLES,
+  type OctoConfig,
+  type PresetName,
+} from '../core/config.ts';
+import {
+  detectProjectEnvironment,
+  EXISTING_PROJECT_BOOTSTRAP_PROMPT,
+  hasOctoGovernanceInAgentsMd,
+} from '../core/detect.ts';
 import { scaffoldProject } from '../core/scaffold.ts';
 import { readCliVersionSync } from '../core/version.ts';
 
 export interface InitCommandOptions {
   preset?: string;
   force?: boolean;
+  merge?: boolean;
+  upgrade?: boolean;
+  dryRun?: boolean;
   name?: string;
   verify?: string;
   yes?: boolean;
@@ -26,6 +42,17 @@ function parseVerificationCommands(raw: string): string[] {
 export async function runInitCommand(options: InitCommandOptions = {}): Promise<void> {
   const cwd = options.cwd ?? process.cwd();
   const force = Boolean(options.force);
+  const merge = Boolean(options.merge);
+  const upgrade = Boolean(options.upgrade);
+  const dryRun = Boolean(options.dryRun);
+
+  if (force && (merge || upgrade)) {
+    console.error(
+      '--force cannot be combined with --merge or --upgrade (omit --force for safe non-destructive merge/upgrade).',
+    );
+    process.exitCode = 1;
+    return;
+  }
 
   if (options.preset !== undefined && !isValidPreset(options.preset)) {
     console.error(
@@ -35,17 +62,47 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     return;
   }
 
-  let projectName = options.name?.trim() || path.basename(cwd);
-  let preset: PresetName =
-    options.preset && isValidPreset(options.preset) ? options.preset : 'standard';
-  let verificationInput = options.verify?.trim() || DEFAULT_VERIFY_COMMAND;
+  let existingConfig: OctoConfig | null = null;
+  try {
+    existingConfig = await loadConfig(cwd);
+  } catch {
+    existingConfig = null;
+  }
 
-  const interactive = Boolean(process.stdin.isTTY) && !options.yes;
+  const detection = await detectProjectEnvironment(cwd);
+
+  const explicitName = Boolean(options.name && options.name.trim().length > 0);
+  const explicitPreset = options.preset !== undefined;
+  const explicitVerify = Boolean(options.verify && options.verify.trim().length > 0);
+
+  let projectName =
+    options.name?.trim() || existingConfig?.project_name || path.basename(cwd);
+  let preset: PresetName =
+    options.preset && isValidPreset(options.preset)
+      ? options.preset
+      : (existingConfig?.preset ?? 'standard');
+
+  const autoDetectedDefaultVerify =
+    existingConfig && existingConfig.verification.commands.length > 0
+      ? existingConfig.verification.commands.join(', ')
+      : detection.detectedVerifyCommands.length > 0
+        ? detection.detectedVerifyCommands.join(', ')
+        : DEFAULT_VERIFY_COMMAND;
+
+  let verificationInput = options.verify?.trim() || autoDetectedDefaultVerify;
+
+  const skipWizardForExistingAction =
+    Boolean(existingConfig) && (upgrade || merge || dryRun);
+  const interactive =
+    Boolean(process.stdin.isTTY) &&
+    !options.yes &&
+    !dryRun &&
+    !skipWizardForExistingAction;
 
   if (interactive) {
     p.intro(`Octopus (octo) v${readCliVersionSync()} — Project Scaffolder`);
 
-    if (!options.name) {
+    if (!explicitName) {
       const nameAnswer = await p.text({
         message: 'Project name',
         placeholder: projectName,
@@ -63,10 +120,10 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
       }
     }
 
-    if (!options.preset) {
+    if (!explicitPreset) {
       const presetAnswer = await p.select<PresetName>({
         message: 'Select preset tier',
-        initialValue: 'standard',
+        initialValue: preset,
         options: [
           {
             value: 'solo',
@@ -94,11 +151,16 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
       preset = presetAnswer;
     }
 
-    if (!options.verify) {
+    if (!explicitVerify) {
+      const verifyMessage =
+        detection.detectedVerifyCommands.length > 0
+          ? 'Verification command(s) (auto-detected from project manifests; comma-separated)'
+          : 'Verification command(s) (comma-separated for multiple)';
+
       const verifyAnswer = await p.text({
-        message: 'Verification command(s) (comma-separated for multiple)',
-        placeholder: DEFAULT_VERIFY_COMMAND,
-        defaultValue: DEFAULT_VERIFY_COMMAND,
+        message: verifyMessage,
+        placeholder: autoDetectedDefaultVerify,
+        defaultValue: autoDetectedDefaultVerify,
       });
 
       if (p.isCancel(verifyAnswer)) {
@@ -114,29 +176,99 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   }
 
   const verificationCommands = parseVerificationCommands(verificationInput);
+  const effectiveExplicitName = explicitName || interactive;
+  const effectiveExplicitPreset = explicitPreset || interactive;
+  const effectiveExplicitVerify = explicitVerify || interactive;
+
   const result = await scaffoldProject({
     cwd,
     projectName,
     preset,
     verificationCommands,
     force,
+    merge,
+    upgrade,
+    dryRun,
+    explicitName: effectiveExplicitName,
+    explicitPreset: effectiveExplicitPreset,
+    explicitVerify: effectiveExplicitVerify,
   });
 
-  const summaryLines = [
+  const summaryLines: string[] = [];
+  if (dryRun) {
+    summaryLines.push('Mode:    DRY-RUN (no files written)');
+  }
+  summaryLines.push(
     `Project: ${projectName}`,
     `Preset:  ${preset} (${result.roles.length} roles: ${result.roles.join(', ')})`,
     `Verify:  ${verificationCommands.join(' | ')}`,
     '',
     `Created:     ${result.created.length}`,
+  );
+  if (result.merged.length > 0 || merge) {
+    summaryLines.push(`Merged:      ${result.merged.length}`);
+  }
+  if (result.updated.length > 0 || upgrade) {
+    summaryLines.push(`Updated:     ${result.updated.length}`);
+  }
+  summaryLines.push(
     `Overwritten: ${result.overwritten.length}`,
     `Skipped:     ${result.skipped.length}`,
-  ];
+  );
+
+  if (dryRun && result.created.length > 0) {
+    summaryLines.push('', 'Would create:');
+    for (const file of result.created) {
+      summaryLines.push(`  + ${file}`);
+    }
+  }
+
+  if (result.merged.length > 0) {
+    summaryLines.push('', dryRun ? 'Would merge marker block:' : 'Merged marker block:');
+    for (const file of result.merged) {
+      summaryLines.push(`  ~ ${file}`);
+    }
+  }
+
+  if (result.updated.length > 0) {
+    summaryLines.push('', dryRun ? 'Would update:' : 'Updated:');
+    for (const file of result.updated) {
+      summaryLines.push(`  ~ ${file}`);
+    }
+  }
 
   if (result.skipped.length > 0) {
-    summaryLines.push('', 'Skipped existing files (pass --force to overwrite):');
+    summaryLines.push(
+      '',
+      dryRun
+        ? 'Would skip existing files:'
+        : 'Skipped existing files (use --merge for AGENTS.md/CLAUDE.md, --upgrade for roles/contracts, or --force to overwrite all):',
+    );
     for (const file of result.skipped) {
       summaryLines.push(`  - ${file}`);
     }
+  }
+
+  if (result.skipped.includes('AGENTS.md')) {
+    try {
+      const agentsRaw = await readFile(path.join(cwd, 'AGENTS.md'), 'utf8');
+      if (!hasOctoGovernanceInAgentsMd(agentsRaw)) {
+        summaryLines.push(
+          '',
+          'Tip: Existing AGENTS.md does not include an octo Autonomy Matrix block yet. Run `octo init --merge` to append it safely.',
+        );
+      }
+    } catch {
+      // Ignore unreadable AGENTS.md.
+    }
+  }
+
+  if (detection.isExistingProject && !detection.hasExistingOctoConfig) {
+    summaryLines.push(
+      '',
+      'Existing project detected — paste this bootstrap prompt after `octo spawn orchestrator`:',
+      `  ${EXISTING_PROJECT_BOOTSTRAP_PROMPT}`,
+    );
   }
 
   summaryLines.push('', 'Next steps:', '  octo status', '  octo spawn orchestrator');
