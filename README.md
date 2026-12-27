@@ -32,6 +32,8 @@ This setup has real trade-offs. Handing work across sessions is lossy if an agen
   <img alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions" src="docs/assets/octo-workflow-diagram.svg">
 </picture>
 
+*[Open interactive workflow diagram](https://dhanabhon.github.io/octo/diagrams/octo-how-it-works.html)*
+
 1. `octo init` (Terminal): Scaffolds `AGENTS.md`, `CLAUDE.md`, and `.ai/` (or merges an `octo` governance block into an existing `AGENTS.md` with `octo init --merge`) and detects your repo's verification commands.
 2. Plan in `orchestrator` / `advisor` (AI session): Reads your project specs (or backfills them from existing code), sanity-checks scope with `advisor`, and writes small task files in `.ai/handoff/TASK-*.md` with an `owner` and `depends_on` list.
 3. Dispatch roles with `octo spawn` (Terminal -> AI session): Paste scoped prompts into one dedicated GUI chat per role (`octo spawn coder --task TASK-001`, then `--next`), or run `octo spawn --auto` so the CLI dispatches ready tasks and `code-reviewer` sessions sequentially through `agy`, `claude`, or `codex`.
@@ -118,7 +120,7 @@ Checks the latest commit and version on `github:Dhanabhon/octo` and updates your
   <img alt="Architecture diagram of files scaffolded by octo init" src="docs/assets/octo-init-diagram.svg">
 </picture>
 
-*Existing files are skipped unless `--force` is passed. Only the roles from the selected preset (`solo`: 4, `standard`: 7, `full`: 9) are copied into `.ai/roles/`.*
+*Existing files are skipped unless `--force` is passed. Only the roles from the selected preset (`solo`: 4, `standard`: 7, `full`: 9) are copied into `.ai/roles/`. [Open interactive scaffold diagram](https://dhanabhon.github.io/octo/diagrams/octo-init.html).*
 
 ```text
 <project>/

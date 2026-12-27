@@ -32,9 +32,10 @@
   --radius-sm: 6px;
   --radius-md: 10px;
 
-  --container-max: 1180px;
+  --container-max: 1220px;
   --sidebar-width: 240px;
-  --content-max: 76ch;
+  --content-max: 880px;
+  --prose-max: 72ch;
   --header-height: 60px;
 
   --shadow-focus: 0 0 0 3px var(--accent-soft);
@@ -77,15 +78,18 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
-  overflow-x: clip;
-  scroll-behavior: smooth;
 }
 
 body {
+  overflow-x: clip;
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.7;
@@ -278,6 +282,10 @@ html[data-lang="en"] .lang-th {
   max-width: var(--content-max);
 }
 
+section > p {
+  max-width: var(--prose-max);
+}
+
 section {
   scroll-margin-top: calc(var(--header-height) + 24px);
 }
@@ -305,13 +313,78 @@ section + section {
   object-fit: cover;
 }
 
-/* Architecture diagram figure */
+/* Architecture & workflow diagram figures */
 .diagram-figure {
   margin: 16px 0 22px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--bg-surface);
+}
+
+.diagram-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-subtle);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.diagram-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.diagram-hint-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.diagram-open-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.diagram-open-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.diagram-open-link:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.diagram-frame {
+  display: block;
+  width: 100%;
+  height: 610px;
+  border: 0;
+  background-color: var(--bg-surface);
+}
+
+.diagram-frame--init {
+  height: 560px;
 }
 
 .diagram-img {
@@ -794,6 +867,14 @@ td {
   .matrix {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .diagram-frame {
+    height: 520px;
+  }
+
+  .diagram-frame--init {
+    height: 490px;
+  }
 }
 
 @media (max-width: 560px) {
@@ -811,6 +892,11 @@ td {
 
   .topbar-repo {
     display: none;
+  }
+
+  .diagram-frame,
+  .diagram-frame--init {
+    height: 430px;
   }
 }
 

@@ -741,17 +741,41 @@ octo update</code></pre>
             <span class="lang-en">Files created inside your project by <code>octo init</code>:</span>
           </p>
 
-          <figure class="diagram-figure">
-            <img
-              class="diagram-img diagram-light"
-              src="assets/octo-init-diagram.svg"
-              alt="Architecture diagram of files scaffolded by octo init (light theme)"
-            />
-            <img
-              class="diagram-img diagram-dark"
-              src="assets/octo-init-diagram-dark.svg"
-              alt="Architecture diagram of files scaffolded by octo init (dark theme)"
-            />
+          <figure class="diagram-figure diagram-figure--interactive">
+            <div class="diagram-toolbar">
+              <span class="diagram-hint">
+                <span class="diagram-hint-dot" aria-hidden="true"></span>
+                <span class="lang-th">Interactive: คลิกโหนดเพื่อดูรายละเอียด · ลาก/ซูม · กด Still/Live เพื่อดูการไหล</span>
+                <span class="lang-en">Interactive: Click any node to inspect · Pan &amp; zoom · Toggle Still/Live trace</span>
+              </span>
+              <a
+                class="diagram-open-link"
+                href="diagrams/octo-init.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="lang-th">เปิดเต็มจอ</span>
+                <span class="lang-en">Full screen</span>
+              </a>
+            </div>
+            <iframe
+              class="diagram-frame diagram-frame--init"
+              data-diagram-frame
+              src="diagrams/octo-init.html?present=1"
+              title="Interactive architecture diagram of files scaffolded by octo init"
+            ></iframe>
+            <noscript>
+              <img
+                class="diagram-img diagram-light"
+                src="assets/octo-init-diagram.svg"
+                alt="Architecture diagram of files scaffolded by octo init (light theme)"
+              />
+              <img
+                class="diagram-img diagram-dark"
+                src="assets/octo-init-diagram-dark.svg"
+                alt="Architecture diagram of files scaffolded by octo init (dark theme)"
+              />
+            </noscript>
             <figcaption>
               <span class="lang-th">
                 แผนภาพโครงสร้างที่ <code>octo init</code> สร้างขึ้น: ไฟล์ที่มีอยู่แล้วจะถูกข้ามเสมอเว้นแต่ใส่ <code>--force</code> และคัดลอกเฉพาะ role ของ preset ที่เลือก (<code>solo</code> 4 / <code>standard</code> 7 / <code>full</code> 9)
@@ -1014,17 +1038,41 @@ updated_at: 2026-12-26T17:45:00+07:00
             </span>
           </p>
 
-          <figure class="diagram-figure">
-            <img
-              class="diagram-img diagram-light"
-              src="assets/octo-workflow-diagram.svg"
-              alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions (light theme)"
-            />
-            <img
-              class="diagram-img diagram-dark"
-              src="assets/octo-workflow-diagram-dark.svg"
-              alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions (dark theme)"
-            />
+          <figure class="diagram-figure diagram-figure--interactive">
+            <div class="diagram-toolbar">
+              <span class="diagram-hint">
+                <span class="diagram-hint-dot" aria-hidden="true"></span>
+                <span class="lang-th">Interactive: คลิกโหนดหรือเส้นลูกศรเพื่อดูเงื่อนไข · ลาก/ซูม · กด Still/Live เพื่อดูจังหวะการไหล</span>
+                <span class="lang-en">Interactive: Click any step or edge to inspect rules · Pan &amp; zoom · Toggle Still/Live flow</span>
+              </span>
+              <a
+                class="diagram-open-link"
+                href="diagrams/octo-how-it-works.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="lang-th">เปิดเต็มจอ</span>
+                <span class="lang-en">Full screen</span>
+              </a>
+            </div>
+            <iframe
+              class="diagram-frame"
+              data-diagram-frame
+              src="diagrams/octo-how-it-works.html?present=1"
+              title="Interactive workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions"
+            ></iframe>
+            <noscript>
+              <img
+                class="diagram-img diagram-light"
+                src="assets/octo-workflow-diagram.svg"
+                alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions (light theme)"
+              />
+              <img
+                class="diagram-img diagram-dark"
+                src="assets/octo-workflow-diagram-dark.svg"
+                alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions (dark theme)"
+              />
+            </noscript>
             <figcaption>
               <span class="lang-th">
                 วงจรตั้งแต่ <code>octo init</code> ไปจนถึงการส่งงานตาม <code>depends_on</code>, การตรวจรีวิวแยก Context Window, จุดหยุดรอมนุษย์ (<code>hitl_required</code>) และการบีบอัดความจำเมื่อจบ Milestone ด้วย <code>octo compact</code>

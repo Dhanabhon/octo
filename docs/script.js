@@ -33,6 +33,29 @@
     writeStorage('octo-docs-lang', next);
   }
 
+  const diagramFrames = Array.from(document.querySelectorAll('iframe[data-diagram-frame]'));
+
+  function syncFrameTheme(frame, theme) {
+    try {
+      const doc = frame.contentDocument;
+      const win = frame.contentWindow;
+      if (!doc || !doc.documentElement) {
+        return;
+      }
+      const current = doc.documentElement.getAttribute('data-theme');
+      if (current === theme) {
+        return;
+      }
+      if (win && win.Archify && win.Archify.theme && typeof win.Archify.theme.toggle === 'function') {
+        win.Archify.theme.toggle();
+      } else {
+        doc.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch {
+      // Ignore cross-origin or pre-load frame errors.
+    }
+  }
+
   function applyTheme(theme) {
     const next = theme === 'dark' ? 'dark' : 'light';
     root.dataset.theme = next;
@@ -46,6 +69,16 @@
       themeLabelEn.textContent = next === 'dark' ? 'Light' : 'Dark';
     }
     writeStorage('octo-docs-theme', next);
+    writeStorage('archify-theme', next);
+    for (const frame of diagramFrames) {
+      syncFrameTheme(frame, next);
+    }
+  }
+
+  for (const frame of diagramFrames) {
+    frame.addEventListener('load', () => {
+      syncFrameTheme(frame, root.dataset.theme === 'dark' ? 'dark' : 'light');
+    });
   }
 
   const savedLang = readStorage('octo-docs-lang');

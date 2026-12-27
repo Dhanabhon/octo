@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preset upgrade and safe template sync (`octo init [--preset <tier>] --upgrade`): adds new preset roles, syncs `.ai/config.yaml`, and refreshes built-in `.ai/roles/`, `.ai/contracts/`, and `.ai/.gitignore` without overwriting project docs or `.ai/memory/`.
 - Governance check in `octo spawn` warning on `stderr` when `AGENTS.md` is missing an `octo` `.ai/` pointer or Autonomy Matrix section.
 - Cross-runtime automated test suite (`tests/core.test.ts`, `tests/commands.test.ts`) running natively on both `bun test` and `node --test` (Node.js 22+), plus GitHub Actions CI (`.github/workflows/ci.yml`).
-- Added Context Window Management overview (RAM-vs-disk model, trade-offs, and when to skip multi-role overhead) and `How it works` workflow section with light/dark SVG diagrams (`docs/assets/octo-workflow-diagram*.svg`) to `README.md` and `docs/index.html`, and updated repository description.
+- Added Context Window Management overview (RAM-vs-disk model, trade-offs, and when to skip multi-role overhead) and `How it works` workflow section with interactive HTML diagram viewers (`docs/diagrams/octo-init.html`, `docs/diagrams/octo-how-it-works.html`) and dual-theme SVG diagrams (`docs/assets/octo-workflow-diagram*.svg`) to `docs/index.html` and `README.md`, and updated repository description.
 
 ## [0.2.0] - 2026-12-27
 
