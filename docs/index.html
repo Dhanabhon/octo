@@ -147,8 +147,8 @@
           </li>
           <li>
             <a class="toc-link" href="#workflow">
-              <span class="lang-th">เวิร์กโฟลว์แนะนำ</span>
-              <span class="lang-en">Recommended workflow</span>
+              <span class="lang-th">วงจรการทำงาน (How it works)</span>
+              <span class="lang-en">How it works</span>
             </a>
           </li>
         </ul>
@@ -303,10 +303,10 @@
           </p>
           <p>
             <span class="lang-th">
-              แน่นอนว่าวิธีนี้มีข้อแลกเปลี่ยน การส่งไม้ต่อข้าม Session จะรู้เรื่องเท่าที่ตัวก่อนหน้าจดลง Handoff Notes เท่านั้น การเปิด Session ใหม่ทุกครั้งต้องเสียเวลา 10 ถึง 30 วินาทีแรกอ่านไฟล์ตั้งต้น และรันคนเขียนโค้ด 2 ตัวแก้ไฟล์ในโฟลเดอร์เดียวกันพร้อมกันไม่ได้ถ้าไม่แยก <code>git worktree</code> ดังนั้นถ้าเป็นงานเล็กอย่างแก้คำผิดหรือแก้โค้ดแค่สองบรรทัด สั่งในแชตเดียวจบเร็วกว่ามาก แต่งานจริงที่แตะหลายไฟล์ ทำต่อเนื่องหลายวัน หรือต้องสลับค่ายระหว่าง Antigravity, Claude Code และ Codex การคุม Context ให้เล็กและเก็บสถานะไว้บนไฟล์คุ้มกว่าชัดเจน
+              แน่นอนว่าวิธีนี้มีข้อแลกเปลี่ยน การส่งไม้ต่อข้าม Session จะรู้เรื่องเท่าที่ตัวก่อนหน้าจดลง Handoff Notes เท่านั้น การเปิด Session ใหม่ทุกครั้งต้องเสียเวลา 10 ถึง 30 วินาทีแรกอ่านไฟล์ตั้งต้น และรันคนเขียนโค้ด 2 ตัวแก้ไฟล์ในโฟลเดอร์เดียวกันพร้อมกันไม่ได้ถ้าไม่แยก <code>git worktree</code> ดังนั้นถ้าเป็นงานเล็กอย่างแก้คำผิดหรือแก้โค้ดแค่สองบรรทัด สั่งในแชตเดียวจบเร็วกว่ามาก แต่งานจริงที่แตะหลายไฟล์ ทำต่อเนื่องหลายวัน หรือต้องสลับค่ายระหว่าง Antigravity, Claude Code และ Codex การคุม Context ให้เล็กและเก็บสถานะไว้บนไฟล์คุ้มกว่าชัดเจน (ดูแผนภาพวงจรเต็มได้ที่หมวด <a href="#workflow">วงจรการทำงาน</a>)
             </span>
             <span class="lang-en">
-              This setup has real trade-offs. Handing work across sessions is lossy if an agent forgets to write down <em>why</em> an approach failed in Handoff Notes. Cold-starting a fresh session takes 10 to 30 seconds to read rules and inspect files, and two coding sessions cannot edit the same working tree in parallel without separate git worktrees. For a two-line bug fix or typo, skip the roles and use a single chat. For multi-file work spanning days or switching between Antigravity, Claude Code, and Codex, keeping context small and on disk pays for itself quickly.
+              This setup has real trade-offs. Handing work across sessions is lossy if an agent forgets to write down <em>why</em> an approach failed in Handoff Notes. Cold-starting a fresh session takes 10 to 30 seconds to read rules and inspect files, and two coding sessions cannot edit the same working tree in parallel without separate git worktrees. For a two-line bug fix or typo, skip the roles and use a single chat. For multi-file work spanning days or switching between Antigravity, Claude Code, and Codex, keeping context small and on disk pays for itself quickly (see the full diagram and loop in <a href="#workflow">How it works</a>).
             </span>
           </p>
         </section>
@@ -1002,15 +1002,45 @@ updated_at: 2026-12-26T17:45:00+07:00
 
         <section id="workflow">
           <h2>
-            <span class="lang-th">เวิร์กโฟลว์การใช้งานแนะนำ</span>
-            <span class="lang-en">Recommended workflow</span>
+            <span class="lang-th">วงจรการทำงานจริง (How it works)</span>
+            <span class="lang-en">How it works</span>
           </h2>
+          <p>
+            <span class="lang-th">
+              แผนภาพด้านล่างแสดงจังหวะการทำงานระหว่างคำสั่งบน <strong>Terminal</strong>, ไฟล์ความจำและคิวงานใน <strong><code>.ai/</code></strong> และห้องทำงานของเอเจนต์ที่แยก Context Window ออกจากกัน:
+            </span>
+            <span class="lang-en">
+              The diagram below shows how <strong>Terminal</strong> commands, <strong><code>.ai/</code></strong> repo files, and isolated <strong>AI role sessions</strong> hand work off across a milestone:
+            </span>
+          </p>
+
+          <figure class="diagram-figure">
+            <img
+              class="diagram-img diagram-light"
+              src="assets/octo-workflow-diagram.svg"
+              alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions (light theme)"
+            />
+            <img
+              class="diagram-img diagram-dark"
+              src="assets/octo-workflow-diagram-dark.svg"
+              alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions (dark theme)"
+            />
+            <figcaption>
+              <span class="lang-th">
+                วงจรตั้งแต่ <code>octo init</code> ไปจนถึงการส่งงานตาม <code>depends_on</code>, การตรวจรีวิวแยก Context Window, จุดหยุดรอมนุษย์ (<code>hitl_required</code>) และการบีบอัดความจำเมื่อจบ Milestone ด้วย <code>octo compact</code>
+              </span>
+              <span class="lang-en">
+                End-to-end loop from <code>octo init</code> through dependency-ordered role sessions, fresh-context <code>code-reviewer</code> checks, <code>hitl_required</code> human stops, and milestone memory compaction with <code>octo compact</code>.
+              </span>
+            </figcaption>
+          </figure>
+
           <ol class="workflow-steps">
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">เตรียมโปรเจกต์ด้วย <code>octo init</code></span>
-                  <span class="lang-en">Scaffold with <code>octo init</code></span>
+                  <span class="lang-th">เตรียมโปรเจกต์ด้วย <code>octo init</code> (Terminal)</span>
+                  <span class="lang-en">Scaffold with <code>octo init</code> (Terminal)</span>
                 </p>
                 <p>
                   <span class="lang-th">เลือก preset ที่เหมาะกับโปรเจกต์ และกรอกคำสั่ง verification จริงของ repo</span>
@@ -1021,8 +1051,8 @@ updated_at: 2026-12-26T17:45:00+07:00
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">เติมข้อมูลตั้งต้นในไฟล์เอกสารหลัก</span>
-                  <span class="lang-en">Fill in root specs</span>
+                  <span class="lang-th">เติมข้อมูลตั้งต้นในไฟล์เอกสารหลัก (AI Session)</span>
+                  <span class="lang-en">Fill in root specs (AI session)</span>
                 </p>
                 <p>
                   <span class="lang-th">ถ้าเป็นโปรเจกต์ใหม่ ให้เขียนขอบเขตสั้นๆ ใน <code>BRIEF.md</code>, <code>DESIGN.md</code> และ <code>ARCHITECTURE.md</code></span>
@@ -1047,8 +1077,8 @@ updated_at: 2026-12-26T17:45:00+07:00
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">ปรึกษา <code>advisor</code> และสร้างงานจาก <code>task-template.md</code></span>
-                  <span class="lang-en">Consult <code>advisor</code> and create tasks from <code>task-template.md</code></span>
+                  <span class="lang-th">ปรึกษา <code>advisor</code> และสร้างงานจาก <code>task-template.md</code> (AI Session)</span>
+                  <span class="lang-en">Consult <code>advisor</code> and create tasks from <code>task-template.md</code> (AI session)</span>
                 </p>
                 <p>
                   <span class="lang-th">เมื่อต้องคิดฟีเจอร์ใหม่หรือมีข้อแลกเปลี่ยนเชิงโดเมน ให้รัน <code>octo spawn advisor</code> เพื่อช่วย brainstorm และตัด scope ก่อน จากนั้นคัดลอก <code>.ai/contracts/task-template.md</code> ไปที่ <code>.ai/handoff/TASK-001.md</code> พร้อมกำหนด <code>owner</code> และ <code>depends_on</code> (หากต้องการซิงก์เทมเพลตบทบาทล่าสุดหรือขยับ preset ในโปรเจกต์เดิม ให้รัน <code>octo init --upgrade</code> ได้ทันทีโดยไม่ทับไฟล์ความจำ)</span>
@@ -1059,8 +1089,8 @@ updated_at: 2026-12-26T17:45:00+07:00
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">ส่งงานเข้าห้องแชตประจำบทบาท หรือรันคิวอัตโนมัติด้วย <code>octo spawn</code></span>
-                  <span class="lang-en">Run dedicated role rooms or auto-queue with <code>octo spawn</code></span>
+                  <span class="lang-th">ส่งงานเข้าห้องแชตประจำบทบาท หรือรันคิวอัตโนมัติด้วย <code>octo spawn</code> (Terminal + AI Session)</span>
+                  <span class="lang-en">Run dedicated role rooms or auto-queue with <code>octo spawn</code> (Terminal + AI session)</span>
                 </p>
                 <p>
                   <span class="lang-th">โหมดแชต GUI: แยกห้องแชตประจำตำแหน่งตามบทบาท (<strong>1 Role = 1 Chat Room</strong> เช่น ห้อง Coder, ห้อง Code Reviewer, ห้อง QA) เปิดห้องครั้งแรกด้วย <code>octo spawn coder --task TASK-001</code> และเติม <code>--next</code> สำหรับงานถัดไปในห้องเดิม โหมดคิว CLI อัตโนมัติ: รัน <code>octo spawn --auto --dry-run</code> เพื่อตรวจลำดับคิว แล้วรัน <code>octo spawn --auto</code> ให้ CLI ไล่ส่งงานและส่งตรวจ <code>code-reviewer</code> ต่อเนื่องจนจบหรือจนกว่าจะเจองาน <code>hitl_required</code></span>
@@ -1071,8 +1101,8 @@ updated_at: 2026-12-26T17:45:00+07:00
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">ติดตามสถานะและคิว HITL ด้วย <code>octo status</code></span>
-                  <span class="lang-en">Inspect progress with <code>octo status</code></span>
+                  <span class="lang-th">ติดตามสถานะและคิว HITL ด้วย <code>octo status</code> (Terminal)</span>
+                  <span class="lang-en">Inspect progress with <code>octo status</code> (Terminal)</span>
                 </p>
                 <p>
                   <span class="lang-th">เช็กงานที่รอ <code>hitl_required</code>, issues ที่ยังเปิด และขนาดของ <code>active-state.md</code></span>
@@ -1083,8 +1113,8 @@ updated_at: 2026-12-26T17:45:00+07:00
             <li class="workflow-step">
               <div>
                 <p class="workflow-step-title">
-                  <span class="lang-th">บีบอัดความจำด้วย <code>octo compact</code></span>
-                  <span class="lang-en">Compact memory with <code>octo compact</code></span>
+                  <span class="lang-th">บีบอัดความจำด้วย <code>octo compact</code> (Terminal + Orchestrator Session)</span>
+                  <span class="lang-en">Compact memory with <code>octo compact</code> (Terminal + Orchestrator session)</span>
                 </p>
                 <p>
                   <span class="lang-th">เมื่อจบ 1 milestone หรือเมื่อ <code>active-state.md</code> ใกล้เกิน 250 บรรทัด ให้รัน <code>octo compact</code> เพื่อโปรโมตข้อตัดสินใจถาวรไป <code>core.md</code> และเก็บประวัติเข้า <code>archive/</code> จากนั้นค่อยกด <code>/compact</code> ในห้องแชต (หรือรีเซ็ตห้องประจำตำแหน่งใหม่รอบละครั้งต่อ milestone)</span>

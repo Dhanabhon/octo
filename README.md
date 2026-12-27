@@ -25,6 +25,19 @@ Long single-session chats degrade fast. Every turn resends the entire chat histo
 
 This setup has real trade-offs. Handing work across sessions is lossy if an agent forgets to write down *why* an approach failed in Handoff Notes. Cold-starting a fresh session takes 10 to 30 seconds to read rules and inspect files, and two coding sessions cannot edit the same working tree in parallel without separate git worktrees. For a two-line bug fix or typo, skip the roles and use a single chat. For multi-file work spanning days or switching between Antigravity, Claude Code, and Codex, keeping context small and on disk pays for itself quickly.
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/octo-workflow-diagram-dark.svg">
+  <img alt="Workflow diagram showing how octo coordinates CLI commands, .ai/ files, and isolated role sessions" src="docs/assets/octo-workflow-diagram.svg">
+</picture>
+
+1. `octo init` (Terminal): Scaffolds `AGENTS.md`, `CLAUDE.md`, and `.ai/` (or merges an `octo` governance block into an existing `AGENTS.md` with `octo init --merge`) and detects your repo's verification commands.
+2. Plan in `orchestrator` / `advisor` (AI session): Reads your project specs (or backfills them from existing code), sanity-checks scope with `advisor`, and writes small task files in `.ai/handoff/TASK-*.md` with an `owner` and `depends_on` list.
+3. Dispatch roles with `octo spawn` (Terminal -> AI session): Paste scoped prompts into one dedicated GUI chat per role (`octo spawn coder --task TASK-001`, then `--next`), or run `octo spawn --auto` so the CLI dispatches ready tasks and `code-reviewer` sessions sequentially through `agy`, `claude`, or `codex`.
+4. Gate on verification, review, and HITL (AI session + Terminal): Each role runs your configured Verification Gates and logs raw output to `.ai/handoff/verification-*.txt`. `code-reviewer` checks the diff in a separate context window (`done` unlocks dependent tasks; `in_progress` triggers bounded rework). Risky actions pause immediately at `status: hitl_required`, surfaced by `octo status`.
+5. `octo compact` (Terminal -> Orchestrator session): At the end of a milestone or when `active-state.md` nears 250 lines (~2,000 tokens), `octo compact` generates a prompt to promote durable rules to `core.md` and move finished history into `.ai/memory/archive/`.
+
 ## Requirements
 - [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
 
