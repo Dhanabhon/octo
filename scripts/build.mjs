@@ -20,22 +20,24 @@ const binEntry = path.join(root, 'bin', 'octo.mjs');
 rmSync(distDir, { recursive: true, force: true });
 
 const isWindows = process.platform === 'win32';
-const localTsc = path.join(
-  root,
-  'node_modules',
-  '.bin',
-  isWindows ? 'tsc.cmd' : 'tsc',
-);
+const tscJs = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
 
-const tscCommand = existsSync(localTsc) ? localTsc : isWindows ? 'npx.cmd' : 'npx';
-const tscArgs = existsSync(localTsc)
-  ? ['-p', 'tsconfig.build.json']
-  : ['tsc', '-p', 'tsconfig.build.json'];
+const useDirectNodeTsc = existsSync(tscJs);
+const tscCommand = useDirectNodeTsc
+  ? process.execPath
+  : isWindows
+    ? 'cmd.exe'
+    : 'npx';
+const tscArgs = useDirectNodeTsc
+  ? [tscJs, '-p', 'tsconfig.build.json']
+  : isWindows
+    ? ['/d', '/s', '/c', 'npx', 'tsc', '-p', 'tsconfig.build.json']
+    : ['tsc', '-p', 'tsconfig.build.json'];
 
 const result = spawnSync(tscCommand, tscArgs, {
   cwd: root,
   stdio: 'inherit',
-  shell: isWindows,
+  shell: false,
 });
 
 if (result.error) {

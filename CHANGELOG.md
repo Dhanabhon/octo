@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-31
+
+### Added
+- Cross-platform CI matrix in `.github/workflows/ci.yml` covering Linux (`ubuntu-latest`), macOS (`macos-latest`), and Windows (`windows-latest`) on both Bun and Node.js 22.
+- npm-aware `octo update` for `package` installs: runs `npm install -g octo-ai@latest` (or `bun add -g octo-ai@latest` for Bun global npm paths), plus unit coverage for update command selection.
+
+### Fixed
+- Windows-safe TypeScript build invocation in `scripts/build.mjs` (runs `node_modules/typescript/bin/tsc` directly via Node without `.cmd` shell wrappers) and `.cmd` shim handling in `runInheritedCommand`.
+- Increased Git command timeouts in `execCapture` and `octo doctor` to reduce flakiness on slower Windows runners.
+
 ## [0.4.1] - 2026-12-31
 
 ### Changed

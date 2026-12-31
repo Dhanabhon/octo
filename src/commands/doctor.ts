@@ -156,7 +156,7 @@ export function parseGitWorktreePorcelain(output: string): ParsedWorktree[] {
 async function checkGitHygiene(cwd: string, findings: DoctorFinding[]): Promise<void> {
   const inside = await execCapture('git', ['rev-parse', '--is-inside-work-tree'], {
     cwd,
-    timeoutMs: 2500,
+    timeoutMs: 6000,
   });
   if (inside.code !== 0 || inside.stdout.trim() !== 'true') {
     return;
@@ -168,7 +168,7 @@ async function checkGitHygiene(cwd: string, findings: DoctorFinding[]): Promise<
     const verify = await execCapture(
       'git',
       ['show-ref', '--verify', '--quiet', `refs/heads/${candidate}`],
-      { cwd, timeoutMs: 2000 },
+      { cwd, timeoutMs: 6000 },
     );
     if (verify.code === 0) {
       trunk = candidate;
@@ -178,7 +178,7 @@ async function checkGitHygiene(cwd: string, findings: DoctorFinding[]): Promise<
 
   const headRes = await execCapture('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
     cwd,
-    timeoutMs: 2000,
+    timeoutMs: 6000,
   });
   const currentBranch = headRes.code === 0 ? headRes.stdout.trim() : '';
 
@@ -187,7 +187,7 @@ async function checkGitHygiene(cwd: string, findings: DoctorFinding[]): Promise<
     const mergedRes = await execCapture(
       'git',
       ['branch', '--format=%(refname:short)', '--merged', trunk],
-      { cwd, timeoutMs: 2500 },
+      { cwd, timeoutMs: 6000 },
     );
     if (mergedRes.code === 0) {
       for (const raw of mergedRes.stdout.split(/\r?\n/)) {
@@ -202,7 +202,7 @@ async function checkGitHygiene(cwd: string, findings: DoctorFinding[]): Promise<
   // Check linked worktrees
   const wtRes = await execCapture('git', ['worktree', 'list', '--porcelain'], {
     cwd,
-    timeoutMs: 2500,
+    timeoutMs: 6000,
   });
   const worktrees = wtRes.code === 0 ? parseGitWorktreePorcelain(wtRes.stdout) : [];
   const linkedWorktrees = worktrees.slice(1);

@@ -70,7 +70,7 @@ export function execCapture(
       args,
       {
         cwd: options.cwd,
-        timeout: options.timeoutMs ?? 4000,
+        timeout: options.timeoutMs ?? 6000,
         maxBuffer: 1024 * 1024,
       },
       (error, stdout, stderr) => {
@@ -102,7 +102,15 @@ export function runInheritedCommand(
   cwd?: string,
 ): Promise<number> {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
+    const needsCmdShim =
+      process.platform === 'win32' &&
+      (command.toLowerCase() === 'npm' ||
+        command.toLowerCase().endsWith('.cmd') ||
+        command.toLowerCase().endsWith('.bat'));
+    const spawnCmd = needsCmdShim ? 'cmd.exe' : command;
+    const spawnArgs = needsCmdShim ? ['/d', '/s', '/c', command, ...args] : args;
+
+    const child = spawn(spawnCmd, spawnArgs, {
       cwd,
       stdio: 'inherit',
       shell: false,

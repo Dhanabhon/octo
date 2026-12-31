@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import { runDoctorCommand } from '../src/commands/doctor.ts';
 import { runInitCommand } from '../src/commands/init.ts';
 import { runSpawnCommand } from '../src/commands/spawn.ts';
+import { resolvePackageUpdatePlan } from '../src/commands/update.ts';
 import { loadConfig } from '../src/core/config.ts';
 import { discoverCustomRoles, resolveTemplatesDir } from '../src/core/scaffold.ts';
 
@@ -290,6 +291,56 @@ describe('v0.4 custom/team template and role overrides', () => {
       '--json',
     ]);
     const parsed = JSON.parse(stdout) as { version: string };
-    assert.equal(parsed.version, '0.4.1');
+    assert.equal(parsed.version, '0.4.2');
+  });
+
+  it('selects the right npm or bun update command for package installs', () => {
+    const npmPlan = resolvePackageUpdatePlan({
+      packageRoot: '/usr/local/lib/node_modules/octo-ai',
+      ref: 'main',
+      shortCommit: 'abcdef123456',
+      hasNpm: true,
+      hasBun: true,
+    });
+    assert.deepEqual(npmPlan, {
+      command: 'npm',
+      args: ['install', '-g', 'octo-ai@latest'],
+      display: 'npm install -g octo-ai@latest',
+    });
+
+    const bunGlobalNpmPlan = resolvePackageUpdatePlan({
+      packageRoot: '/Users/dev/.bun/install/global/node_modules/octo-ai',
+      ref: 'main',
+      shortCommit: 'abcdef123456',
+      hasNpm: true,
+      hasBun: true,
+    });
+    assert.deepEqual(bunGlobalNpmPlan, {
+      command: 'bun',
+      args: ['add', '-g', 'octo-ai@latest'],
+      display: 'bun add -g octo-ai@latest',
+    });
+
+    const refPlan = resolvePackageUpdatePlan({
+      packageRoot: '/usr/local/lib/node_modules/octo-ai',
+      ref: 'v0.4.2',
+      shortCommit: 'abcdef123456',
+      hasNpm: true,
+      hasBun: false,
+    });
+    assert.deepEqual(refPlan, {
+      command: 'npm',
+      args: ['install', '-g', 'github:Dhanabhon/octo#abcdef123456'],
+      display: 'npm install -g "github:Dhanabhon/octo#abcdef123456"',
+    });
+
+    const nonePlan = resolvePackageUpdatePlan({
+      packageRoot: '/usr/local/lib/node_modules/octo-ai',
+      ref: 'main',
+      shortCommit: 'abcdef123456',
+      hasNpm: false,
+      hasBun: false,
+    });
+    assert.equal(nonePlan, null);
   });
 });

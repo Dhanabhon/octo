@@ -16,6 +16,66 @@ export interface UpdateCommandOptions {
   ref?: string;
 }
 
+export interface PackageUpdatePlan {
+  command: string;
+  args: string[];
+  display: string;
+}
+
+export function resolvePackageUpdatePlan(options: {
+  packageRoot: string;
+  ref: string;
+  shortCommit: string;
+  hasNpm: boolean;
+  hasBun: boolean;
+}): PackageUpdatePlan | null {
+  const normalizedRoot = options.packageRoot.replace(/\\/g, '/');
+  const isBunGlobalPath = normalizedRoot.includes('/.bun/');
+
+  if (options.ref !== 'main') {
+    const githubSpec = `github:${OCTO_REPO_SLUG}#${options.shortCommit}`;
+    if (options.hasBun) {
+      return {
+        command: 'bun',
+        args: ['add', '-g', githubSpec],
+        display: `bun add -g "${githubSpec}"`,
+      };
+    }
+    if (options.hasNpm) {
+      return {
+        command: 'npm',
+        args: ['install', '-g', githubSpec],
+        display: `npm install -g "${githubSpec}"`,
+      };
+    }
+    return null;
+  }
+
+  const latestSpec = `${OCTO_NPM_PACKAGE}@latest`;
+  if (isBunGlobalPath && options.hasBun) {
+    return {
+      command: 'bun',
+      args: ['add', '-g', latestSpec],
+      display: `bun add -g ${latestSpec}`,
+    };
+  }
+  if (options.hasNpm) {
+    return {
+      command: 'npm',
+      args: ['install', '-g', latestSpec],
+      display: `npm install -g ${latestSpec}`,
+    };
+  }
+  if (options.hasBun) {
+    return {
+      command: 'bun',
+      args: ['add', '-g', latestSpec],
+      display: `bun add -g ${latestSpec}`,
+    };
+  }
+  return null;
+}
+
 export async function runUpdateCommand(
   options: UpdateCommandOptions = {},
 ): Promise<void> {
@@ -158,29 +218,68 @@ export async function runUpdateCommand(
     return;
   }
 
+  if (local.channel === 'package') {
+    const hasNpm = Boolean(await findExecutableOnPath('npm'));
+    const hasBun = Boolean(await findExecutableOnPath('bun'));
+    const plan = resolvePackageUpdatePlan({
+      packageRoot: local.packageRoot,
+      ref,
+      shortCommit: remote.shortCommit,
+      hasNpm,
+      hasBun,
+    });
+
+    if (options.dryRun) {
+      console.log('\nDry-run command:');
+      if (plan) {
+        console.log(`  ${plan.display}`);
+      } else {
+        console.log(`  npm install -g ${OCTO_NPM_PACKAGE}@latest`);
+        console.log(`  # Or: bun add -g ${OCTO_NPM_PACKAGE}@latest`);
+        console.log(
+          `  # Or download: https://github.com/${OCTO_REPO_SLUG}/releases`,
+        );
+      }
+      return;
+    }
+
+    if (!plan) {
+      console.error(
+        `\n[octo] Neither "npm" nor "bun" was found on PATH. Run manually:\n  npm install -g ${OCTO_NPM_PACKAGE}@latest\n  # Or: bun add -g ${OCTO_NPM_PACKAGE}@latest`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+
+    console.error(`\n[octo] Updating package via: ${plan.display}`);
+    try {
+      const exitCode = await runInheritedCommand(plan.command, plan.args);
+      if (exitCode !== 0) {
+        console.error(`[octo] ${plan.command} failed with exit code ${exitCode}.`);
+        process.exitCode = exitCode;
+        return;
+      }
+      console.log(
+        `\n[octo] Updated octo: v${local.version} -> v${remote.version} (${remote.shortCommit}).`,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`[octo] Failed to run ${plan.command}: ${message}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
   if (options.dryRun) {
     console.log('\nDry-run command:');
     console.log(`  bun add -g "${globalSpec}"`);
-    if (local.channel === 'package') {
-      console.log(`  # Or via npm once published: npm install -g ${OCTO_NPM_PACKAGE}@latest`);
-      console.log(
-        `  # Or download a release tarball from https://github.com/${OCTO_REPO_SLUG}/releases`,
-      );
-      console.log(
-        `  # and install with: npm install -g ./${OCTO_NPM_PACKAGE}-${remote.version}.tgz`,
-      );
-    }
     return;
   }
 
   const bunPath = await findExecutableOnPath('bun');
   if (!bunPath) {
-    const releaseHint =
-      local.channel === 'package'
-        ? `\nOr via npm: npm install -g ${OCTO_NPM_PACKAGE}@latest\nOr download the release tarball from https://github.com/${OCTO_REPO_SLUG}/releases and run:\n  npm install -g ./${OCTO_NPM_PACKAGE}-${remote.version}.tgz`
-        : '';
     console.error(
-      `\n[octo] "bun" was not found on PATH. Install Bun (https://bun.sh) or run manually:\n  bun add -g "${globalSpec}"${releaseHint}`,
+      `\n[octo] "bun" was not found on PATH. Install Bun (https://bun.sh) or run manually:\n  bun add -g "${globalSpec}"`,
     );
     process.exitCode = 1;
     return;
