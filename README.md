@@ -3,6 +3,7 @@
 # Octopus (`octo`)
 
 [![Version](https://img.shields.io/github/package-json/v/Dhanabhon/octo?label=version&color=0f5c5c)](CHANGELOG.md)
+[![npm](https://img.shields.io/npm/v/octo-ai?color=cb3837)](https://www.npmjs.com/package/octo-ai)
 [![CI](https://github.com/Dhanabhon/octo/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhanabhon/octo/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-manual-2b6cb0)](https://dhanabhon.github.io/octo/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
@@ -50,18 +51,19 @@ This setup has real trade-offs. Handing work across sessions is lossy if an agen
 Requires [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
 
 ```bash
-# Install globally via Bun
+# Run instantly without installing (Node.js 22+ or Bun)
+npx octo-ai init --preset standard --merge
+bunx octo-ai init --preset standard --merge
+
+# Or install globally via npm or Bun (provides both `octo` and `octo-ai`)
+npm install -g octo-ai
+bun add -g octo-ai
+
+# Or install latest main from GitHub via Bun
 bun add -g github:Dhanabhon/octo
 
-# Or install a prebuilt tarball from GitHub Releases (works on Node.js 22+ and Bun)
-npm install -g https://github.com/Dhanabhon/octo/releases/download/v0.4.1/octo-ai-0.4.1.tgz
-# (Once published to npm: npm install -g octo-ai  or  npx octo-ai init)
-
-# Initialize a new or existing repo (existing files are skipped by default)
-cd your-project
-octo init --preset standard --merge
-
 # Check workspace & Git hygiene anytime
+cd your-project
 octo status
 octo doctor
 ```

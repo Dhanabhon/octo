@@ -43,11 +43,9 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 
 ## v0.4: Distribution and team reuse (Shipped)
 
-- [x] Portable Node.js 22+ / Bun build (`dist/` + `bin/octo.mjs`) ready for npm `bunx` / `npx` packaging and release tarball installs
-- [x] Automated GitHub Releases driven by git tags (`.github/workflows/release.yml`, with optional `NPM_TOKEN`-gated npm publish)
+- [x] Published `octo-ai` on npm (exposing both `octo` and `octo-ai`) with a portable Node.js 22+ / Bun build (`dist/` + `bin/octo.mjs`) for `npx octo-ai` / `bunx octo-ai` / `npm install -g octo-ai`
+- [x] Automated GitHub Releases and npm publishing driven by git tags (`.github/workflows/release.yml` with `NPM_TOKEN`)
 - [x] Support for custom/team template and role overrides (`--templates`, `OCTO_TEMPLATES_DIR`, `~/.config/octo/templates/`)
-
-Note: Public npm registry publishing for `octo-ai` (exposing both `octo` and `octo-ai` commands) is wired into `.github/workflows/release.yml` and activates automatically once the `NPM_TOKEN` repository secret is configured.
 
 ## Graduation criteria for v1.0.0
 

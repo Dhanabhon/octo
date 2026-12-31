@@ -318,10 +318,10 @@
           </h2>
           <p>
             <span class="lang-th">
-              รองรับ <strong>Bun 1.x</strong> (แนะนำ) หรือ <strong>Node.js 22+</strong> โดยสามารถรัน <code>src/index.ts</code> ได้โดยตรง หรือติดตั้งไฟล์ build แบบพกพา (<code>dist/</code> + <code>bin/octo.mjs</code>) จาก GitHub Releases
+              รองรับ <strong>Node.js 22+</strong> และ <strong>Bun 1.x</strong> ติดตั้งจาก npm ได้ในชื่อ <code>octo-ai</code> (มีทั้งคำสั่ง <code>octo</code> และ <code>octo-ai</code>) หรือรัน <code>src/index.ts</code> จากซอร์สโค้ดได้โดยตรง
             </span>
             <span class="lang-en">
-              Requires <strong>Bun 1.x</strong> (recommended) or <strong>Node.js 22+</strong>. Run <code>src/index.ts</code> directly from source, or install the prebuilt tarball (<code>dist/</code> + <code>bin/octo.mjs</code>) from GitHub Releases.
+              Requires <strong>Node.js 22+</strong> or <strong>Bun 1.x</strong>. Install <code>octo-ai</code> from npm (provides both <code>octo</code> and <code>octo-ai</code>), or run <code>src/index.ts</code> directly from source.
             </span>
           </p>
 
@@ -333,14 +333,18 @@
                 <span class="lang-en">Copy</span>
               </button>
             </div>
-            <pre><code># Install globally via Bun
-bun add -g github:Dhanabhon/octo
+            <pre><code># Run instantly without installing (Node.js 22+ or Bun)
+npx octo-ai init --preset standard --merge
+bunx octo-ai init --preset standard --merge
+
+# Or install globally via npm or Bun (provides both `octo` and `octo-ai`)
+npm install -g octo-ai
+bun add -g octo-ai
 octo version
 octo update
 
-# Or install a prebuilt release tarball (Node.js 22+ and Bun)
-npm install -g https://github.com/Dhanabhon/octo/releases/download/v0.4.1/octo-ai-0.4.1.tgz
-# (Once published to npm: npm install -g octo-ai  or  npx octo-ai init)
+# Or install latest main from GitHub via Bun
+bun add -g github:Dhanabhon/octo
 
 # Or clone and link from source
 git clone https://github.com/Dhanabhon/octo.git
