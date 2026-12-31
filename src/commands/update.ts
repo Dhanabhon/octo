@@ -4,6 +4,7 @@ import {
   detectLocalInstall,
   execCapture,
   fetchRemoteVersionInfo,
+  OCTO_NPM_PACKAGE,
   OCTO_REPO_SLUG,
   runInheritedCommand,
 } from '../core/version.ts';
@@ -161,10 +162,13 @@ export async function runUpdateCommand(
     console.log('\nDry-run command:');
     console.log(`  bun add -g "${globalSpec}"`);
     if (local.channel === 'package') {
+      console.log(`  # Or via npm once published: npm install -g ${OCTO_NPM_PACKAGE}@latest`);
       console.log(
         `  # Or download a release tarball from https://github.com/${OCTO_REPO_SLUG}/releases`,
       );
-      console.log(`  # and install with: npm install -g ./octo-${remote.version}.tgz`);
+      console.log(
+        `  # and install with: npm install -g ./${OCTO_NPM_PACKAGE}-${remote.version}.tgz`,
+      );
     }
     return;
   }
@@ -173,7 +177,7 @@ export async function runUpdateCommand(
   if (!bunPath) {
     const releaseHint =
       local.channel === 'package'
-        ? `\nOr download the release tarball from https://github.com/${OCTO_REPO_SLUG}/releases and run:\n  npm install -g ./octo-${remote.version}.tgz`
+        ? `\nOr via npm: npm install -g ${OCTO_NPM_PACKAGE}@latest\nOr download the release tarball from https://github.com/${OCTO_REPO_SLUG}/releases and run:\n  npm install -g ./${OCTO_NPM_PACKAGE}-${remote.version}.tgz`
         : '';
     console.error(
       `\n[octo] "bun" was not found on PATH. Install Bun (https://bun.sh) or run manually:\n  bun add -g "${globalSpec}"${releaseHint}`,

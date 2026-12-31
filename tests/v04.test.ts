@@ -272,7 +272,16 @@ describe('v0.4 custom/team template and role overrides', () => {
     });
   });
 
-  it('runs portable bin/octo.mjs entrypoint directly on Node.js', async () => {
+  it('runs portable bin/octo.mjs entrypoint directly on Node.js and exposes octo + octo-ai bins', async () => {
+    const pkgRaw = await readFile(path.resolve(process.cwd(), 'package.json'), 'utf8');
+    const pkg = JSON.parse(pkgRaw) as {
+      name: string;
+      bin: Record<string, string>;
+    };
+    assert.equal(pkg.name, 'octo-ai');
+    assert.equal(pkg.bin.octo, './bin/octo.mjs');
+    assert.equal(pkg.bin['octo-ai'], './bin/octo.mjs');
+
     const binPath = path.resolve(process.cwd(), 'bin', 'octo.mjs');
     const { stdout } = await execFileAsync(process.execPath, [
       binPath,
@@ -281,6 +290,6 @@ describe('v0.4 custom/team template and role overrides', () => {
       '--json',
     ]);
     const parsed = JSON.parse(stdout) as { version: string };
-    assert.equal(parsed.version, '0.4.0');
+    assert.equal(parsed.version, '0.4.1');
   });
 });

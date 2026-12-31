@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 export const OCTO_REPO_SLUG = 'Dhanabhon/octo';
 export const OCTO_GIT_URL = `https://github.com/${OCTO_REPO_SLUG}.git`;
+export const OCTO_NPM_PACKAGE = 'octo-ai';
 
 export type InstallChannel = 'bun-global' | 'git-checkout' | 'package';
 
@@ -135,7 +136,7 @@ async function detectBunGlobalCommit(packageRoot: string): Promise<string | null
     const parsed = JSON.parse(raw) as {
       dependencies?: Record<string, unknown>;
     };
-    let spec = parsed.dependencies?.octo;
+    let spec = parsed.dependencies?.[OCTO_NPM_PACKAGE] ?? parsed.dependencies?.octo;
     if (typeof spec !== 'string') {
       const deps = Object.values(parsed.dependencies ?? {});
       spec = deps.find(

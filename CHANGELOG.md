@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-31
+
+### Changed
+- Renamed the npm package from `octo` (already taken on npm) to `octo-ai` while exposing both `octo` and `octo-ai` CLI binaries for seamless `npx octo-ai` / `bunx octo-ai` and global usage.
+- Updated `octo update` hints and release tarball URLs to reference `octo-ai`.
+
+### Fixed
+- Fixed optional `Publish to npm` guard in `.github/workflows/release.yml` to check `NODE_AUTH_TOKEN` inside the shell step instead of a step-level `if: env.NPM_TOKEN != ''`.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

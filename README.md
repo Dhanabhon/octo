@@ -54,7 +54,8 @@ Requires [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
 bun add -g github:Dhanabhon/octo
 
 # Or install a prebuilt tarball from GitHub Releases (works on Node.js 22+ and Bun)
-npm install -g https://github.com/Dhanabhon/octo/releases/download/v0.4.0/octo-0.4.0.tgz
+npm install -g https://github.com/Dhanabhon/octo/releases/download/v0.4.1/octo-ai-0.4.1.tgz
+# (Once published to npm: npm install -g octo-ai  or  npx octo-ai init)
 
 # Initialize a new or existing repo (existing files are skipped by default)
 cd your-project

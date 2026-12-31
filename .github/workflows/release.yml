@@ -77,6 +77,7 @@ jobs:
           npm --prefix /tmp/octo-pack-smoke init -y >/dev/null
           npm --prefix /tmp/octo-pack-smoke install --no-save "${GITHUB_WORKSPACE}/${TARBALL}"
           node /tmp/octo-pack-smoke/node_modules/.bin/octo version --no-check
+          node /tmp/octo-pack-smoke/node_modules/.bin/octo-ai version --no-check
           bun /tmp/octo-pack-smoke/node_modules/.bin/octo version --no-check
           rm -rf /tmp/octo-pack-smoke
 
@@ -114,8 +115,11 @@ jobs:
           fi
 
       - name: Publish to npm (optional, when NPM_TOKEN is configured)
-        if: env.NPM_TOKEN != ''
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public
+        run: |
+          if [ -n "${NODE_AUTH_TOKEN}" ]; then
+            npm publish --access public
+          else
+            echo "NPM_TOKEN secret is not configured; skipping npm publish."
+          fi

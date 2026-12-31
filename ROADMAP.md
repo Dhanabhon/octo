@@ -47,7 +47,7 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 - [x] Automated GitHub Releases driven by git tags (`.github/workflows/release.yml`, with optional `NPM_TOKEN`-gated npm publish)
 - [x] Support for custom/team template and role overrides (`--templates`, `OCTO_TEMPLATES_DIR`, `~/.config/octo/templates/`)
 
-Note: Public npm registry publishing is wired into `.github/workflows/release.yml` and activates automatically once an npm package name and `NPM_TOKEN` repository secret are configured.
+Note: Public npm registry publishing for `octo-ai` (exposing both `octo` and `octo-ai` commands) is wired into `.github/workflows/release.yml` and activates automatically once the `NPM_TOKEN` repository secret is configured.
 
 ## Graduation criteria for v1.0.0
 
