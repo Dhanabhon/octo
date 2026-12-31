@@ -46,7 +46,7 @@ export function readCliVersionSync(packageRoot: string = PACKAGE_ROOT): string {
   } catch {
     // Fall back to default version string if package.json is unreadable.
   }
-  return '0.2.0';
+  return '0.4.0';
 }
 
 async function pathExists(targetPath: string): Promise<boolean> {
@@ -135,7 +135,13 @@ async function detectBunGlobalCommit(packageRoot: string): Promise<string | null
     const parsed = JSON.parse(raw) as {
       dependencies?: Record<string, unknown>;
     };
-    const spec = parsed.dependencies?.octo;
+    let spec = parsed.dependencies?.octo;
+    if (typeof spec !== 'string') {
+      const deps = Object.values(parsed.dependencies ?? {});
+      spec = deps.find(
+        (value) => typeof value === 'string' && value.includes(`${OCTO_REPO_SLUG}#`),
+      );
+    }
     if (typeof spec === 'string') {
       const match = spec.match(/#([0-9a-f]{7,64})$/i);
       if (match?.[1]) {

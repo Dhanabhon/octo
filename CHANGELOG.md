@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-31
+
+### Added
+- Portable Node.js 22+ and Bun distribution build (`tsconfig.build.json`, `scripts/build.mjs`, `bin/octo.mjs`) emitting prebuilt ESM JS plus templates to `dist/`, with `npm run build`, `prepare`, and `prepack` scripts for clean `node_modules` execution without TypeScript type-stripping limitations.
+- Automated tag-driven GitHub Releases workflow (`.github/workflows/release.yml`) with Git SHA-256-safe tag checkout, full Bun + Node.js 22 verification, packed tarball smoke testing inside `node_modules`, release notes extracted from `CHANGELOG.md`, and optional `NPM_TOKEN`-gated `npm publish`.
+- Custom and team template/role overrides for `octo init` via `--templates <dir>`, `OCTO_TEMPLATES_DIR`, or `~/.config/octo/templates/` (`$XDG_CONFIG_HOME/octo/templates`), overriding active built-in templates and registering custom team roles in `.ai/roles/`, `.ai/config.yaml`, and `AGENTS.md`.
+- Cross-runtime v0.4 test suite (`tests/v04.test.ts`) covering override resolution precedence, custom roles, `--upgrade` sync, `octo doctor` compatibility, and the portable `bin/octo.mjs` entrypoint.
+
+### Changed
+- Updated CI (`.github/workflows/ci.yml`) to build `dist/` and smoke-test `bin/octo.mjs` on both Bun and Node.js 22.
+- Expanded `octo update` hints for package installs when Bun is unavailable, and widened global Bun commit detection to match scoped GitHub specs.
+
 ## [0.3.1] - 2026-12-28
 
 ### Fixed

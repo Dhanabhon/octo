@@ -30,6 +30,10 @@ program
   .option('--force', 'Overwrite all scaffolded files (destructive)', false)
   .option('--name <name>', 'Project name (skips name prompt)')
   .option('--verify <command>', 'Verification command(s) (comma-separated)')
+  .option(
+    '--templates <dir>',
+    'Custom/team template and role override directory (falls back to $OCTO_TEMPLATES_DIR or ~/.config/octo/templates)',
+  )
   .option('-y, --yes', 'Skip interactive prompts and use flags/defaults', false)
   .action(async (options: {
     preset?: string;
@@ -39,6 +43,7 @@ program
     force?: boolean;
     name?: string;
     verify?: string;
+    templates?: string;
     yes?: boolean;
   }) => {
     await runInitCommand(options);

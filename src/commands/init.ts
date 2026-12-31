@@ -14,7 +14,7 @@ import {
   EXISTING_PROJECT_BOOTSTRAP_PROMPT,
   hasOctoGovernanceInAgentsMd,
 } from '../core/detect.ts';
-import { scaffoldProject } from '../core/scaffold.ts';
+import { resolveTemplatesDir, scaffoldProject } from '../core/scaffold.ts';
 import { readCliVersionSync } from '../core/version.ts';
 
 export interface InitCommandOptions {
@@ -25,8 +25,11 @@ export interface InitCommandOptions {
   dryRun?: boolean;
   name?: string;
   verify?: string;
+  templates?: string;
   yes?: boolean;
   cwd?: string;
+  env?: NodeJS.ProcessEnv;
+  homeDir?: string;
 }
 
 const DEFAULT_VERIFY_COMMAND = 'npm run typecheck && npm test';
@@ -175,6 +178,21 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     }
   }
 
+  let resolvedTemplates;
+  try {
+    resolvedTemplates = await resolveTemplatesDir({
+      explicitDir: options.templates,
+      cwd,
+      env: options.env,
+      homeDir: options.homeDir,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(message);
+    process.exitCode = 1;
+    return;
+  }
+
   const verificationCommands = parseVerificationCommands(verificationInput);
   const effectiveExplicitName = explicitName || interactive;
   const effectiveExplicitPreset = explicitPreset || interactive;
@@ -192,6 +210,7 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     explicitName: effectiveExplicitName,
     explicitPreset: effectiveExplicitPreset,
     explicitVerify: effectiveExplicitVerify,
+    templatesDir: resolvedTemplates.dir,
   });
 
   const summaryLines: string[] = [];
@@ -202,6 +221,13 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     `Project: ${projectName}`,
     `Preset:  ${preset} (${result.roles.length} roles: ${result.roles.join(', ')})`,
     `Verify:  ${verificationCommands.join(' | ')}`,
+  );
+  if (resolvedTemplates.dir) {
+    summaryLines.push(
+      `Templates: ${resolvedTemplates.dir} (${resolvedTemplates.source}, ${result.overriddenTemplates.length} override(s), ${result.customRoles.length} custom role(s))`,
+    );
+  }
+  summaryLines.push(
     '',
     `Created:     ${result.created.length}`,
   );

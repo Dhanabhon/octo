@@ -1,0 +1,121 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish (e.g. v0.4.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    name: Build, verify, and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if [ -n "${INPUT_TAG}" ]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "version=${TAG#v}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout tag (Git SHA-256)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "refs/tags/${RELEASE_TAG}"
+          git checkout --detach FETCH_HEAD
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Verify package.json version matches tag
+        env:
+          EXPECTED_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          ACTUAL_VERSION="$(node -p "require('./package.json').version")"
+          if [ "${ACTUAL_VERSION}" != "${EXPECTED_VERSION}" ]; then
+            echo "package.json version (${ACTUAL_VERSION}) does not match tag version (${EXPECTED_VERSION})" >&2
+            exit 1
+          fi
+
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: npm run test:node
+      - run: npm run build
+
+      - name: Pack tarball and smoke-test inside node_modules (Node 22 + Bun)
+        id: pack
+        run: |
+          TARBALL="$(npm pack --silent)"
+          echo "tarball=${TARBALL}" >> "${GITHUB_OUTPUT}"
+          rm -rf /tmp/octo-pack-smoke && mkdir -p /tmp/octo-pack-smoke
+          npm --prefix /tmp/octo-pack-smoke init -y >/dev/null
+          npm --prefix /tmp/octo-pack-smoke install --no-save "${GITHUB_WORKSPACE}/${TARBALL}"
+          node /tmp/octo-pack-smoke/node_modules/.bin/octo version --no-check
+          bun /tmp/octo-pack-smoke/node_modules/.bin/octo version --no-check
+          rm -rf /tmp/octo-pack-smoke
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const version = process.env.RELEASE_VERSION;
+            const changelog = fs.readFileSync("CHANGELOG.md", "utf8");
+            const sections = changelog.split(/^## \[/m);
+            const target = sections.find((s) => s.startsWith(`${version}]`));
+            if (target) {
+              const body = target.slice(target.indexOf("\n") + 1).trim();
+              fs.writeFileSync("release-notes.md", (body || `Release v${version}`) + "\n", "utf8");
+            } else {
+              fs.writeFileSync("release-notes.md", `Release v${version}\n`, "utf8");
+            }
+          '
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" "${TARBALL}" --clobber
+            gh release edit "${RELEASE_TAG}" --title "Octopus ${RELEASE_TAG}" --notes-file release-notes.md
+          else
+            gh release create "${RELEASE_TAG}" "${TARBALL}" \
+              --title "Octopus ${RELEASE_TAG}" \
+              --notes-file release-notes.md
+          fi
+
+      - name: Publish to npm (optional, when NPM_TOKEN is configured)
+        if: env.NPM_TOKEN != ''
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public

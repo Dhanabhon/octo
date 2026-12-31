@@ -1,4 +1,5 @@
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
@@ -10,11 +11,19 @@ import {
   type PresetName,
 } from './config.ts';
 import { hasOctoGovernanceInAgentsMd } from './detect.ts';
+import { isSafeIdentifier } from './frontmatter.ts';
 
 const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url));
 
 export const OCTO_MARKER_START = '<!-- OCTO_START -->';
 export const OCTO_MARKER_END = '<!-- OCTO_END -->';
+
+export type TemplatesSource = 'flag' | 'env' | 'user-default' | 'none';
+
+export interface ResolvedTemplatesDir {
+  dir: string | null;
+  source: TemplatesSource;
+}
 
 export interface ScaffoldOptions {
   cwd: string;
@@ -28,6 +37,7 @@ export interface ScaffoldOptions {
   explicitName?: boolean;
   explicitPreset?: boolean;
   explicitVerify?: boolean;
+  templatesDir?: string | null;
 }
 
 export interface ScaffoldResult {
@@ -37,6 +47,9 @@ export interface ScaffoldResult {
   overwritten: string[];
   skipped: string[];
   roles: string[];
+  templatesDir: string | null;
+  overriddenTemplates: string[];
+  customRoles: string[];
 }
 
 interface TemplateFileEntry {
@@ -63,6 +76,82 @@ async function fileExists(targetPath: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+async function isDirectory(targetPath: string): Promise<boolean> {
+  try {
+    const info = await stat(targetPath);
+    return info.isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function expandHomePrefix(rawPath: string, homeDir: string): string {
+  if (rawPath === '~') {
+    return homeDir;
+  }
+  if (rawPath.startsWith('~/') || rawPath.startsWith('~\\')) {
+    return path.join(homeDir, rawPath.slice(2));
+  }
+  return rawPath;
+}
+
+export async function resolveTemplatesDir(
+  options: {
+    explicitDir?: string;
+    env?: NodeJS.ProcessEnv;
+    homeDir?: string;
+    cwd?: string;
+  } = {},
+): Promise<ResolvedTemplatesDir> {
+  const cwd = options.cwd ?? process.cwd();
+  const env = options.env ?? process.env;
+  const homeDir = options.homeDir ?? os.homedir();
+
+  const explicit = options.explicitDir?.trim();
+  if (explicit) {
+    const resolved = path.resolve(cwd, expandHomePrefix(explicit, homeDir));
+    if (!(await isDirectory(resolved))) {
+      throw new Error(`Custom templates directory not found: ${resolved}`);
+    }
+    return { dir: resolved, source: 'flag' };
+  }
+
+  const fromEnv = env.OCTO_TEMPLATES_DIR?.trim();
+  if (fromEnv) {
+    const resolved = path.resolve(cwd, expandHomePrefix(fromEnv, homeDir));
+    if (!(await isDirectory(resolved))) {
+      throw new Error(`OCTO_TEMPLATES_DIR directory not found: ${resolved}`);
+    }
+    return { dir: resolved, source: 'env' };
+  }
+
+  const xdgConfigHome = env.XDG_CONFIG_HOME?.trim();
+  const userDefaultCandidate = xdgConfigHome
+    ? path.join(xdgConfigHome, 'octo', 'templates')
+    : path.join(homeDir, '.config', 'octo', 'templates');
+
+  if (await isDirectory(userDefaultCandidate)) {
+    return { dir: userDefaultCandidate, source: 'user-default' };
+  }
+
+  return { dir: null, source: 'none' };
+}
+
+export async function discoverCustomRoles(templatesDir: string): Promise<string[]> {
+  const builtInSet = new Set<string>(ALL_ROLES);
+  const rolesDir = path.join(templatesDir, 'roles');
+  try {
+    const entries = await readdir(rolesDir, { withFileTypes: true });
+    return entries
+      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md'))
+      .map((entry) => path.basename(entry.name, '.md'))
+      .filter((role) => isSafeIdentifier(role) && !builtInSet.has(role))
+      .sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
   }
 }
 
@@ -187,9 +276,10 @@ export function mergeMarkerBlock(
 function mergeRolesOrdered(
   preset: PresetName,
   existingRoles: readonly string[],
+  customRoles: readonly string[] = [],
 ): string[] {
   const targetPresetRoles = [...PRESET_ROLES[preset]];
-  const union = new Set<string>([...targetPresetRoles, ...existingRoles]);
+  const union = new Set<string>([...targetPresetRoles, ...existingRoles, ...customRoles]);
 
   const ordered: string[] = [];
   for (const builtIn of ALL_ROLES) {
@@ -198,10 +288,10 @@ function mergeRolesOrdered(
       union.delete(builtIn);
     }
   }
-  for (const custom of existingRoles) {
-    if (union.has(custom)) {
-      ordered.push(custom);
-      union.delete(custom);
+  for (const role of [...existingRoles, ...customRoles]) {
+    if (union.has(role)) {
+      ordered.push(role);
+      union.delete(role);
     }
   }
   return ordered;
@@ -245,9 +335,14 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
       ? existingConfig.verification.commands
       : options.verificationCommands;
 
+  const customTemplatesDir = options.templatesDir?.trim() || null;
+  const customRoles = customTemplatesDir
+    ? await discoverCustomRoles(customTemplatesDir)
+    : [];
+
   const roles = existingConfig
-    ? mergeRolesOrdered(effectivePreset, existingConfig.roles)
-    : [...PRESET_ROLES[effectivePreset]];
+    ? mergeRolesOrdered(effectivePreset, existingConfig.roles, customRoles)
+    : mergeRolesOrdered(effectivePreset, [], customRoles);
 
   const vars = buildTemplateVars({
     projectName: effectiveProjectName,
@@ -302,6 +397,12 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
       render: false,
       protocolManaged: true,
     })),
+    ...customRoles.map((role) => ({
+      source: `roles/${role}.md`,
+      target: `.ai/roles/${role}.md`,
+      render: false,
+      protocolManaged: true,
+    })),
   ];
 
   const created: string[] = [];
@@ -309,6 +410,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
   const updated: string[] = [];
   const overwritten: string[] = [];
   const skipped: string[] = [];
+  const overriddenTemplates: string[] = [];
 
   for (const entry of entries) {
     const targetPath = path.join(options.cwd, entry.target);
@@ -373,7 +475,14 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
       continue;
     }
 
-    const sourcePath = path.join(TEMPLATES_DIR, entry.source);
+    const overridePath = customTemplatesDir
+      ? path.join(customTemplatesDir, entry.source)
+      : null;
+    const useOverride = overridePath !== null && (await fileExists(overridePath));
+    const sourcePath = useOverride ? overridePath : path.join(TEMPLATES_DIR, entry.source);
+    if (useOverride) {
+      overriddenTemplates.push(entry.target);
+    }
     const raw = await readFile(sourcePath, 'utf8');
     const content = entry.render
       ? renderTemplate(raw, entry.target.endsWith('.yaml') ? vars : markdownVars)
@@ -440,5 +549,8 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     overwritten,
     skipped,
     roles,
+    templatesDir: customTemplatesDir,
+    overriddenTemplates,
+    customRoles,
   };
 }

@@ -1,7 +1,7 @@
 # Octopus (`octo`) — Agent Rules
 
 ## Purpose
-`octo` v0.3 is a zero-runtime, file-based multi-agent context window, role, and memory manager CLI working across Antigravity, Claude Code, and Codex.
+`octo` v0.4 is a zero-runtime, file-based multi-agent context window, role, and memory manager CLI working across Antigravity, Claude Code, and Codex.
 
 ## Core Constraints
 - Keep CLI commands focused and minimal: `init`, `new`, `spawn`, `status`, `compact`, `doctor`, `version`, `update`.
@@ -10,6 +10,8 @@
 - Keep `src/index.ts` runnable directly in both Bun and Node.js 22+ (ESM, explicit `.ts` relative imports, `import type`, no TS `enum` / `namespace` / parameter properties).
 
 ## Layout
+- `bin/octo.mjs` — Portable Node.js 22+ / Bun CLI launcher (prefers prebuilt `dist/index.js`, falls back to `src/index.ts`).
+- `scripts/build.mjs` — Compiles `src/` to `dist/` and copies `src/templates/` into `dist/templates/`.
 - `src/index.ts` — `commander` CLI entry point.
 - `src/commands/` — `init.ts`, `new.ts`, `spawn.ts`, `status.ts`, `compact.ts`, `doctor.ts`, `version.ts`, `update.ts`.
 - `src/core/` — `config.ts`, `detect.ts`, `frontmatter.ts`, `launcher.ts`, `memory.ts`, `queue.ts`, `scaffold.ts`, `version.ts`.

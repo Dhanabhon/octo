@@ -40,7 +40,7 @@
         <div class="brand-group">
           <a class="brand" href="#overview">
             <span>octo</span>
-            <span class="brand-version">v0.3.1</span>
+            <span class="brand-version">v0.4.0</span>
           </a>
         </div>
 
@@ -318,10 +318,10 @@
           </h2>
           <p>
             <span class="lang-th">
-              รองรับ <strong>Bun 1.x</strong> (แนะนำ) หรือ <strong>Node.js 22+</strong> โดยสามารถรัน <code>src/index.ts</code> ได้โดยตรงแบบไม่ต้อง build
+              รองรับ <strong>Bun 1.x</strong> (แนะนำ) หรือ <strong>Node.js 22+</strong> โดยสามารถรัน <code>src/index.ts</code> ได้โดยตรง หรือติดตั้งไฟล์ build แบบพกพา (<code>dist/</code> + <code>bin/octo.mjs</code>) จาก GitHub Releases
             </span>
             <span class="lang-en">
-              Requires <strong>Bun 1.x</strong> (recommended) or <strong>Node.js 22+</strong>. <code>src/index.ts</code> runs directly as native ESM TypeScript without a build step.
+              Requires <strong>Bun 1.x</strong> (recommended) or <strong>Node.js 22+</strong>. Run <code>src/index.ts</code> directly from source, or install the prebuilt tarball (<code>dist/</code> + <code>bin/octo.mjs</code>) from GitHub Releases.
             </span>
           </p>
 
@@ -338,10 +338,14 @@ bun add -g github:Dhanabhon/octo
 octo version
 octo update
 
+# Or install a prebuilt release tarball (Node.js 22+ and Bun)
+npm install -g https://github.com/Dhanabhon/octo/releases/download/v0.4.0/octo-0.4.0.tgz
+
 # Or clone and link from source
 git clone https://github.com/Dhanabhon/octo.git
 cd octo
 bun install
+npm run build
 bun link</code></pre>
           </div>
 
@@ -373,16 +377,16 @@ node /path/to/octo/src/index.ts --help</code></pre>
           </h2>
           <p>
             <span class="lang-th">
-              ใน v0.3 มี 8 คำสั่งที่ครอบคลุมตั้งแต่การตั้งค่าโปรเจกต์ การสร้างงาน การตรวจสุขภาพไฟล์/กิ่ง Git ไปจนถึงการอัปเดตตัว CLI
+              ใน v0.4 มี 8 คำสั่งที่ครอบคลุมตั้งแต่การตั้งค่าโปรเจกต์ (พร้อมเทมเพลตทีม) การสร้างงาน การตรวจสุขภาพไฟล์/กิ่ง Git ไปจนถึงการอัปเดตตัว CLI
             </span>
             <span class="lang-en">
-              <code>octo</code> v0.3 includes eight commands covering scaffolding, numbered contracts, queue execution, workspace/Git diagnostics, and self-updates.
+              <code>octo</code> v0.4 includes eight commands covering scaffolding with team template overrides, numbered contracts, queue execution, workspace/Git diagnostics, and self-updates.
             </span>
           </p>
 
           <article class="command-block">
             <h3 class="command-sig">
-              <code>octo init [--preset solo|standard|full] [--merge] [--upgrade] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
+              <code>octo init [--preset solo|standard|full] [--templates &lt;dir&gt;] [--merge] [--upgrade] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
             </h3>
             <p>
               <span class="lang-th">
@@ -400,6 +404,10 @@ node /path/to/octo/src/index.ts --help</code></pre>
               <li>
                 <span class="lang-th"><code>--merge</code> ต่อท้ายหรืออัปเดตบล็อก <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> ใน <code>AGENTS.md</code> และ <code>CLAUDE.md</code> เดิมอย่างปลอดภัยโดยไม่กระทบกฎเดิมของโปรเจกต์</span>
                 <span class="lang-en"><code>--merge</code> safely appends or updates <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> blocks inside existing <code>AGENTS.md</code> and <code>CLAUDE.md</code> files without disturbing existing rules.</span>
+              </li>
+              <li>
+                <span class="lang-th"><code>--templates &lt;dir&gt;</code> ใช้โฟลเดอร์เทมเพลตและบทบาทของทีม (ค้นหาตามลำดับ <code>--templates</code> &gt; <code>OCTO_TEMPLATES_DIR</code> &gt; <code>~/.config/octo/templates/</code>) โดยไฟล์ที่ชื่อตรงกับของระบบจะ override เฉพาะบทบาทที่เปิดใช้ และไฟล์ใหม่ใต้ <code>roles/*.md</code> จะถูกเพิ่มเป็นบทบาททีมให้อัตโนมัติ</span>
+                <span class="lang-en"><code>--templates &lt;dir&gt;</code> loads custom or team template overrides (checked in order: <code>--templates</code> &gt; <code>OCTO_TEMPLATES_DIR</code> &gt; <code>~/.config/octo/templates/</code>). Matching files override active built-in templates, and extra <code>roles/*.md</code> files are registered as custom team roles.</span>
               </li>
               <li>
                 <span class="lang-th"><code>--upgrade</code> ซิงก์เทมเพลตมาตรฐานของระบบ (<code>.ai/roles/</code>, <code>.ai/contracts/</code>, <code>.ai/.gitignore</code> และอัปเกรด preset ใน <code>.ai/config.yaml</code>) ให้เป็นรุ่นล่าสุดโดยไม่แตะต้องเอกสารโปรเจกต์หรือความจำใน <code>.ai/memory/</code></span>
@@ -1234,7 +1242,7 @@ updated_at: 2026-12-26T17:45:00+07:00
 
     <footer class="site-footer">
       <div>
-        <strong>Octopus (octo)</strong> v0.3.1, MIT License
+        <strong>Octopus (octo)</strong> v0.4.0, MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/Dhanabhon/octo" target="_blank" rel="noopener noreferrer">GitHub</a>

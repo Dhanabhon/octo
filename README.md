@@ -53,6 +53,9 @@ Requires [Bun](https://bun.sh) 1.x (recommended) or Node.js 22+.
 # Install globally via Bun
 bun add -g github:Dhanabhon/octo
 
+# Or install a prebuilt tarball from GitHub Releases (works on Node.js 22+ and Bun)
+npm install -g https://github.com/Dhanabhon/octo/releases/download/v0.4.0/octo-0.4.0.tgz
+
 # Initialize a new or existing repo (existing files are skipped by default)
 cd your-project
 octo init --preset standard --merge
@@ -62,13 +65,13 @@ octo status
 octo doctor
 ```
 
-To run from a local clone instead: `bun install && bun run src/index.ts --help` (or `node src/index.ts --help`).
+To run from a local clone instead: `bun install && bun run src/index.ts --help` (or `npm run build && node bin/octo.mjs --help`).
 
 ## Commands
 
 | Command | Purpose | Key flags |
 | --- | --- | --- |
-| `octo init` | Scaffold `.ai/` & root docs, auto-detect verify commands, or sync templates | `--preset solo\|standard\|full`, `--merge`, `--upgrade`, `--dry-run`, `--force`, `--yes` |
+| `octo init` | Scaffold `.ai/` & root docs, auto-detect verify commands, or sync templates | `--preset solo\|standard\|full`, `--templates <dir>`, `--merge`, `--upgrade`, `--dry-run`, `--force`, `--yes` |
 | `octo new <kind> [title]` | Create next numbered `task`, `issue`, or `adr` with YAML frontmatter | `--owner`, `--priority`, `--severity`, `--depends-on`, `--dry-run` |
 | `octo spawn [role]` | Copy role prompt, launch one CLI session, or auto-run the task queue | `--task`, `--tool`, `--next`, `--run`, `--auto`, `--dry-run`, `--max-retries`, `--no-review`, `--advise-hitl`, `--model`, `--raw` |
 | `octo status` | Show ready vs. waiting tasks, HITL queue, open issues, and memory health | `--hitl`, `--all`, `--json` |
@@ -99,6 +102,20 @@ If a headless session exits without advancing task status (for example, on org-m
 | `solo` | 4 | `orchestrator`, `coder`, `ux-ui`, `qa-edge-tester` |
 | `standard` | 7 | `solo` + `security-redteam`, `code-reviewer`, `advisor` |
 | `full` | 9 | `standard` + `architect`, `devops` |
+
+### Custom and team templates
+
+Share organization-wide role prompts or contract templates without forking `octo`. Pass `--templates <dir>` to `octo init`, set `OCTO_TEMPLATES_DIR`, or place files in `~/.config/octo/templates/` (`$XDG_CONFIG_HOME/octo/templates`):
+
+```text
+team-templates/
+├── contracts/task-template.md   # Overrides built-in task contract
+└── roles/
+    ├── coder.md                 # Overrides built-in coder when active in preset
+    └── data-engineer.md         # Adds a custom team role to .ai/roles/ and config.yaml
+```
+
+Built-in overrides apply only to roles active in the chosen preset or config. Extra `.md` files under `roles/` are registered as custom team roles and stay in sync when you run `octo init --upgrade --templates <dir>`.
 
 ## Workspace layout
 

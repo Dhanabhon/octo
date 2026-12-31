@@ -1,19 +1,44 @@
 {
   "name": "octo",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "File-based context window, role, and memory manager for Antigravity, Claude Code, and Codex. Zero agent runtime.",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dhanabhon/octo.git"
+  },
+  "homepage": "https://dhanabhon.github.io/octo/",
+  "bugs": {
+    "url": "https://github.com/Dhanabhon/octo/issues"
+  },
+  "keywords": [
+    "context-engineering",
+    "multi-agent",
+    "antigravity",
+    "claude-code",
+    "codex",
+    "ai-agents",
+    "cli"
+  ],
   "bin": {
-    "octo": "./src/index.ts"
+    "octo": "./bin/octo.mjs"
   },
   "files": [
+    "bin",
+    "dist",
     "src",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepare": "npm run build",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:node": "node --test tests/*.test.ts",

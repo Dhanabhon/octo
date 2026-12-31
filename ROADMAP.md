@@ -41,11 +41,13 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 - [x] `octo doctor` to validate YAML frontmatter, broken/circular `depends_on` references, config-vs-file role mismatches, `CLAUDE.md` pointer integrity, and lingering merged Git branches / stale `git worktree` checkouts
 - [x] Post-merge Git cleanup rules (`git branch -d` and `git worktree remove` / `prune`) baked into scaffolded governance and role templates
 
-## v0.4: Distribution and team reuse
+## v0.4: Distribution and team reuse (Shipped)
 
-- [ ] Publish to npm for one-command `bunx` / `npx` usage with a portable Node/Bun entrypoint
-- [ ] Automated GitHub Releases driven by git tags
-- [ ] Support for custom/team template and role overrides
+- [x] Portable Node.js 22+ / Bun build (`dist/` + `bin/octo.mjs`) ready for npm `bunx` / `npx` packaging and release tarball installs
+- [x] Automated GitHub Releases driven by git tags (`.github/workflows/release.yml`, with optional `NPM_TOKEN`-gated npm publish)
+- [x] Support for custom/team template and role overrides (`--templates`, `OCTO_TEMPLATES_DIR`, `~/.config/octo/templates/`)
+
+Note: Public npm registry publishing is wired into `.github/workflows/release.yml` and activates automatically once an npm package name and `NPM_TOKEN` repository secret are configured.
 
 ## Graduation criteria for v1.0.0
 

@@ -160,13 +160,23 @@ export async function runUpdateCommand(
   if (options.dryRun) {
     console.log('\nDry-run command:');
     console.log(`  bun add -g "${globalSpec}"`);
+    if (local.channel === 'package') {
+      console.log(
+        `  # Or download a release tarball from https://github.com/${OCTO_REPO_SLUG}/releases`,
+      );
+      console.log(`  # and install with: npm install -g ./octo-${remote.version}.tgz`);
+    }
     return;
   }
 
   const bunPath = await findExecutableOnPath('bun');
   if (!bunPath) {
+    const releaseHint =
+      local.channel === 'package'
+        ? `\nOr download the release tarball from https://github.com/${OCTO_REPO_SLUG}/releases and run:\n  npm install -g ./octo-${remote.version}.tgz`
+        : '';
     console.error(
-      `\n[octo] "bun" was not found on PATH. Install Bun (https://bun.sh) or run manually:\n  bun add -g "${globalSpec}"`,
+      `\n[octo] "bun" was not found on PATH. Install Bun (https://bun.sh) or run manually:\n  bun add -g "${globalSpec}"${releaseHint}`,
     );
     process.exitCode = 1;
     return;
