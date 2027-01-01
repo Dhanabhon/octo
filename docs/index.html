@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th" data-lang="th">
+<html lang="th" data-lang="th" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,9 +39,28 @@
       <div class="topbar-inner">
         <div class="brand-group">
           <a class="brand" href="#overview">
-            <span>octo</span>
+            <span class="brand-wordmark">OCTOPUS<span class="brand-cursor" aria-hidden="true"></span></span>
             <span class="brand-version">v0.5.0</span>
           </a>
+        </div>
+
+        <div class="search-box" role="search">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input
+              id="docs-search"
+              class="search-input"
+              type="search"
+              autocomplete="off"
+              aria-label="Search documentation"
+              placeholder="ค้นหาคำสั่ง, Use case, flag..."
+            />
+            <span class="search-kbd" aria-hidden="true">/</span>
+          </div>
+          <div id="search-results" class="search-results" role="listbox" hidden></div>
         </div>
 
         <div class="topbar-actions">
@@ -74,9 +93,18 @@
             aria-label="Toggle color theme"
             aria-pressed="false"
           >
-            <span class="lang-th" id="theme-label-th">มืด</span>
-            <span class="lang-en" id="theme-label-en">Dark</span>
+            <span class="lang-th" id="theme-label-th">สว่าง</span>
+            <span class="lang-en" id="theme-label-en">Light</span>
           </button>
+
+          <a
+            class="btn-control topbar-repo"
+            href="https://www.npmjs.com/package/octo-ai"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            npm
+          </a>
 
           <a
             class="btn-control topbar-repo"
@@ -92,127 +120,204 @@
 
     <div class="layout">
       <aside class="sidebar" id="sidebar-nav" aria-label="Documentation sections">
-        <p class="toc-heading">
-          <span class="lang-th">หัวข้อในคู่มือ</span>
-          <span class="lang-en">On this page</span>
-        </p>
-        <ul class="toc-list">
-          <li>
-            <a class="toc-link is-active" href="#overview">
-              <span class="lang-th">ภาพรวม</span>
-              <span class="lang-en">Overview</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#story">
-              <span class="lang-th">ทำไมผมถึงสร้าง octo</span>
-              <span class="lang-en">Why I built octo</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#context">
-              <span class="lang-th">การบริหาร Context Window</span>
-              <span class="lang-en">Context windows</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#quickstart">
-              <span class="lang-th">เริ่มต้นใช้งาน</span>
-              <span class="lang-en">Quick start</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#use-cases">
-              <span class="lang-th">คู่มือตามสถานการณ์ (Use cases)</span>
-              <span class="lang-en">Usage by use case</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#commands">
-              <span class="lang-th">คำสั่ง CLI</span>
-              <span class="lang-en">CLI commands</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#presets">
-              <span class="lang-th">Preset และบทบาท</span>
-              <span class="lang-en">Presets and roles</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#structure">
-              <span class="lang-th">โครงสร้างไฟล์และสัญญา</span>
-              <span class="lang-en">Structure and contracts</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#governance">
-              <span class="lang-th">Autonomy matrix และความจำ</span>
-              <span class="lang-en">Governance and memory</span>
-            </a>
-          </li>
-          <li>
-            <a class="toc-link" href="#workflow">
-              <span class="lang-th">วงจรการทำงาน (How it works)</span>
-              <span class="lang-en">How it works</span>
-            </a>
-          </li>
-        </ul>
+        <div class="toc-group">
+          <p class="toc-heading">
+            <span class="lang-th">เริ่มต้นใช้งาน</span>
+            <span class="lang-en">Getting started</span>
+          </p>
+          <ul class="toc-list">
+            <li>
+              <a class="toc-link is-active" href="#overview">
+                <span class="lang-th">ภาพรวม</span>
+                <span class="lang-en">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link" href="#story">
+                <span class="lang-th">ทำไมผมถึงสร้าง octo</span>
+                <span class="lang-en">Why I built octo</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link" href="#context">
+                <span class="lang-th">การบริหาร Context Window</span>
+                <span class="lang-en">Context windows</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link" href="#quickstart">
+                <span class="lang-th">ติดตั้งเร็ว (Quick start)</span>
+                <span class="lang-en">Quick start</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="toc-group">
+          <p class="toc-heading">
+            <span class="lang-th">สถานการณ์จริง (7)</span>
+            <span class="lang-en">Use cases (7)</span>
+          </p>
+          <ul class="toc-list">
+            <li>
+              <a class="toc-link" href="#use-cases">
+                <span class="lang-th">รวมทุกสถานการณ์</span>
+                <span class="lang-en">All use cases</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link toc-link--sub" href="#uc-new-project">
+                <span class="lang-th">1. เริ่มโปรเจกต์ใหม่</span>
+                <span class="lang-en">1. New project</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link toc-link--sub" href="#uc-existing-project">
+                <span class="lang-th">2. โปรเจกต์เดิมระหว่าง Dev</span>
+                <span class="lang-en">2. Existing repo mid-dev</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link toc-link--sub" href="#uc-daily-flow">
+                <span class="lang-th">3. ทำงานประจำวัน</span>
+                <span class="lang-en">3. Daily workflow</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link toc-link--sub" href="#uc-switch-tool">
+                <span class="lang-th">4. สลับค่าย AI กลางทาง</span>
+                <span class="lang-en">4. Switch AI tools</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link toc-link--sub" href="#uc-milestone-hygiene">
+                <span class="lang-th">5. จบ Milestone &amp; Git</span>
+                <span class="lang-en">5. Milestone &amp; Git</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link toc-link--sub" href="#uc-team-upgrade">
+                <span class="lang-th">6. ปรับ Preset &amp; ทีม</span>
+                <span class="lang-en">6. Scale &amp; team</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link toc-link--sub" href="#uc-remove">
+                <span class="lang-th">7. ยกเลิกใช้กลาง Dev</span>
+                <span class="lang-en">7. Remove mid-dev</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="toc-group">
+          <p class="toc-heading">
+            <span class="lang-th">อ้างอิง CLI</span>
+            <span class="lang-en">CLI reference</span>
+          </p>
+          <ul class="toc-list">
+            <li>
+              <a class="toc-link" href="#commands">
+                <span class="lang-th">คำสั่ง CLI ทั้ง 8</span>
+                <span class="lang-en">All 8 commands</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link" href="#presets">
+                <span class="lang-th">Preset และบทบาท</span>
+                <span class="lang-en">Presets and roles</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="toc-group">
+          <p class="toc-heading">
+            <span class="lang-th">สถาปัตยกรรมและกติกา</span>
+            <span class="lang-en">Architecture &amp; flow</span>
+          </p>
+          <ul class="toc-list">
+            <li>
+              <a class="toc-link" href="#structure">
+                <span class="lang-th">โครงสร้างไฟล์และสัญญา</span>
+                <span class="lang-en">Structure and contracts</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link" href="#governance">
+                <span class="lang-th">Autonomy matrix และความจำ</span>
+                <span class="lang-en">Governance and memory</span>
+              </a>
+            </li>
+            <li>
+              <a class="toc-link" href="#workflow">
+                <span class="lang-th">วงจรการทำงาน</span>
+                <span class="lang-en">How it works</span>
+              </a>
+            </li>
+          </ul>
+        </div>
       </aside>
 
       <main class="content" id="main-content">
         <section id="overview" class="hero">
-          <figure class="hero-cover">
-            <img
-              src="assets/cover.jpg"
-              alt="Octopus: Multi-Agent Project Initializer &amp; Memory Protocol"
-              width="1774"
-              height="887"
-              fetchpriority="high"
-            />
-          </figure>
-          <h1>
-            <span class="lang-th">คู่มือ Octopus (<code>octo</code>)</span>
-            <span class="lang-en">Octopus (<code>octo</code>) manual</span>
-          </h1>
-          <p class="hero-lead">
-            <span class="lang-th">
-              CLI ตัวเล็กแบบ zero-runtime สำหรับบริหาร Context Window แยกบทบาทเอเจนต์ และคุมงบความจำผ่านไฟล์ Markdown/YAML ใช้ร่วมกันได้ทั้ง Antigravity, Claude Code และ Codex
-            </span>
-            <span class="lang-en">
-              A file-based context window, role, and memory manager CLI for Antigravity, Claude Code, and Codex, with zero agent runtime.
-            </span>
-          </p>
+          <div class="hero-banner">
+            <figure class="hero-cover">
+              <img
+                src="assets/cover.jpg"
+                alt="Octopus: Multi-Agent Project Initializer &amp; Memory Protocol"
+                width="1774"
+                height="887"
+                fetchpriority="high"
+              />
+            </figure>
+            <p class="hero-eyebrow">
+              <span class="lang-th">DOCS PORTAL / ZERO-RUNTIME PROTOCOL</span>
+              <span class="lang-en">DOCS PORTAL / ZERO-RUNTIME PROTOCOL</span>
+            </p>
+            <h1>
+              <span class="lang-th">คู่มือ Octopus (<code>octo</code>)<span class="brand-cursor" aria-hidden="true"></span></span>
+              <span class="lang-en">Octopus (<code>octo</code>) manual<span class="brand-cursor" aria-hidden="true"></span></span>
+            </h1>
+            <p class="hero-lead">
+              <span class="lang-th">
+                CLI ตัวเล็กแบบ zero-runtime สำหรับบริหาร Context Window แยกบทบาทเอเจนต์ และคุมงบความจำผ่านไฟล์ Markdown/YAML ใช้ร่วมกันได้ทั้ง Antigravity, Claude Code และ Codex
+              </span>
+              <span class="lang-en">
+                A file-based context window, role, and memory manager CLI for Antigravity, Claude Code, and Codex, with zero agent runtime.
+              </span>
+            </p>
 
-          <div class="hero-actions">
-            <a class="btn-primary" href="#quickstart">
-              <span class="lang-th">เริ่มติดตั้งใช้งาน</span>
-              <span class="lang-en">Get started</span>
-            </a>
-            <a class="btn-secondary" href="#use-cases">
-              <span class="lang-th">ดูตามสถานการณ์</span>
-              <span class="lang-en">Use cases</span>
-            </a>
-            <a
-              class="btn-secondary"
-              href="https://github.com/Dhanabhon/octo"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="lang-th">ดูซอร์สโค้ดบน GitHub</span>
-              <span class="lang-en">View on GitHub</span>
-            </a>
-          </div>
-
-          <div class="code-block">
-            <div class="code-header">
-              <span class="code-label">bash</span>
-              <button type="button" class="copy-btn" data-copy>
-                <span class="lang-th">คัดลอก</span>
-                <span class="lang-en">Copy</span>
-              </button>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#quickstart">
+                <span class="lang-th">เริ่มติดตั้งใช้งาน</span>
+                <span class="lang-en">Get started</span>
+              </a>
+              <a class="btn-secondary" href="#use-cases">
+                <span class="lang-th">ดูตามสถานการณ์</span>
+                <span class="lang-en">Use cases</span>
+              </a>
+              <a
+                class="btn-secondary"
+                href="https://github.com/Dhanabhon/octo"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="lang-th">ดูซอร์สโค้ดบน GitHub</span>
+                <span class="lang-en">View on GitHub</span>
+              </a>
             </div>
-            <pre><code>octo init --preset standard</code></pre>
+
+            <div class="code-block" style="margin-bottom: 0;">
+              <div class="code-header">
+                <span class="code-label">bash</span>
+                <button type="button" class="copy-btn" data-copy>
+                  <span class="lang-th">คัดลอก</span>
+                  <span class="lang-en">Copy</span>
+                </button>
+              </div>
+              <pre><code>npx octo-ai init --preset auto --merge</code></pre>
+            </div>
           </div>
 
           <div class="principles">
@@ -337,31 +442,19 @@
 
           <div class="code-block">
             <div class="code-header">
-              <span class="code-label">bash</span>
+              <div class="pkg-tabs" role="tablist" aria-label="Package manager">
+                <button type="button" class="pkg-tab" role="tab" data-pkg-tab="npx" aria-selected="true">npx</button>
+                <button type="button" class="pkg-tab" role="tab" data-pkg-tab="bunx" aria-selected="false">bunx</button>
+                <button type="button" class="pkg-tab" role="tab" data-pkg-tab="npm" aria-selected="false">npm</button>
+                <button type="button" class="pkg-tab" role="tab" data-pkg-tab="bun" aria-selected="false">bun</button>
+              </div>
               <button type="button" class="copy-btn" data-copy>
                 <span class="lang-th">คัดลอก</span>
                 <span class="lang-en">Copy</span>
               </button>
             </div>
-            <pre><code># Run instantly without installing (Node.js 22+ or Bun)
-npx octo-ai init --preset standard --merge
-bunx octo-ai init --preset standard --merge
-
-# Or install globally via npm or Bun (provides both `octo` and `octo-ai`)
-npm install -g octo-ai
-bun add -g octo-ai
-octo version
-octo update
-
-# Or install latest main from GitHub via Bun
-bun add -g github:Dhanabhon/octo
-
-# Or clone and link from source
-git clone https://github.com/Dhanabhon/octo.git
-cd octo
-bun install
-npm run build
-bun link</code></pre>
+            <pre><code id="quickstart-pkg-code"># Run instantly without installing (Node.js 22+ or Bun)
+npx octo-ai init --preset auto --merge</code></pre>
           </div>
 
           <p>
@@ -822,7 +915,7 @@ git status &amp;&amp; git diff
             </span>
           </p>
 
-          <article class="command-block">
+          <article id="cmd-init" class="command-block">
             <h3 class="command-sig">
               <code>octo init [--preset solo|standard|full|auto] [--templates &lt;dir&gt;] [--merge] [--upgrade] [--prune-roles] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
             </h3>
@@ -883,7 +976,7 @@ octo init --preset full --upgrade</code></pre>
             </div>
           </article>
 
-          <article class="command-block">
+          <article id="cmd-new" class="command-block">
             <h3 class="command-sig">
               <code>octo new &lt;task|issue|adr&gt; [title] [--owner &lt;role&gt;] [--priority &lt;p&gt;] [--severity &lt;s&gt;] [--depends-on &lt;ids&gt;] [--dry-run]</code>
             </h3>
@@ -909,7 +1002,7 @@ octo new adr "Keep state in plain Markdown"</code></pre>
             </div>
           </article>
 
-          <article class="command-block">
+          <article id="cmd-spawn" class="command-block">
             <h3 class="command-sig">
               <code>octo spawn [role] [--task &lt;id&gt;] [--tool antigravity|claude|codex] [--next] [--run] [--auto] [--dry-run] [--raw] [--model &lt;model&gt;]</code>
             </h3>
@@ -968,7 +1061,7 @@ octo spawn --auto --tool codex</code></pre>
             </div>
           </article>
 
-          <article class="command-block">
+          <article id="cmd-status" class="command-block">
             <h3 class="command-sig"><code>octo status [--hitl] [--json] [--all]</code></h3>
             <p>
               <span class="lang-th">
@@ -1007,7 +1100,7 @@ octo status --json</code></pre>
             </div>
           </article>
 
-          <article class="command-block">
+          <article id="cmd-compact" class="command-block">
             <h3 class="command-sig"><code>octo compact</code></h3>
             <p>
               <span class="lang-th">
@@ -1029,7 +1122,7 @@ octo status --json</code></pre>
             </div>
           </article>
 
-          <article class="command-block">
+          <article id="cmd-doctor" class="command-block">
             <h3 class="command-sig"><code>octo doctor [--json] [--strict]</code></h3>
             <p>
               <span class="lang-th">
@@ -1053,7 +1146,7 @@ octo doctor --json</code></pre>
             </div>
           </article>
 
-          <article class="command-block">
+          <article id="cmd-version" class="command-block">
             <h3 class="command-sig">
               <code>octo version [--no-check] [--json] [--ref &lt;ref&gt;]</code>
             </h3>
@@ -1079,7 +1172,7 @@ octo -v</code></pre>
             </div>
           </article>
 
-          <article class="command-block">
+          <article id="cmd-update" class="command-block">
             <h3 class="command-sig">
               <code>octo update [--check] [--dry-run] [--force] [--ref &lt;ref&gt;]</code>
             </h3>
@@ -1684,6 +1777,108 @@ updated_at: 2026-12-26T17:45:00+07:00
           </ol>
         </section>
       </main>
+
+      <aside class="right-rail" aria-label="On this page">
+        <div>
+          <p class="outline-heading">
+            <span class="lang-th">ในหน้านี้</span>
+            <span class="lang-en">On this page</span>
+          </p>
+          <ul class="outline-list">
+            <li>
+              <a class="outline-link is-active" href="#overview">
+                <span class="lang-th">ภาพรวม</span>
+                <span class="lang-en">Overview</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#story">
+                <span class="lang-th">ทำไมผมถึงสร้าง octo</span>
+                <span class="lang-en">Why I built octo</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#context">
+                <span class="lang-th">Context Windows</span>
+                <span class="lang-en">Context windows</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#quickstart">
+                <span class="lang-th">ติดตั้งเร็ว</span>
+                <span class="lang-en">Quick start</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#use-cases">
+                <span class="lang-th">Use cases (7)</span>
+                <span class="lang-en">Use cases (7)</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#commands">
+                <span class="lang-th">คำสั่ง CLI</span>
+                <span class="lang-en">CLI commands</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#presets">
+                <span class="lang-th">Preset และบทบาท</span>
+                <span class="lang-en">Presets and roles</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#structure">
+                <span class="lang-th">โครงสร้างไฟล์</span>
+                <span class="lang-en">Structure</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#governance">
+                <span class="lang-th">Autonomy matrix</span>
+                <span class="lang-en">Autonomy matrix</span>
+              </a>
+            </li>
+            <li>
+              <a class="outline-link" href="#workflow">
+                <span class="lang-th">วงจรการทำงาน</span>
+                <span class="lang-en">How it works</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rail-card">
+          <p class="rail-card-title">
+            <span class="lang-th">ติดตั้งไว</span>
+            <span class="lang-en">Quick install</span>
+          </p>
+          <div class="rail-mini-cmd">
+            <code>npx octo-ai init</code>
+            <button type="button" class="rail-copy-btn" data-copy-text="npx octo-ai init --preset auto --merge">
+              <span class="lang-th">คัดลอก</span>
+              <span class="lang-en">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rail-card rail-card--tip">
+          <p class="rail-card-title">
+            <span class="lang-th">คำแนะนำ</span>
+            <span class="lang-en">Tip</span>
+          </p>
+          <p style="margin: 0; font-size: 12.5px;">
+            <span class="lang-th">มีโปรเจกต์เดิมอยู่แล้ว? ใช้ <code>--preset auto --merge --dry-run</code> เพื่อพรีวิวก่อนเขียนจริงทุกครั้ง</span>
+            <span class="lang-en">Adopting mid-dev? Preview first with <code>--preset auto --merge --dry-run</code>.</span>
+          </p>
+        </div>
+
+        <div class="rail-links">
+          <a href="https://www.npmjs.com/package/octo-ai" target="_blank" rel="noopener noreferrer">npm: octo-ai v0.5.0</a>
+          <a href="https://github.com/Dhanabhon/octo/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
+          <a href="https://github.com/Dhanabhon/octo/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        </div>
+      </aside>
     </div>
 
     <footer class="site-footer">
