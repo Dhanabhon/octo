@@ -9,6 +9,7 @@ import {
   PRESET_ROLES,
   type OctoConfig,
   type PresetName,
+  type ToolName,
 } from './config.ts';
 import { hasOctoGovernanceInAgentsMd } from './detect.ts';
 import {
@@ -51,6 +52,8 @@ export interface ScaffoldOptions {
   explicitName?: boolean;
   explicitPreset?: boolean;
   explicitVerify?: boolean;
+  defaultTool?: ToolName;
+  explicitTool?: boolean;
   templatesDir?: string | null;
 }
 
@@ -231,6 +234,7 @@ export function buildTemplateVars(options: {
   preset: PresetName;
   roles?: readonly string[];
   verificationCommands: string[];
+  defaultTool?: ToolName;
   createdAt?: string;
 }): Record<string, string> {
   const roles = options.roles ?? PRESET_ROLES[options.preset];
@@ -242,6 +246,9 @@ export function buildTemplateVars(options: {
   return {
     PROJECT_NAME: escapeYamlDoubleQuoted(options.projectName),
     PRESET: options.preset,
+    DEFAULT_TOOL_LINE: options.defaultTool
+      ? `default_tool: ${options.defaultTool}`
+      : '# default_tool: antigravity # optional: antigravity | claude | codex',
     VERIFICATION_COMMANDS: commands.map((cmd) => `- \`${cmd}\``).join('\n'),
     VERIFICATION_COMMANDS_YAML: commands
       .map((cmd) => `    - "${escapeYamlDoubleQuoted(cmd)}"`)
@@ -258,6 +265,8 @@ export function buildAgentsMergeBlock(vars: Record<string, string>): string {
     '## Multi-Agent Workspace (`octo`)',
     '',
     `Preset: \`${vars.PRESET ?? 'standard'}\``,
+    '',
+    '> **Precedence:** Existing stricter rules in this repository (for example, `RULES.md` or sections above) always override `octo` defaults.',
     '',
     'Shared workspace state lives under `.ai/`:',
     '- `.ai/config.yaml` — Active preset, roles, memory thresholds, and verification commands.',
@@ -406,6 +415,9 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     existingConfig && !options.explicitVerify && existingConfig.verification.commands.length > 0
       ? existingConfig.verification.commands
       : options.verificationCommands;
+  const effectiveDefaultTool: ToolName | undefined = options.explicitTool
+    ? options.defaultTool
+    : (existingConfig?.default_tool ?? options.defaultTool);
 
   const customTemplatesDir = options.templatesDir?.trim() || null;
   const customRoles = customTemplatesDir
@@ -459,6 +471,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     preset: effectivePreset,
     roles,
     verificationCommands: effectiveVerifyCommands,
+    defaultTool: effectiveDefaultTool,
   });
 
   const markdownVars: Record<string, string> = {
@@ -534,6 +547,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
       const configChanged =
         existingConfig.preset !== effectivePreset ||
         existingConfig.project_name !== effectiveProjectName ||
+        existingConfig.default_tool !== effectiveDefaultTool ||
         !arraysEqual(existingConfig.roles, roles) ||
         !arraysEqual(existingConfig.verification.commands, effectiveVerifyCommands);
 
@@ -547,6 +561,11 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
             commands: effectiveVerifyCommands,
           },
         };
+        if (effectiveDefaultTool) {
+          nextConfig.default_tool = effectiveDefaultTool;
+        } else {
+          delete nextConfig.default_tool;
+        }
         if (!dryRun) {
           await mkdir(path.dirname(targetPath), { recursive: true });
           await writeFile(targetPath, stringify(nextConfig), 'utf8');

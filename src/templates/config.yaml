@@ -1,7 +1,7 @@
 version: "0.1"
 project_name: "{{PROJECT_NAME}}"
 preset: "{{PRESET}}"
-# default_tool: antigravity # optional: antigravity | claude | codex
+{{DEFAULT_TOOL_LINE}}
 roles:
 {{ROLES_YAML}}
 memory:

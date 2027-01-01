@@ -291,7 +291,7 @@ describe('v0.4 custom/team template and role overrides', () => {
       '--json',
     ]);
     const parsed = JSON.parse(stdout) as { version: string };
-    assert.equal(parsed.version, '0.5.0');
+    assert.equal(parsed.version, '0.5.1');
   });
 
   it('selects the right npm or bun update command for package installs', () => {

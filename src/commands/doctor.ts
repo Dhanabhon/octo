@@ -176,6 +176,32 @@ async function checkGitHygiene(cwd: string, findings: DoctorFinding[]): Promise<
     }
   }
 
+  if (trunk) {
+    const upstreamRef = `origin/${trunk}`;
+    const hasUpstream = await execCapture(
+      'git',
+      ['show-ref', '--verify', '--quiet', `refs/remotes/${upstreamRef}`],
+      { cwd, timeoutMs: 6000 },
+    );
+    if (hasUpstream.code === 0) {
+      const behindRes = await execCapture(
+        'git',
+        ['rev-list', '--count', `${trunk}..${upstreamRef}`],
+        { cwd, timeoutMs: 6000 },
+      );
+      const behindCount =
+        behindRes.code === 0 ? Number.parseInt(behindRes.stdout.trim(), 10) : 0;
+      if (Number.isFinite(behindCount) && behindCount > 0) {
+        findings.push({
+          level: 'warn',
+          code: 'git/behind-upstream',
+          message: `Local "${trunk}" is ${behindCount} commit(s) behind "${upstreamRef}" (bootstrap and merged-branch checks may reflect stale code).`,
+          hint: `Run \`git pull --ff-only origin ${trunk}\` before bootstrapping or cleaning up merged worktrees.`,
+        });
+      }
+    }
+  }
+
   const headRes = await execCapture('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
     cwd,
     timeoutMs: 6000,
@@ -228,12 +254,35 @@ async function checkGitHygiene(cwd: string, findings: DoctorFinding[]): Promise<
       });
     } else {
       const label = wt.branch ? `branch "${wt.branch}"` : 'detached HEAD';
-      findings.push({
-        level: 'warn',
-        code: 'git/active-worktree',
-        message: `Linked git worktree present at "${wt.worktreePath}" (${label}).`,
-        hint: `Remove it after merging (\`git worktree remove "${wt.worktreePath}"\`) so build caches do not accumulate on disk.`,
-      });
+      let aheadCount: number | null = null;
+      if (trunk) {
+        const aheadRes = await execCapture(
+          'git',
+          ['rev-list', '--count', `${trunk}..HEAD`],
+          { cwd: wt.worktreePath, timeoutMs: 6000 },
+        );
+        if (aheadRes.code === 0) {
+          const parsed = Number.parseInt(aheadRes.stdout.trim(), 10);
+          if (Number.isFinite(parsed)) {
+            aheadCount = parsed;
+          }
+        }
+      }
+      if (aheadCount !== null && aheadCount > 0) {
+        findings.push({
+          level: 'warn',
+          code: 'git/active-worktree',
+          message: `Linked git worktree present at "${wt.worktreePath}" (${label}, ${aheadCount} commit(s) ahead of ${trunk}).`,
+          hint: `Keep until its commits are merged or pushed; do not delete unmerged work. Only after merging run \`git worktree remove "${wt.worktreePath}"\` to reclaim disk space.`,
+        });
+      } else {
+        findings.push({
+          level: 'warn',
+          code: 'git/active-worktree',
+          message: `Linked git worktree present at "${wt.worktreePath}" (${label}).`,
+          hint: `Verify no unmerged or unpushed work remains, then remove after merging (\`git worktree remove "${wt.worktreePath}"\`) so build caches do not accumulate on disk.`,
+        });
+      }
     }
   }
 

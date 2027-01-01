@@ -3,11 +3,14 @@ import path from 'node:path';
 import * as p from '@clack/prompts';
 import {
   isValidPreset,
+  isValidTool,
   loadConfig,
   PRESETS,
   PRESET_ROLES,
+  TOOLS,
   type OctoConfig,
   type PresetName,
+  type ToolName,
 } from '../core/config.ts';
 import {
   detectProjectEnvironment,
@@ -20,6 +23,7 @@ import { readCliVersionSync } from '../core/version.ts';
 
 export interface InitCommandOptions {
   preset?: string;
+  tool?: string;
   force?: boolean;
   merge?: boolean;
   upgrade?: boolean;
@@ -81,6 +85,19 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     return;
   }
 
+  const normalizedToolInput = options.tool?.trim().toLowerCase();
+  let explicitToolValue: ToolName | undefined;
+  if (normalizedToolInput !== undefined) {
+    if (!isValidTool(normalizedToolInput)) {
+      console.error(
+        `Invalid tool "${options.tool}". Expected one of: ${TOOLS.join(', ')}.`,
+      );
+      process.exitCode = 1;
+      return;
+    }
+    explicitToolValue = normalizedToolInput;
+  }
+
   let existingConfig: OctoConfig | null = null;
   try {
     existingConfig = await loadConfig(cwd);
@@ -95,7 +112,11 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
 
   const explicitName = Boolean(options.name && options.name.trim().length > 0);
   const explicitPreset = normalizedPresetInput !== undefined;
+  const explicitTool = explicitToolValue !== undefined;
   const explicitVerify = Boolean(options.verify && options.verify.trim().length > 0);
+
+  let defaultTool: ToolName | undefined = explicitToolValue ?? existingConfig?.default_tool;
+  let wizardSelectedTool = false;
 
   let projectName =
     options.name?.trim() || existingConfig?.project_name || path.basename(cwd);
@@ -194,6 +215,48 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
       preset = presetAnswer;
     }
 
+    if (!explicitTool) {
+      const toolAnswer = await p.select<'auto' | ToolName>({
+        message: 'Default AI tool (optional)',
+        initialValue: defaultTool ?? 'auto',
+        options: [
+          {
+            value: 'auto',
+            label: 'Auto-detect',
+            hint: 'detect agy -> claude -> codex on PATH',
+          },
+          {
+            value: 'antigravity',
+            label: 'Antigravity',
+            hint: 'agy CLI',
+          },
+          {
+            value: 'claude',
+            label: 'Claude Code',
+            hint: 'claude CLI + CLAUDE.md hint',
+          },
+          {
+            value: 'codex',
+            label: 'Codex',
+            hint: 'codex CLI',
+          },
+        ],
+      });
+
+      if (p.isCancel(toolAnswer)) {
+        p.cancel('Initialization cancelled.');
+        return;
+      }
+
+      if (toolAnswer !== 'auto') {
+        defaultTool = toolAnswer;
+        wizardSelectedTool = true;
+      } else if (existingConfig?.default_tool) {
+        defaultTool = undefined;
+        wizardSelectedTool = true;
+      }
+    }
+
     if (!explicitVerify) {
       const verifyMessage =
         detection.detectedVerifyCommands.length > 0
@@ -251,6 +314,8 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     explicitName: effectiveExplicitName,
     explicitPreset: effectiveExplicitPreset,
     explicitVerify: effectiveExplicitVerify,
+    defaultTool,
+    explicitTool: explicitTool || wizardSelectedTool,
     templatesDir: resolvedTemplates.dir,
   });
 
@@ -280,6 +345,9 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   );
   if (autoPresetReasons && autoPresetReasons.length > 0) {
     summaryLines.push(`Auto-preset: ${preset} (${autoPresetReasons.join('; ')})`);
+  }
+  if (defaultTool) {
+    summaryLines.push(`Tool:    ${defaultTool}`);
   }
   summaryLines.push(`Verify:  ${verificationCommands.join(' | ')}`);
   if (resolvedTemplates.dir) {

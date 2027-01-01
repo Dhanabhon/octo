@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.1] - 2027-01-02
+
+### Added
+- `octo init --tool <antigravity|claude|codex>` flag and optional `Default AI tool` selection in the interactive wizard to save `default_tool` directly into `.ai/config.yaml`.
+- Offline `[git/behind-upstream]` warning in `octo doctor` when local `main`/`master` lags behind `origin/<trunk>` (reads local refs only, no network call).
+
+### Changed
+- Deduplicated JS/pnpm/Turborepo/Nx workspace verification detection in `detectVerificationCommands` so sub-package `lint`, `test`, `typecheck`, and `build` scripts are skipped when root scripts already cover them (mixed-stack nested UI checks such as Rust/Tauri remain unchanged).
+- Updated `octo spawn orchestrator` (starter and `--next`) prompts to confirm reported verification results from implementing/reviewing roles instead of instructing Orchestrator to run full test suites itself.
+- Added an explicit precedence note inside the merged `<!-- OCTO_START -->` block of `AGENTS.md` stating that stricter existing repository rules always override `octo` defaults.
+- Updated `EXISTING_PROJECT_BOOTSTRAP_PROMPT` to link to existing design/architecture docs as pointers rather than creating a competing source of truth.
+- Updated `octo doctor` `[git/active-worktree]` warnings to report commits ahead of trunk and warn explicitly against deleting unmerged or unpushed work.
+- Updated `docs/index.html` and `README.md` with `octo init --tool`, Memory & Hygiene Layer onboarding guidance, and active-session command safety.
+
+### Fixed
+- Read short Git commit SHAs directly from `.git` in `detectLocalInstall()` without spawning `git`, and hardened `execCapture()` timeouts with `spawn` (`stdio: ['ignore', 'pipe', 'pipe']`, `windowsHide: true`, explicit `setTimeout` kill) to prevent Windows/Bun hangs.
+
 ## [0.5.0] - 2027-01-01
 
 ### Added

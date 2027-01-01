@@ -138,7 +138,17 @@ function buildStarterPrompt(params: {
     '- Post-merge Git hygiene: when an authorized task merges a feature branch into `main`, delete the merged branch (`git branch -d`, never `-D`) and remove/prune any temporary `git worktree` in that same task.',
   ];
 
-  if (verificationCommands.length > 0) {
+  if (role === 'orchestrator') {
+    if (verificationCommands.length > 0) {
+      lines.push(
+        `- Confirm implementing/reviewing roles report passing verification gate(s) before accepting a task as \`done\` (do not run full test suites yourself while planning or triaging): ${verificationCommands.map((cmd) => `\`${cmd}\``).join(', ')}.`,
+      );
+    } else {
+      lines.push(
+        '- Confirm implementing/reviewing roles report passing Verification Gates defined in `AGENTS.md` before accepting a task as `done` (do not run full test suites yourself while planning or triaging).',
+      );
+    }
+  } else if (verificationCommands.length > 0) {
     lines.push(
       `- Run verification gate(s) before marking any task \`review\` or \`done\`: ${verificationCommands.map((cmd) => `\`${cmd}\``).join(', ')}.`,
     );
@@ -234,7 +244,17 @@ function buildNextPrompt(params: {
     `- Stay strictly in the \`${role}\` role (\`1 Role = 1 Chat Room\`); stop at handoff and set \`status: hitl_required\` before any 🔴 action.`,
   ];
 
-  if (verificationCommands.length > 0) {
+  if (role === 'orchestrator') {
+    if (verificationCommands.length > 0) {
+      lines.push(
+        `- Confirm implementing/reviewing roles report passing verification gate(s) before accepting a task as \`done\` (do not run full test suites yourself while planning or triaging): ${verificationCommands.map((cmd) => `\`${cmd}\``).join(', ')}.`,
+      );
+    } else {
+      lines.push(
+        '- Confirm implementing/reviewing roles report passing Verification Gates defined in `AGENTS.md` before accepting a task as `done` (do not run full test suites yourself while planning or triaging).',
+      );
+    }
+  } else if (verificationCommands.length > 0) {
     lines.push(
       `- Run verification gate(s) before marking \`review\` or \`done\`: ${verificationCommands.map((cmd) => `\`${cmd}\``).join(', ')}.`,
     );

@@ -298,7 +298,7 @@ describe('core/queue & commands/status/compact/version', () => {
         runVersionCommand({ check: false, json: true }),
       );
       const parsedVersion = JSON.parse(versionOut.stdout) as { version: string };
-      assert.equal(parsedVersion.version, '0.5.0');
+      assert.equal(parsedVersion.version, '0.5.1');
     });
   });
 

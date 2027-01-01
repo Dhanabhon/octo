@@ -179,24 +179,56 @@ async function findNestedAppPackageDirs(cwd: string): Promise<string[]> {
   return candidates;
 }
 
+interface RootVerifyCoverage {
+  typecheck?: boolean;
+  lint?: boolean;
+  test?: boolean;
+  build?: boolean;
+}
+
+async function isJsWorkspaceMonorepo(cwd: string): Promise<boolean> {
+  for (const marker of ['pnpm-workspace.yaml', 'turbo.json', 'nx.json']) {
+    if (await pathExists(path.join(cwd, marker))) {
+      return true;
+    }
+  }
+  const rawPkg = await readTextIfExists(path.join(cwd, 'package.json'));
+  if (!rawPkg) {
+    return false;
+  }
+  try {
+    const parsed = JSON.parse(rawPkg) as { workspaces?: unknown };
+    if (Array.isArray(parsed.workspaces)) {
+      return parsed.workspaces.length > 0;
+    }
+    return Boolean(parsed.workspaces && typeof parsed.workspaces === 'object');
+  } catch {
+    return false;
+  }
+}
+
 function collectPackageVerifyCommands(
   pkg: PackageJsonScripts,
   includeBuild: boolean,
+  coveredByRoot?: RootVerifyCoverage,
 ): string[] {
   const commands: string[] = [];
   const { scripts, runner, relDir } = pkg;
 
-  if (scripts.typecheck) {
-    commands.push(formatJsScriptCommand(runner, relDir, 'typecheck'));
-  } else if (scripts.check) {
-    commands.push(formatJsScriptCommand(runner, relDir, 'check'));
+  if (!coveredByRoot?.typecheck) {
+    if (scripts.typecheck) {
+      commands.push(formatJsScriptCommand(runner, relDir, 'typecheck'));
+    } else if (scripts.check) {
+      commands.push(formatJsScriptCommand(runner, relDir, 'check'));
+    }
   }
 
-  if (scripts.lint) {
+  if (!coveredByRoot?.lint && scripts.lint) {
     commands.push(formatJsScriptCommand(runner, relDir, 'lint'));
   }
 
   if (
+    !coveredByRoot?.test &&
     scripts.test &&
     scripts.test.toLowerCase() !== DEFAULT_NPM_TEST_PLACEHOLDER
   ) {
@@ -209,7 +241,14 @@ function collectPackageVerifyCommands(
     }
   }
 
-  if ((includeBuild || commands.length === 0) && scripts.build) {
+  const rootCoversAny = Boolean(
+    coveredByRoot &&
+      (coveredByRoot.typecheck ||
+        coveredByRoot.lint ||
+        coveredByRoot.test ||
+        coveredByRoot.build),
+  );
+  if ((includeBuild || (commands.length === 0 && !rootCoversAny)) && scripts.build) {
     commands.push(formatJsScriptCommand(runner, relDir, 'build'));
   }
 
@@ -225,8 +264,22 @@ export async function detectVerificationCommands(cwd: string): Promise<string[]>
 
   const rootRunner = await detectJsRunner(cwd);
   const rootPkg = await readPackageScripts(cwd, '', rootRunner);
+  const jsWorkspaceMonorepo = await isJsWorkspaceMonorepo(cwd);
+  let coveredByRoot: RootVerifyCoverage | undefined;
   if (rootPkg) {
     commands.push(...collectPackageVerifyCommands(rootPkg, false));
+    if (jsWorkspaceMonorepo) {
+      const rootHasTest = Boolean(
+        rootPkg.scripts.test &&
+          rootPkg.scripts.test.toLowerCase() !== DEFAULT_NPM_TEST_PLACEHOLDER,
+      );
+      coveredByRoot = {
+        typecheck: Boolean(rootPkg.scripts.typecheck || rootPkg.scripts.check),
+        lint: Boolean(rootPkg.scripts.lint),
+        test: rootHasTest,
+        build: Boolean(rootPkg.scripts.build),
+      };
+    }
   }
 
   const nestedDirs = await findNestedAppPackageDirs(cwd);
@@ -235,7 +288,13 @@ export async function detectVerificationCommands(cwd: string): Promise<string[]>
     if (nestedPkg) {
       // When paired with a Rust/Tauri workspace, UI builds are typically required before cargo check/test.
       const includeBuild = hasCargo && relDir.endsWith('/ui');
-      commands.push(...collectPackageVerifyCommands(nestedPkg, includeBuild));
+      commands.push(
+        ...collectPackageVerifyCommands(
+          nestedPkg,
+          includeBuild,
+          includeBuild ? undefined : coveredByRoot,
+        ),
+      );
     }
   }
 
@@ -586,4 +645,4 @@ export function hasOctoGovernanceInAgentsMd(content: string): boolean {
 }
 
 export const EXISTING_PROJECT_BOOTSTRAP_PROMPT =
-  'Inspect the existing codebase (README, package/manifest files, main source directories, and recent git log -n 15 if commits exist), then fill in BRIEF.md, DESIGN.md, ARCHITECTURE.md, .ai/memory/core.md, and .ai/memory/active-state.md from what actually exists. Do not invent features or unverified behavior. Flag anything unclear as an open question.';
+  'Inspect the existing codebase (README, package/manifest files, main source directories, and recent git log -n 15 if commits exist), then fill in BRIEF.md, DESIGN.md, ARCHITECTURE.md, .ai/memory/core.md, and .ai/memory/active-state.md from what actually exists. If design or architecture docs already exist elsewhere in the repo (for example under docs/ or packages/), link to them as pointers instead of creating a competing source of truth. Do not invent features or unverified behavior. Flag anything unclear as an open question.';

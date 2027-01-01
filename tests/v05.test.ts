@@ -5,8 +5,15 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { runDoctorCommand } from '../src/commands/doctor.ts';
 import { runInitCommand } from '../src/commands/init.ts';
+import { runSpawnCommand } from '../src/commands/spawn.ts';
 import { loadConfig, PRESET_ROLES } from '../src/core/config.ts';
-import { recommendPreset } from '../src/core/detect.ts';
+import {
+  detectVerificationCommands,
+  EXISTING_PROJECT_BOOTSTRAP_PROMPT,
+  recommendPreset,
+} from '../src/core/detect.ts';
+import { buildAgentsMergeBlock, buildTemplateVars } from '../src/core/scaffold.ts';
+import { execCapture } from '../src/core/version.ts';
 
 async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'octo-v05-test-'));
@@ -304,6 +311,225 @@ describe('v0.5 safe preset scaling up and down (--prune-roles)', () => {
       assert.equal(report.ok, true);
       assert.equal(report.errors.length, 0);
       assert.equal(report.warnings.length, 0);
+    });
+  });
+});
+
+describe('v0.5.1 ergonomics, monorepo verify dedup, orchestrator prompt, and doctor Git checks', () => {
+  it('supports octo init --tool, updates existing config, and rejects invalid tools', async () => {
+    await withTempDir(async (dir) => {
+      const fakeHome = path.join(dir, 'fake-home');
+      await mkdir(fakeHome, { recursive: true });
+
+      const initOut = await captureConsole(() =>
+        runInitCommand({
+          cwd: dir,
+          preset: 'standard',
+          tool: 'claude',
+          env: {},
+          homeDir: fakeHome,
+          yes: true,
+        }),
+      );
+      assert.equal(initOut.stdout.includes('Tool:    claude'), true);
+
+      const cfg1 = await loadConfig(dir);
+      assert.ok(cfg1);
+      assert.equal(cfg1.default_tool, 'claude');
+
+      await captureConsole(() =>
+        runInitCommand({
+          cwd: dir,
+          tool: 'codex',
+          env: {},
+          homeDir: fakeHome,
+          yes: true,
+        }),
+      );
+      const cfg2 = await loadConfig(dir);
+      assert.ok(cfg2);
+      assert.equal(cfg2.default_tool, 'codex');
+
+      const badOut = await captureConsole(() =>
+        runInitCommand({
+          cwd: dir,
+          tool: 'vim',
+          env: {},
+          homeDir: fakeHome,
+          yes: true,
+        }),
+      );
+      assert.equal(process.exitCode, 1);
+      assert.equal(badOut.stderr.includes('Invalid tool "vim"'), true);
+    });
+  });
+
+  it('deduplicates workspace verify scripts when root monorepo covers them', async () => {
+    await withTempDir(async (dir) => {
+      await writeFile(path.join(dir, 'pnpm-lock.yaml'), 'lockfileVersion: "9.0"\n', 'utf8');
+      await writeFile(
+        path.join(dir, 'pnpm-workspace.yaml'),
+        'packages:\n  - apps/*\n  - packages/*\n',
+        'utf8',
+      );
+      await writeFile(path.join(dir, 'turbo.json'), '{}\n', 'utf8');
+      await writeFile(
+        path.join(dir, 'package.json'),
+        JSON.stringify({
+          name: 'mono',
+          scripts: {
+            lint: 'turbo run lint',
+            test: 'turbo run test',
+          },
+        }),
+        'utf8',
+      );
+
+      for (const rel of [
+        'apps/web',
+        'apps/console',
+        'packages/database',
+        'packages/ui',
+      ]) {
+        await mkdir(path.join(dir, rel), { recursive: true });
+        await writeFile(
+          path.join(dir, rel, 'package.json'),
+          JSON.stringify({
+            name: rel.replace('/', '-'),
+            scripts: {
+              lint: 'eslint .',
+              test: 'vitest run',
+              build: 'tsc',
+            },
+          }),
+          'utf8',
+        );
+      }
+
+      const detected = await detectVerificationCommands(dir);
+      assert.deepEqual(detected, ['pnpm run lint', 'pnpm test']);
+    });
+  });
+
+  it('instructs orchestrator to verify reported gates instead of running tests itself', async () => {
+    await withTempDir(async (dir) => {
+      const fakeHome = path.join(dir, 'fake-home');
+      await mkdir(fakeHome, { recursive: true });
+
+      await captureConsole(() =>
+        runInitCommand({
+          cwd: dir,
+          preset: 'standard',
+          verify: 'pnpm run lint, pnpm test',
+          env: {},
+          homeDir: fakeHome,
+          yes: true,
+        }),
+      );
+
+      const orchOut = await captureConsole(() =>
+        runSpawnCommand('orchestrator', { cwd: dir, raw: true }),
+      );
+      assert.equal(orchOut.stdout.includes('Run verification gate(s)'), false);
+      assert.equal(
+        orchOut.stdout.includes('Confirm implementing/reviewing roles report passing verification gate(s)'),
+        true,
+      );
+
+      const coderOut = await captureConsole(() =>
+        runSpawnCommand('coder', { cwd: dir, raw: true }),
+      );
+      assert.equal(coderOut.stdout.includes('Run verification gate(s)'), true);
+    });
+  });
+
+  it('states precedence in AGENTS merge block and pointer guidance in bootstrap prompt', () => {
+    const vars = buildTemplateVars({
+      projectName: 'sample',
+      preset: 'standard',
+      verificationCommands: ['pnpm test'],
+    });
+    const block = buildAgentsMergeBlock(vars);
+    assert.equal(
+      block.includes('Existing stricter rules in this repository'),
+      true,
+    );
+    assert.equal(
+      EXISTING_PROJECT_BOOTSTRAP_PROMPT.includes('link to them as pointers'),
+      true,
+    );
+  });
+
+  it('warns on behind-upstream trunk and unmerged commits in linked worktrees', async () => {
+    await withTempDir(async (dir) => {
+      const repoDir = path.join(dir, 'repo');
+      const bareDir = path.join(dir, 'origin.git');
+      const otherDir = path.join(dir, 'other');
+      const wtDir = path.join(dir, 'wt-active');
+      const fakeHome = path.join(dir, 'fake-home');
+      await mkdir(repoDir, { recursive: true });
+      await mkdir(fakeHome, { recursive: true });
+
+      await captureConsole(() =>
+        runInitCommand({
+          cwd: repoDir,
+          preset: 'solo',
+          env: {},
+          homeDir: fakeHome,
+          yes: true,
+        }),
+      );
+
+      await execCapture('git', ['init', '--bare', '-b', 'main', bareDir]);
+      await execCapture('git', ['init', '-b', 'main'], { cwd: repoDir });
+      await execCapture('git', ['config', 'user.email', 'test@example.com'], { cwd: repoDir });
+      await execCapture('git', ['config', 'user.name', 'Octo Test'], { cwd: repoDir });
+      await execCapture('git', ['remote', 'add', 'origin', bareDir], { cwd: repoDir });
+      await execCapture('git', ['add', '-A'], { cwd: repoDir });
+      await execCapture('git', ['commit', '-m', 'chore: init'], { cwd: repoDir });
+      await execCapture('git', ['push', '-u', 'origin', 'main'], { cwd: repoDir });
+
+      // Advance origin/main from a second clone and fetch locally without merging
+      await execCapture('git', ['clone', bareDir, otherDir]);
+      await execCapture('git', ['config', 'user.email', 'test@example.com'], { cwd: otherDir });
+      await execCapture('git', ['config', 'user.name', 'Octo Test'], { cwd: otherDir });
+      await writeFile(path.join(otherDir, 'upstream.txt'), 'new upstream change\n', 'utf8');
+      await execCapture('git', ['add', 'upstream.txt'], { cwd: otherDir });
+      await execCapture('git', ['commit', '-m', 'feat: upstream'], { cwd: otherDir });
+      await execCapture('git', ['push', 'origin', 'main'], { cwd: otherDir });
+      await execCapture('git', ['fetch', 'origin', 'main'], { cwd: repoDir });
+
+      try {
+        await execCapture(
+          'git',
+          ['worktree', 'add', '-b', 'feat/unmerged', wtDir, 'main'],
+          { cwd: repoDir },
+        );
+        await execCapture('git', ['config', 'user.email', 'test@example.com'], { cwd: wtDir });
+        await execCapture('git', ['config', 'user.name', 'Octo Test'], { cwd: wtDir });
+        await writeFile(path.join(wtDir, 'wip.txt'), 'in progress\n', 'utf8');
+        await execCapture('git', ['add', 'wip.txt'], { cwd: wtDir });
+        await execCapture('git', ['commit', '-m', 'feat: wip'], { cwd: wtDir });
+
+        const doctorOut = await captureConsole(() =>
+          runDoctorCommand({ cwd: repoDir, json: true }),
+        );
+        const report = JSON.parse(doctorOut.stdout) as {
+          warnings: Array<{ code: string; message: string; hint?: string }>;
+        };
+
+        const behind = report.warnings.find((w) => w.code === 'git/behind-upstream');
+        assert.ok(behind);
+        assert.equal(behind.message.includes('1 commit(s) behind "origin/main"'), true);
+
+        const activeWt = report.warnings.find((w) => w.code === 'git/active-worktree');
+        assert.ok(activeWt);
+        assert.equal(activeWt.message.includes('1 commit(s) ahead of main'), true);
+        assert.equal((activeWt.hint ?? '').includes('do not delete unmerged work'), true);
+      } finally {
+        await execCapture('git', ['worktree', 'remove', '--force', wtDir], { cwd: repoDir });
+        await rm(wtDir, { recursive: true, force: true });
+      }
     });
   });
 });

@@ -40,7 +40,7 @@
         <div class="brand-group">
           <a class="brand" href="#overview">
             <span class="brand-wordmark">OCTOPUS<span class="brand-cursor" aria-hidden="true"></span></span>
-            <span class="brand-version">v0.5.0</span>
+            <span class="brand-version">v0.5.1</span>
           </a>
         </div>
 
@@ -624,7 +624,7 @@ octo status</code></pre>
                   </button>
                 </div>
                 <pre><code>octo init --merge --dry-run
-octo init --preset auto --merge
+octo init --preset auto --merge --tool claude
 octo spawn orchestrator
 octo doctor</code></pre>
               </div>
@@ -636,11 +636,11 @@ octo doctor</code></pre>
                     <span class="lang-en">Copy</span>
                   </button>
                 </div>
-                <pre><code>Inspect the existing codebase (README, package/manifest files, src/, and recent git log -n 15 if commits exist), then fill in BRIEF.md, DESIGN.md, ARCHITECTURE.md, .ai/memory/core.md, and .ai/memory/active-state.md from what actually exists. Do not invent features or unverified behavior. Flag anything unclear as an open question.</code></pre>
+                <pre><code>Inspect the existing codebase (README, package/manifest files, main source directories, and recent git log -n 15 if commits exist), then fill in BRIEF.md, DESIGN.md, ARCHITECTURE.md, .ai/memory/core.md, and .ai/memory/active-state.md from what actually exists. If design or architecture docs already exist elsewhere in the repo (for example under docs/ or packages/), link to them as pointers instead of creating a competing source of truth. Do not invent features or unverified behavior. Flag anything unclear as an open question.</code></pre>
               </div>
               <p class="usecase-note">
-                <span class="lang-th"><code>octo init</code> จะไม่เขียนทับไฟล์เดิมของโปรเจกต์เว้นแต่คุณจะใส่ <code>--force</code> เอง</span>
-                <span class="lang-en"><code>octo init</code> never overwrites existing project files unless you explicitly pass <code>--force</code>.</span>
+                <span class="lang-th"><code>octo init</code> จะไม่เขียนทับไฟล์เดิมของโปรเจกต์เว้นแต่คุณจะใส่ <code>--force</code> เอง และบล็อก <code>&lt;!-- OCTO_START --&gt;</code> ระบุชัดว่ากฎเดิมที่เข้มกว่า (เช่น <code>RULES.md</code>) ชนะค่าเริ่มต้นของ <code>octo</code> เสมอ คุณจึงเลือกใช้ <code>octo</code> เฉพาะเป็น Memory &amp; Hygiene Layer (<code>.ai/memory/</code>, <code>octo status</code>, <code>octo doctor</code>, <code>octo compact</code>) โดยไม่เปลี่ยนทีมเดิมได้</span>
+                <span class="lang-en"><code>octo init</code> never overwrites existing project files unless you explicitly pass <code>--force</code>. The merged <code>&lt;!-- OCTO_START --&gt;</code> block defers to stricter existing repo rules (such as <code>RULES.md</code>), so teams can also adopt <code>octo</code> purely as a memory and Git hygiene layer (<code>.ai/memory/</code>, <code>octo status</code>, <code>octo doctor</code>, <code>octo compact</code>) without replacing an existing session workflow.</span>
               </p>
             </article>
 
@@ -1018,7 +1018,7 @@ git status &amp;&amp; git diff
 
           <article id="cmd-init" class="command-block">
             <h3 class="command-sig">
-              <code>octo init [--preset solo|standard|full|auto] [--templates &lt;dir&gt;] [--merge] [--upgrade] [--prune-roles] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
+              <code>octo init [--preset solo|standard|full|auto] [--tool antigravity|claude|codex] [--templates &lt;dir&gt;] [--merge] [--upgrade] [--prune-roles] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
             </h3>
             <p>
               <span class="lang-th">
@@ -1032,6 +1032,10 @@ git status &amp;&amp; git diff
               <li>
                 <span class="lang-th"><code>--preset auto</code> วิเคราะห์ขนาดโค้ด, monorepo/workspace, DB และไฟล์ infra/CI เพื่อเลือก <code>solo</code>, <code>standard</code> หรือ <code>full</code> ให้อัตโนมัติ (บันทึกค่าจริงลง <code>.ai/config.yaml</code> พร้อมบอกเหตุผล ไม่เก็บคำว่า <code>auto</code>) ส่วนโฟลเดอร์ว่างจะใช้ค่าเริ่มต้นที่สมดุลคือ <code>standard</code></span>
                 <span class="lang-en"><code>--preset auto</code> inspects codebase size, monorepo/workspace markers, DB, and infra/CI files to select <code>solo</code>, <code>standard</code>, or <code>full</code> with printed reasons (always saves the resolved preset in <code>.ai/config.yaml</code>). Empty directories default to <code>standard</code>.</span>
+              </li>
+              <li>
+                <span class="lang-th"><code>--tool &lt;antigravity|claude|codex&gt;</code> บันทึกค่า <code>default_tool</code> ลง <code>.ai/config.yaml</code> ตั้งแต่ตอนเริ่มใช้งาน (และมีตัวเลือกให้เลือกใน interactive wizard เช่นกัน)</span>
+                <span class="lang-en"><code>--tool &lt;antigravity|claude|codex&gt;</code> saves <code>default_tool</code> directly into <code>.ai/config.yaml</code> during setup (also selectable in the interactive wizard).</span>
               </li>
               <li>
                 <span class="lang-th"><code>--prune-roles</code> (ใช้คู่กับ <code>--upgrade</code>) ถอดบทบาท built-in ที่เกิน preset เป้าหมายออกอย่างปลอดภัย โดยไม่แตะ custom roles ของทีมหรือ <code>.ai/memory/</code> และจะหยุดเตือนทันทีถ้ายังมี task/issue ที่ยังไม่เสร็จผูกอยู่กับบทบาทนั้น</span>
@@ -1975,7 +1979,7 @@ updated_at: 2026-12-26T17:45:00+07:00
         </div>
 
         <div class="rail-links">
-          <a href="https://www.npmjs.com/package/octo-ai" target="_blank" rel="noopener noreferrer">npm: octo-ai v0.5.0</a>
+          <a href="https://www.npmjs.com/package/octo-ai" target="_blank" rel="noopener noreferrer">npm: octo-ai v0.5.1</a>
           <a href="https://github.com/Dhanabhon/octo/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>
           <a href="https://github.com/Dhanabhon/octo/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
         </div>
@@ -1984,7 +1988,7 @@ updated_at: 2026-12-26T17:45:00+07:00
 
     <footer class="site-footer">
       <div>
-        <strong>Octopus (octo)</strong> v0.5.0, MIT License
+        <strong>Octopus (octo)</strong> v0.5.1, MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/Dhanabhon/octo" target="_blank" rel="noopener noreferrer">GitHub</a>

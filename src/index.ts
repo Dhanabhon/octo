@@ -24,6 +24,7 @@ program
   .command('init')
   .description('Scaffold AGENTS.md, CLAUDE.md, root docs, and .ai/ workspace structure')
   .option('--preset <preset>', 'Role preset tier (solo | standard | full | auto)')
+  .option('--tool <tool>', 'Default target AI tool saved to .ai/config.yaml (antigravity | claude | codex)')
   .option('--merge', 'Safely merge <!-- OCTO_START --> governance blocks into existing AGENTS.md and CLAUDE.md', false)
   .option('--upgrade', 'Refresh built-in .ai/roles/, .ai/contracts/, .ai/.gitignore, and .ai/config.yaml without touching project docs or memory', false)
   .option(
@@ -42,6 +43,7 @@ program
   .option('-y, --yes', 'Skip interactive prompts and use flags/defaults', false)
   .action(async (options: {
     preset?: string;
+    tool?: string;
     merge?: boolean;
     upgrade?: boolean;
     pruneRoles?: boolean;

@@ -47,7 +47,7 @@ export function readCliVersionSync(packageRoot: string = PACKAGE_ROOT): string {
   } catch {
     // Fall back to default version string if package.json is unreadable.
   }
-  return '0.5.0';
+  return '0.5.1';
 }
 
 async function pathExists(targetPath: string): Promise<boolean> {
