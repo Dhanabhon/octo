@@ -1,6 +1,6 @@
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,35 +64,80 @@ export function execCapture(
   args: string[],
   options: { cwd?: string; timeoutMs?: number } = {},
 ): Promise<{ code: number; stdout: string; stderr: string }> {
+  const timeoutMs = options.timeoutMs ?? 6000;
+  const maxBuffer = 1024 * 1024;
+
   return new Promise((resolve) => {
-    execFile(
-      command,
-      args,
-      {
+    let settled = false;
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const finish = (code: number, fallbackError?: string): void => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      if (timer) {
+        clearTimeout(timer);
+      }
+      resolve({
+        code,
+        stdout,
+        stderr: stderr || fallbackError || '',
+      });
+    };
+
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(command, args, {
         cwd: options.cwd,
-        timeout: options.timeoutMs ?? 6000,
-        maxBuffer: 1024 * 1024,
-      },
-      (error, stdout, stderr) => {
-        if (error) {
-          const exitCode =
-            typeof (error as { code?: unknown }).code === 'number'
-              ? ((error as { code: number }).code)
-              : 1;
-          resolve({
-            code: exitCode,
-            stdout: String(stdout ?? ''),
-            stderr: String(stderr ?? error.message ?? ''),
-          });
-          return;
-        }
-        resolve({
-          code: 0,
-          stdout: String(stdout ?? ''),
-          stderr: String(stderr ?? ''),
-        });
-      },
-    );
+        stdio: ['ignore', 'pipe', 'pipe'],
+        shell: false,
+        windowsHide: true,
+      });
+    } catch (error) {
+      finish(1, error instanceof Error ? error.message : String(error));
+      return;
+    }
+
+    timer = setTimeout(() => {
+      timedOut = true;
+      try {
+        child.kill();
+      } catch {
+        // Ignore kill failures on already-exited processes.
+      }
+      finish(1, `Command timed out after ${timeoutMs}ms`);
+    }, timeoutMs);
+    timer.unref?.();
+
+    child.stdout?.setEncoding('utf8');
+    child.stdout?.on('data', (chunk: string) => {
+      if (stdout.length < maxBuffer) {
+        stdout += chunk.slice(0, maxBuffer - stdout.length);
+      }
+    });
+
+    child.stderr?.setEncoding('utf8');
+    child.stderr?.on('data', (chunk: string) => {
+      if (stderr.length < maxBuffer) {
+        stderr += chunk.slice(0, maxBuffer - stderr.length);
+      }
+    });
+
+    child.once('error', (error) => {
+      finish(1, error.message);
+    });
+
+    child.once('close', (code) => {
+      if (timedOut) {
+        finish(1, `Command timed out after ${timeoutMs}ms`);
+        return;
+      }
+      finish(code ?? 1);
+    });
   });
 }
 
@@ -182,6 +227,95 @@ async function detectBunGlobalCommit(packageRoot: string): Promise<string | null
   return candidate;
 }
 
+async function readPackedRefCommit(gitDir: string, refName: string): Promise<string | null> {
+  try {
+    const packed = await readFile(path.join(gitDir, 'packed-refs'), 'utf8');
+    for (const rawLine of packed.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#') || line.startsWith('^')) {
+        continue;
+      }
+      const match = line.match(/^([0-9a-f]{40,64})\s+(\S+)$/i);
+      if (match?.[1] && match[2] === refName) {
+        return match[1].slice(0, 12).toLowerCase();
+      }
+    }
+  } catch {
+    // Ignore missing or unreadable packed-refs.
+  }
+  return null;
+}
+
+export async function readGitHeadShortCommit(packageRoot: string): Promise<string | null> {
+  try {
+    const dotGitPath = path.join(packageRoot, '.git');
+    const dotGitStat = await stat(dotGitPath);
+    let gitDir: string;
+
+    if (dotGitStat.isDirectory()) {
+      gitDir = dotGitPath;
+    } else if (dotGitStat.isFile()) {
+      const gitFile = await readFile(dotGitPath, 'utf8');
+      const match = gitFile.match(/^gitdir:\s*(.+)$/im);
+      const rawGitDir = match?.[1]?.trim();
+      if (!rawGitDir) {
+        return null;
+      }
+      gitDir = path.resolve(packageRoot, rawGitDir);
+    } else {
+      return null;
+    }
+
+    let commonDir = gitDir;
+    try {
+      const commonRaw = (await readFile(path.join(gitDir, 'commondir'), 'utf8')).trim();
+      if (commonRaw.length > 0) {
+        commonDir = path.resolve(gitDir, commonRaw);
+      }
+    } catch {
+      // No commondir file; use gitDir directly.
+    }
+
+    const headRaw = (await readFile(path.join(gitDir, 'HEAD'), 'utf8')).trim();
+    if (/^[0-9a-f]{40,64}$/i.test(headRaw)) {
+      return headRaw.slice(0, 12).toLowerCase();
+    }
+
+    const refMatch = headRaw.match(/^ref:\s*(.+)$/i);
+    const refName = refMatch?.[1]?.trim();
+    if (
+      !refName ||
+      refName.startsWith('/') ||
+      refName.includes('..') ||
+      refName.includes('\\')
+    ) {
+      return null;
+    }
+
+    const candidateDirs = commonDir === gitDir ? [gitDir] : [gitDir, commonDir];
+    for (const dir of candidateDirs) {
+      try {
+        const refRaw = (await readFile(path.join(dir, refName), 'utf8')).trim();
+        if (/^[0-9a-f]{40,64}$/i.test(refRaw)) {
+          return refRaw.slice(0, 12).toLowerCase();
+        }
+      } catch {
+        // Fall through to commonDir or packed-refs.
+      }
+    }
+
+    for (const dir of candidateDirs) {
+      const packed = await readPackedRefCommit(dir, refName);
+      if (packed) {
+        return packed;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export async function detectLocalInstall(
   packageRoot: string = PACKAGE_ROOT,
 ): Promise<LocalInstallInfo> {
@@ -189,11 +323,15 @@ export async function detectLocalInstall(
   const runtime = detectRuntimeLabel();
 
   if (await pathExists(path.join(packageRoot, '.git'))) {
-    const rev = await execCapture('git', ['rev-parse', '--short=12', 'HEAD'], {
-      cwd: packageRoot,
-      timeoutMs: 2500,
-    });
-    const commit = rev.code === 0 && rev.stdout.trim().length > 0 ? rev.stdout.trim().toLowerCase() : null;
+    let commit = await readGitHeadShortCommit(packageRoot);
+    if (commit === null) {
+      const rev = await execCapture('git', ['rev-parse', '--short=12', 'HEAD'], {
+        cwd: packageRoot,
+        timeoutMs: 2500,
+      });
+      commit =
+        rev.code === 0 && rev.stdout.trim().length > 0 ? rev.stdout.trim().toLowerCase() : null;
+    }
     return {
       version,
       commit,

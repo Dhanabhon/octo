@@ -38,7 +38,7 @@ import {
   buildTemplateVars,
   mergeMarkerBlock,
 } from '../src/core/scaffold.ts';
-import { commitsMatch, compareSemver } from '../src/core/version.ts';
+import { commitsMatch, compareSemver, readGitHeadShortCommit } from '../src/core/version.ts';
 
 async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'octo-core-test-'));
@@ -389,5 +389,68 @@ describe('core/launcher & core/version', () => {
       true,
     );
     assert.equal(commitsMatch('83e4b4b', '4d40c29a7680'), false);
+  });
+
+  it('reads short commit SHAs directly from .git without spawning git', async () => {
+    const sha256Hash =
+      'A1B2C3D4E5F60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0';
+    const branchHash = 'deadbeefcafe1234567890abcdef1234567890ab';
+    const packedHash = '0123456789abcdef0123456789abcdef01234567';
+
+    // 1. Detached HEAD (SHA-256)
+    await withTempDir(async (dir) => {
+      await mkdir(path.join(dir, '.git'), { recursive: true });
+      await writeFile(path.join(dir, '.git', 'HEAD'), `${sha256Hash}\n`, 'utf8');
+      assert.equal(await readGitHeadShortCommit(dir), 'a1b2c3d4e5f6');
+    });
+
+    // 2. Branch ref
+    await withTempDir(async (dir) => {
+      await mkdir(path.join(dir, '.git', 'refs', 'heads'), { recursive: true });
+      await writeFile(path.join(dir, '.git', 'HEAD'), 'ref: refs/heads/main\n', 'utf8');
+      await writeFile(
+        path.join(dir, '.git', 'refs', 'heads', 'main'),
+        `${branchHash}\n`,
+        'utf8',
+      );
+      assert.equal(await readGitHeadShortCommit(dir), 'deadbeefcafe');
+    });
+
+    // 3. Packed ref (skips comments and peeled tag lines)
+    await withTempDir(async (dir) => {
+      await mkdir(path.join(dir, '.git'), { recursive: true });
+      await writeFile(path.join(dir, '.git', 'HEAD'), 'ref: refs/heads/release\n', 'utf8');
+      await writeFile(
+        path.join(dir, '.git', 'packed-refs'),
+        [
+          '# pack-refs with: peeled fully-peeled sorted',
+          `${branchHash} refs/tags/v0.1.0`,
+          `^${sha256Hash}`,
+          `${packedHash} refs/heads/release`,
+        ].join('\n'),
+        'utf8',
+      );
+      assert.equal(await readGitHeadShortCommit(dir), '0123456789ab');
+    });
+
+    // 4. Worktree .git file with commondir
+    await withTempDir(async (dir) => {
+      const commonDir = path.join(dir, 'repo', '.git');
+      const wtGitDir = path.join(commonDir, 'worktrees', 'wt-1');
+      const wtRoot = path.join(dir, 'wt-1');
+      await mkdir(path.join(commonDir, 'refs', 'heads'), { recursive: true });
+      await mkdir(wtGitDir, { recursive: true });
+      await mkdir(wtRoot, { recursive: true });
+
+      await writeFile(path.join(wtRoot, '.git'), `gitdir: ${wtGitDir}\n`, 'utf8');
+      await writeFile(path.join(wtGitDir, 'commondir'), '../..\n', 'utf8');
+      await writeFile(path.join(wtGitDir, 'HEAD'), 'ref: refs/heads/feat\n', 'utf8');
+      await writeFile(
+        path.join(commonDir, 'refs', 'heads', 'feat'),
+        `${branchHash}\n`,
+        'utf8',
+      );
+      assert.equal(await readGitHeadShortCommit(wtRoot), 'deadbeefcafe');
+    });
   });
 });
