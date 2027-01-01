@@ -122,6 +122,12 @@
             </a>
           </li>
           <li>
+            <a class="toc-link" href="#use-cases">
+              <span class="lang-th">คู่มือตามสถานการณ์ (Use cases)</span>
+              <span class="lang-en">Usage by use case</span>
+            </a>
+          </li>
+          <li>
             <a class="toc-link" href="#commands">
               <span class="lang-th">คำสั่ง CLI</span>
               <span class="lang-en">CLI commands</span>
@@ -182,6 +188,10 @@
             <a class="btn-primary" href="#quickstart">
               <span class="lang-th">เริ่มติดตั้งใช้งาน</span>
               <span class="lang-en">Get started</span>
+            </a>
+            <a class="btn-secondary" href="#use-cases">
+              <span class="lang-th">ดูตามสถานการณ์</span>
+              <span class="lang-en">Use cases</span>
             </a>
             <a
               class="btn-secondary"
@@ -372,6 +382,424 @@ bun run /path/to/octo/src/index.ts --help
 
 # Node.js 22+
 node /path/to/octo/src/index.ts --help</code></pre>
+          </div>
+        </section>
+
+        <section id="use-cases">
+          <h2>
+            <span class="lang-th">คู่มือใช้งานตามสถานการณ์จริง</span>
+            <span class="lang-en">Usage by use case</span>
+          </h2>
+          <p>
+            <span class="lang-th">
+              ไม่ต้องอ่านรายละเอียดทุก flag ก่อนก็เริ่มใช้ได้ เลือกสถานการณ์ที่ตรงกับงานของคุณตอนนี้แล้วทำตามขั้นตอนในกล่องนั้นได้เลย
+            </span>
+            <span class="lang-en">
+              Skip memorizing every CLI flag upfront. Jump straight to the situation that matches your repository right now and follow the short playbook.
+            </span>
+          </p>
+
+          <nav class="usecase-nav" aria-label="Use case shortcuts">
+            <a class="usecase-pill" href="#uc-new-project">
+              <span class="lang-th">เริ่มโปรเจกต์ใหม่</span>
+              <span class="lang-en">New project</span>
+            </a>
+            <a class="usecase-pill" href="#uc-existing-project">
+              <span class="lang-th">โปรเจกต์เดิมระหว่าง Dev</span>
+              <span class="lang-en">Existing repo mid-dev</span>
+            </a>
+            <a class="usecase-pill" href="#uc-daily-flow">
+              <span class="lang-th">ทำงานประจำวัน</span>
+              <span class="lang-en">Daily workflow</span>
+            </a>
+            <a class="usecase-pill" href="#uc-switch-tool">
+              <span class="lang-th">สลับค่าย AI กลางทาง</span>
+              <span class="lang-en">Switch AI tools</span>
+            </a>
+            <a class="usecase-pill" href="#uc-milestone-hygiene">
+              <span class="lang-th">จบ Milestone &amp; Git</span>
+              <span class="lang-en">Milestone &amp; Git cleanup</span>
+            </a>
+            <a class="usecase-pill" href="#uc-team-upgrade">
+              <span class="lang-th">อัปเกรด &amp; เทมเพลตทีม</span>
+              <span class="lang-en">Upgrades &amp; team templates</span>
+            </a>
+            <a class="usecase-pill" href="#uc-remove">
+              <span class="lang-th">ยกเลิกการใช้กลาง Dev</span>
+              <span class="lang-en">Remove mid-dev</span>
+            </a>
+          </nav>
+
+          <div class="usecase-list">
+            <article id="uc-new-project" class="usecase-card">
+              <div class="usecase-head">
+                <span class="usecase-badge">
+                  <span class="lang-th">เริ่มต้น</span>
+                  <span class="lang-en">Start</span>
+                </span>
+                <h3>
+                  <span class="lang-th">1. กรณีเริ่มโปรเจกต์ใหม่ (Greenfield)</span>
+                  <span class="lang-en">1. Starting a new project</span>
+                </h3>
+              </div>
+              <p class="usecase-when">
+                <span class="lang-th">เหมาะเมื่อเริ่ม repo ใหม่และต้องการวางเอกสาร กติกา การแยกบทบาท และความจำให้เป็นระเบียบตั้งแต่วันแรก</span>
+                <span class="lang-en">Best when starting a fresh repo and wanting clear specs, role boundaries, and bounded memory from day one.</span>
+              </p>
+              <ol class="usecase-steps">
+                <li>
+                  <span class="lang-th">สร้างโครงสร้างด้วย <code>octo init --preset standard</code> (หรืองานคนเดียวเล็กๆ ใช้ <code>solo</code>)</span>
+                  <span class="lang-en">Scaffold the workspace with <code>octo init --preset standard</code> (or <code>solo</code> for smaller personal projects).</span>
+                </li>
+                <li>
+                  <span class="lang-th">เขียนเป้าหมาย ข้อจำกัด และขอบเขตโมดูลแบบสั้นๆ ลง <code>BRIEF.md</code>, <code>DESIGN.md</code> และ <code>ARCHITECTURE.md</code></span>
+                  <span class="lang-en">Write concise goals, user flows, and module boundaries in <code>BRIEF.md</code>, <code>DESIGN.md</code>, and <code>ARCHITECTURE.md</code>.</span>
+                </li>
+                <li>
+                  <span class="lang-th">(ทางเลือก) ปรึกษา <code>advisor</code> เพื่อช่วยตัด scope ก่อน จากนั้นเปิด <code>orchestrator</code> ให้แตกงานเป็น <code>.ai/handoff/TASK-001..N.md</code></span>
+                  <span class="lang-en">(Optional) Consult <code>advisor</code> to sanity-check scope, then spawn <code>orchestrator</code> to break work into numbered <code>TASK-*.md</code> contracts.</span>
+                </li>
+                <li>
+                  <span class="lang-th">ลงมือทำทีละบทบาทผ่านแชตประจำตำแหน่งหรือ <code>octo spawn --auto</code> และติดตามคิวด้วย <code>octo status</code></span>
+                  <span class="lang-en">Execute tasks through dedicated role rooms or <code>octo spawn --auto</code>, tracking progress with <code>octo status</code>.</span>
+                </li>
+              </ol>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">bash</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code>octo init --preset standard
+octo spawn advisor          # optional: brainstorm &amp; trim scope
+octo spawn orchestrator     # break specs into TASK-001..N
+octo status</code></pre>
+              </div>
+            </article>
+
+            <article id="uc-existing-project" class="usecase-card">
+              <div class="usecase-head">
+                <span class="usecase-badge usecase-badge--safe">
+                  <span class="lang-th">โปรเจกต์เดิม</span>
+                  <span class="lang-en">Safe onboarding</span>
+                </span>
+                <h3>
+                  <span class="lang-th">2. กรณีมีโปรเจกต์อยู่แล้วและต้องการใช้ระหว่าง Dev</span>
+                  <span class="lang-en">2. Adopting octo in an existing repo mid-dev</span>
+                </h3>
+              </div>
+              <p class="usecase-when">
+                <span class="lang-th">เหมาะเมื่อโค้ดเดินหน้าไปแล้ว มีไฟล์ <code>AGENTS.md</code> หรือ CI อยู่แล้ว และไม่ต้องการให้เครื่องมือไปทับไฟล์เดิม</span>
+                <span class="lang-en">Best when development is already underway and you want to add octo without overwriting existing code, CI, or rules.</span>
+              </p>
+              <ol class="usecase-steps">
+                <li>
+                  <span class="lang-th">พรีวิวก่อนเขียนจริงด้วย <code>octo init --merge --dry-run</code> เพื่อดูว่าจะสร้าง ผสาน หรือข้ามไฟล์ไหนบ้าง</span>
+                  <span class="lang-en">Preview changes safely with <code>octo init --merge --dry-run</code> before writing anything to disk.</span>
+                </li>
+                <li>
+                  <span class="lang-th">รัน <code>octo init --preset standard --merge</code> ระบบจะตรวจจับคำสั่ง verification จาก manifest ที่มีอยู่ (ทั้ง root และ nested) และต่อท้ายบล็อก <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> ลง <code>AGENTS.md</code> โดยไม่แตะกฎเดิม</span>
+                  <span class="lang-en">Run <code>octo init --preset standard --merge</code>. It auto-detects root and nested verification commands, skips existing files, and safely appends an <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> block to <code>AGENTS.md</code>.</span>
+                </li>
+                <li>
+                  <span class="lang-th">รัน <code>octo spawn orchestrator</code> แล้ววาง Bootstrap Prompt ด้านล่างเพื่อให้เอเจนต์อ่านโค้ดจริงแล้วเติมเอกสารและ memory ตั้งต้นให้ตรงกับสภาพปัจจุบัน</span>
+                  <span class="lang-en">Run <code>octo spawn orchestrator</code> and paste the bootstrap prompt below so the agent backfills specs and memory from your actual codebase.</span>
+                </li>
+                <li>
+                  <span class="lang-th">ตรวจความเรียบร้อยด้วย <code>octo doctor</code> ก่อนเริ่มสร้าง task ถัดไป</span>
+                  <span class="lang-en">Run <code>octo doctor</code> to confirm governance pointers, verification commands, and Git hygiene are healthy.</span>
+                </li>
+              </ol>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">bash</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code>octo init --merge --dry-run
+octo init --preset standard --merge
+octo spawn orchestrator
+octo doctor</code></pre>
+              </div>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">prompt (bootstrap)</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code>Inspect the existing codebase (README, package/manifest files, src/, and recent git log -n 15 if commits exist), then fill in BRIEF.md, DESIGN.md, ARCHITECTURE.md, .ai/memory/core.md, and .ai/memory/active-state.md from what actually exists. Do not invent features or unverified behavior. Flag anything unclear as an open question.</code></pre>
+              </div>
+              <p class="usecase-note">
+                <span class="lang-th"><code>octo init</code> จะไม่เขียนทับไฟล์เดิมของโปรเจกต์เว้นแต่คุณจะใส่ <code>--force</code> เอง</span>
+                <span class="lang-en"><code>octo init</code> never overwrites existing project files unless you explicitly pass <code>--force</code>.</span>
+              </p>
+            </article>
+
+            <article id="uc-daily-flow" class="usecase-card">
+              <div class="usecase-head">
+                <span class="usecase-badge">
+                  <span class="lang-th">งานประจำวัน</span>
+                  <span class="lang-en">Daily</span>
+                </span>
+                <h3>
+                  <span class="lang-th">3. กรณีทำงานประจำวัน: เลือก Chat ธรรมดา, ห้องแยกบทบาท หรือ Auto-Queue</span>
+                  <span class="lang-en">3. Day-to-day execution: single chat vs. role rooms vs. auto-queue</span>
+                </h3>
+              </div>
+              <p class="usecase-when">
+                <span class="lang-th">เลือกวิธีให้เหมาะกับขนาดงาน จะได้ไม่เสียเวลาตั้งโครงสร้างเกินจำเป็นสำหรับงานเล็กๆ</span>
+                <span class="lang-en">Match the workflow to the task size so you do not pay multi-role overhead for tiny edits.</span>
+              </p>
+              <div class="usecase-decision-grid">
+                <div class="usecase-decision-card">
+                  <p class="usecase-decision-title">
+                    <span class="lang-th">งานเล็ก 1 ถึง 2 บรรทัด</span>
+                    <span class="lang-en">Tiny fix (1 to 2 lines)</span>
+                  </p>
+                  <p>
+                    <span class="lang-th">ข้าม <code>octo</code> ไปเลย แก้คำผิดหรือบั๊กเล็กในแชตเดียวจบเร็วกว่า</span>
+                    <span class="lang-en">Skip <code>octo</code>. Fixing a typo or one-line bug in a single chat is faster.</span>
+                  </p>
+                </div>
+                <div class="usecase-decision-card">
+                  <p class="usecase-decision-title">
+                    <span class="lang-th">โหมดแชตแยกบทบาท (GUI)</span>
+                    <span class="lang-en">Role rooms (GUI)</span>
+                  </p>
+                  <p>
+                    <span class="lang-th">ใช้ <strong>1 Role = 1 Chat Room</strong> เปิดครั้งแรกด้วย <code>octo spawn</code> และเติม <code>--next</code> สำหรับงานถัดไปในห้องเดิม</span>
+                    <span class="lang-en">Use <strong>1 Role = 1 Chat Room</strong>: start once with <code>octo spawn</code>, then pass <code>--next</code> for follow-up tasks.</span>
+                  </p>
+                </div>
+                <div class="usecase-decision-card">
+                  <p class="usecase-decision-title">
+                    <span class="lang-th">โหมดคิวอัตโนมัติ (CLI)</span>
+                    <span class="lang-en">Auto-queue (CLI)</span>
+                  </p>
+                  <p>
+                    <span class="lang-th">เหมาะเมื่อแตก <code>TASK-*.md</code> ไว้ครบแล้ว ให้ <code>octo spawn --auto</code> ไล่รันและส่งตรวจ <code>code-reviewer</code> จนจบหรือติด <code>hitl_required</code></span>
+                    <span class="lang-en">Best once tasks are scoped: <code>octo spawn --auto</code> runs ready tasks and <code>code-reviewer</code> checks until done or paused on <code>hitl_required</code>.</span>
+                  </p>
+                </div>
+              </div>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">bash</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code>octo new task "Add CSV export" --owner coder --priority high --depends-on TASK-001
+octo spawn coder --task TASK-002 --next      # GUI role room
+octo spawn --auto --dry-run                  # preview auto-queue order
+octo spawn --auto --advise-hitl              # run queue + advisor HITL briefs</code></pre>
+              </div>
+            </article>
+
+            <article id="uc-switch-tool" class="usecase-card">
+              <div class="usecase-head">
+                <span class="usecase-badge">
+                  <span class="lang-th">สลับค่าย AI</span>
+                  <span class="lang-en">Cross-tool</span>
+                </span>
+                <h3>
+                  <span class="lang-th">4. กรณีสลับเครื่องมือ AI กลางโปรเจกต์</span>
+                  <span class="lang-en">4. Switching AI coding tools mid-project</span>
+                </h3>
+              </div>
+              <p class="usecase-when">
+                <span class="lang-th">เหมาะเมื่อโควต้าค่ายหนึ่งเต็ม อยากใช้โมเดลที่ถนัดกว่าสำหรับงานเฉพาะทาง หรือเพื่อนร่วมทีมใช้คนละเครื่องมือ</span>
+                <span class="lang-en">Best when one tool hits quota, another model fits a task better, or teammates prefer different AI CLIs.</span>
+              </p>
+              <ol class="usecase-steps">
+                <li>
+                  <span class="lang-th">ให้บทบาทเดิมอัปเดตสถานะใน <code>.ai/handoff/TASK-*.md</code> และ <code>.ai/memory/active-state.md</code> ก่อนปิดรอบ</span>
+                  <span class="lang-en">Make sure the previous session updated task frontmatter and <code>.ai/memory/active-state.md</code> before stopping.</span>
+                </li>
+                <li>
+                  <span class="lang-th">เรียกบทบาทถัดไปพร้อมระบุ <code>--tool</code> ใหม่ (<code>antigravity</code>, <code>claude</code> หรือ <code>codex</code>) หรือตั้งค่า <code>default_tool:</code> ใน <code>.ai/config.yaml</code></span>
+                  <span class="lang-en">Spawn the next role with <code>--tool</code> (<code>antigravity</code>, <code>claude</code>, or <code>codex</code>), or set <code>default_tool:</code> in <code>.ai/config.yaml</code>.</span>
+                </li>
+                <li>
+                  <span class="lang-th">เริ่มทำงานต่อได้ทันทีโดยไม่ต้องเล่าประวัติโปรเจกต์ใหม่ เพราะความจำทั้งหมดอยู่บนไฟล์</span>
+                  <span class="lang-en">Continue immediately with zero manual re-briefing because all state lives in plain files.</span>
+                </li>
+              </ol>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">bash</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code>octo spawn coder --task TASK-004 --tool codex --run
+octo spawn code-reviewer --task TASK-004 --tool claude
+octo spawn ux-ui --task TASK-005 --tool antigravity</code></pre>
+              </div>
+              <p class="usecase-note">
+                <span class="lang-th">โหมด headless (<code>--run</code> / <code>--auto</code>) ใช้ <code>agy --mode auto --sandbox</code>, <code>codex exec -s workspace-write</code> และ <code>claude --permission-mode acceptEdits</code> หากบัญชีองค์กรหรือคำสั่งนอก sandbox ถูกปฏิเสธ ให้เพิ่ม <code>permissions.allow</code> แบบจำกัดขอบเขตใน <code>settings.json</code> ของ CLI นั้น</span>
+                <span class="lang-en">Headless runs (<code>--run</code> / <code>--auto</code>) use <code>agy --mode auto --sandbox</code>, <code>codex exec -s workspace-write</code>, and <code>claude --permission-mode acceptEdits</code>. If org policies or shell calls are denied, add scoped <code>permissions.allow</code> rules in that CLI's <code>settings.json</code>.</span>
+              </p>
+            </article>
+
+            <article id="uc-milestone-hygiene" class="usecase-card">
+              <div class="usecase-head">
+                <span class="usecase-badge usecase-badge--warn">
+                  <span class="lang-th">จบ Milestone</span>
+                  <span class="lang-en">Maintenance</span>
+                </span>
+                <h3>
+                  <span class="lang-th">5. กรณีจบ Milestone, ความจำใกล้เต็ม หรือ Branch/Worktree ค้าง</span>
+                  <span class="lang-en">5. Milestone compaction and Git branch/worktree cleanup</span>
+                </h3>
+              </div>
+              <p class="usecase-when">
+                <span class="lang-th">เหมาะเมื่อทำงานเสร็จ 1 รอบใหญ่, <code>active-state.md</code> ใกล้เกิน 250 บรรทัด หรือเริ่มมี branch และ worktree ค้างเปลืองดิสก์</span>
+                <span class="lang-en">Best at the end of a milestone, when <code>active-state.md</code> nears 250 lines, or when merged branches and worktrees accumulate.</span>
+              </p>
+              <ol class="usecase-steps">
+                <li>
+                  <span class="lang-th">รัน <code>octo compact</code> แล้วนำ prompt ไปวางในห้อง <code>orchestrator</code> เพื่อโปรโมตกติกาถาวรไป <code>core.md</code> ย้ายงานเก่าไป <code>.ai/memory/archive/milestone-XX.md</code> และลดขนาด <code>active-state.md</code></span>
+                  <span class="lang-en">Run <code>octo compact</code> and paste the prompt to <code>orchestrator</code> to promote durable rules to <code>core.md</code>, archive finished work to <code>milestone-XX.md</code>, and trim <code>active-state.md</code>.</span>
+                </li>
+                <li>
+                  <span class="lang-th">รัน <code>octo doctor</code> เพื่อหา handoff file ที่บวมเกิน 300 บรรทัด, <code>depends_on</code> ที่วนลูป, branch ที่ merge แล้ว (ลบอย่างปลอดภัยด้วย <code>git branch -d</code>) และ <code>git worktree</code> ค้าง</span>
+                  <span class="lang-en">Run <code>octo doctor</code> to detect bloated handoff files (&gt;300 lines), broken or circular dependencies, merged branches (delete safely with <code>git branch -d</code>), and stale <code>git worktree</code> directories.</span>
+                </li>
+                <li>
+                  <span class="lang-th">กด <code>/compact</code> ในห้องแชตประจำบทบาท (หรือรีเซ็ตห้องใหม่รอบละครั้งต่อ milestone)</span>
+                  <span class="lang-en">Run <code>/compact</code> in long-lived role chats (or reset each room once per milestone).</span>
+                </li>
+              </ol>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">bash</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code>octo status
+octo compact
+octo doctor</code></pre>
+              </div>
+            </article>
+
+            <article id="uc-team-upgrade" class="usecase-card">
+              <div class="usecase-head">
+                <span class="usecase-badge">
+                  <span class="lang-th">ทีมและอัปเกรด</span>
+                  <span class="lang-en">Team</span>
+                </span>
+                <h3>
+                  <span class="lang-th">6. กรณีขยับ Preset, อัปเดตเทมเพลต หรือใช้บทบาทเฉพาะของทีม</span>
+                  <span class="lang-en">6. Upgrading presets and sharing custom team templates</span>
+                </h3>
+              </div>
+              <p class="usecase-when">
+                <span class="lang-th">เหมาะเมื่อโปรเจกต์โตขึ้นจนอยากขยับจาก <code>solo</code> เป็น <code>standard</code>/<code>full</code>, เพิ่งอัปเดต <code>octo</code> หรืออยากแชร์กติกาและบทบาทกลางทั้งทีม</span>
+                <span class="lang-en">Best when growing from <code>solo</code> to <code>standard</code>/<code>full</code>, syncing newer role templates after <code>octo update</code>, or sharing organization-wide roles.</span>
+              </p>
+              <ol class="usecase-steps">
+                <li>
+                  <span class="lang-th">อัปเดต CLI ด้วย <code>octo update</code> แล้วพรีวิวไฟล์ที่จะซิงก์ด้วย <code>octo init --upgrade --dry-run</code></span>
+                  <span class="lang-en">Update the CLI with <code>octo update</code>, then preview template updates using <code>octo init --upgrade --dry-run</code>.</span>
+                </li>
+                <li>
+                  <span class="lang-th">รัน <code>octo init --preset standard --upgrade</code> เพื่อเพิ่มบทบาทใหม่และอัปเดตเทมเพลตมาตรฐานโดยไม่แตะต้อง <code>.ai/memory/</code> และ <code>Autonomy Matrix</code> เดิมที่คุณปรับไว้</span>
+                  <span class="lang-en">Run <code>octo init --preset standard --upgrade</code> to add new roles and refresh built-in templates without touching <code>.ai/memory/</code> or your custom Autonomy Matrix rules.</span>
+                </li>
+                <li>
+                  <span class="lang-th">หากมีโฟลเดอร์เทมเพลตของทีม ให้ใส่ <code>--templates &lt;dir&gt;</code> (หรือตั้ง <code>OCTO_TEMPLATES_DIR</code> / วางไว้ที่ <code>~/.config/octo/templates/</code>) เพื่อ override บทบาทที่มีอยู่หรือเพิ่มบทบาทใหม่เช่น <code>data-engineer</code></span>
+                  <span class="lang-en">To apply shared team templates, pass <code>--templates &lt;dir&gt;</code> (or use <code>OCTO_TEMPLATES_DIR</code> / <code>~/.config/octo/templates/</code>) to override active roles or register custom roles such as <code>data-engineer</code>.</span>
+                </li>
+              </ol>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">bash</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code>octo update
+octo init --upgrade --dry-run
+octo init --preset standard --upgrade --templates ../team-octo-templates</code></pre>
+              </div>
+            </article>
+
+            <article id="uc-remove" class="usecase-card">
+              <div class="usecase-head">
+                <span class="usecase-badge usecase-badge--offboard">
+                  <span class="lang-th">ยกเลิกใช้งาน</span>
+                  <span class="lang-en">Offboarding</span>
+                </span>
+                <h3>
+                  <span class="lang-th">7. กรณียกเลิกไม่ต้องการใช้ Octopus แล้วระหว่าง Dev</span>
+                  <span class="lang-en">7. Removing Octopus cleanly mid-development</span>
+                </h3>
+              </div>
+              <p class="usecase-when">
+                <span class="lang-th">เหมาะเมื่อลองใช้แล้วพบว่าโปรเจกต์ไม่จำเป็นต้องแยกบทบาทหลายไฟล์ หรืออยากถอด <code>octo</code> ออกจาก repo แบบสะอาดไม่มีของค้าง</span>
+                <span class="lang-en">Best if you decide multi-role files are unnecessary for a repo and want to return to a plain codebase cleanly.</span>
+              </p>
+              <p class="usecase-note usecase-note--warn">
+                <span class="lang-th"><strong>ถอดออกได้อย่างปลอดภัย:</strong> <code>octo</code> ไม่มีโค้ด runtime หรือ dependency ใดๆ ฝังในโปรเจกต์ของคุณ การลบจึงกระทบเฉพาะไฟล์ Markdown/YAML และไม่ทำให้ build หรือ test พัง</span>
+                <span class="lang-en"><strong>Safe to remove:</strong> <code>octo</code> has zero runtime code or dependencies inside your app. Deleting its Markdown/YAML files will never break your build or tests.</span>
+              </p>
+              <ol class="usecase-steps" style="margin-top: 14px;">
+                <li>
+                  <span class="lang-th"><strong>(ทางเลือก) เก็บบันทึกที่มีประโยชน์ก่อนลบ:</strong> หากมี ADR หรือข้อตัดสินใจสำคัญใน <code>.ai/adr/</code> หรือ <code>.ai/memory/core.md</code> ให้ย้ายไปเก็บใน <code>docs/</code> ของโปรเจกต์ก่อน</span>
+                  <span class="lang-en"><strong>(Optional) Rescue useful notes first:</strong> Move any valuable decisions from <code>.ai/adr/</code> or <code>.ai/memory/core.md</code> into your own <code>docs/</code> directory.</span>
+                </li>
+                <li>
+                  <span class="lang-th"><strong>ลบโฟลเดอร์ <code>.ai/</code>:</strong> ลบ <code>rm -rf .ai</code> เพื่อเอาไฟล์กติกา บทบาท tasks, issues และ memory ออกทั้งหมด</span>
+                  <span class="lang-en"><strong>Delete <code>.ai/</code>:</strong> Run <code>rm -rf .ai</code> to remove roles, contracts, tasks, issues, and memory files.</span>
+                </li>
+                <li>
+                  <span class="lang-th"><strong>จัดการไฟล์ root อย่างระมัดระวัง:</strong> ถ้า <code>AGENTS.md</code> มีมาก่อนใช้ <code>octo</code> ให้เปิดไฟล์แล้วลบเฉพาะบล็อก <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> เท่านั้น แต่ถ้า <code>AGENTS.md</code> และ <code>CLAUDE.md</code> ถูกสร้างขึ้นใหม่โดย <code>octo</code> ทั้งไฟล์ก็ลบได้เลย</span>
+                  <span class="lang-en"><strong>Clean root governance files carefully:</strong> If <code>AGENTS.md</code> existed before <code>octo</code>, remove only the <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> block. If <code>AGENTS.md</code> and <code>CLAUDE.md</code> were created solely by <code>octo</code>, delete them.</span>
+                </li>
+                <li>
+                  <span class="lang-th"><strong>ตัดสินใจกับเอกสารสเปก:</strong> <code>BRIEF.md</code>, <code>DESIGN.md</code> และ <code>ARCHITECTURE.md</code> เก็บไว้ใช้ต่อได้ถ้าเนื้อหามีประโยชน์ หรือลบทิ้งได้ถ้าไม่ใช้ จากนั้นเช็ก <code>git status</code> และ <code>git diff</code> ก่อน commit</span>
+                  <span class="lang-en"><strong>Decide on spec docs:</strong> Keep <code>BRIEF.md</code>, <code>DESIGN.md</code>, and <code>ARCHITECTURE.md</code> if they hold useful project notes, or delete them if unused. Inspect <code>git status</code> and <code>git diff</code> before committing.</span>
+                </li>
+              </ol>
+              <div class="code-block">
+                <div class="code-header">
+                  <span class="code-label">bash</span>
+                  <button type="button" class="copy-btn" data-copy>
+                    <span class="lang-th">คัดลอก</span>
+                    <span class="lang-en">Copy</span>
+                  </button>
+                </div>
+                <pre><code># 1. Optional: preserve ADRs before deleting .ai/
+# mkdir -p docs/adr &amp;&amp; cp .ai/adr/ADR-*.md docs/adr/
+
+# 2. Remove the .ai/ workspace directory
+rm -rf .ai
+
+# 3. Root files:
+#    - If AGENTS.md existed before octo: delete ONLY the &lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt; block
+#    - Otherwise remove octo-created root files (keep BRIEF/DESIGN/ARCHITECTURE if still useful):
+rm -f AGENTS.md CLAUDE.md
+# rm -f BRIEF.md DESIGN.md ARCHITECTURE.md
+
+# 4. Review before committing
+git status &amp;&amp; git diff
+
+# 5. Optional: uninstall the global CLI itself
+# npm uninstall -g octo-ai   (or: bun remove -g octo-ai)</code></pre>
+              </div>
+            </article>
           </div>
         </section>
 

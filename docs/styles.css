@@ -808,6 +808,159 @@ td {
   color: var(--text-primary);
 }
 
+/* Use cases */
+.usecase-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 24px;
+}
+
+.usecase-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  line-height: 1.3;
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.usecase-pill:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.usecase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.usecase-card {
+  padding: 22px 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  scroll-margin-top: calc(var(--header-height) + 20px);
+}
+
+.usecase-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.usecase-head h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.usecase-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.usecase-badge--safe {
+  background-color: var(--tier-auto-bg);
+  color: var(--tier-auto);
+}
+
+.usecase-badge--warn {
+  background-color: var(--tier-inform-bg);
+  color: var(--tier-inform);
+}
+
+.usecase-badge--offboard {
+  background-color: var(--tier-hitl-bg);
+  color: var(--tier-hitl);
+}
+
+.usecase-when {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+.usecase-steps {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.usecase-steps li strong {
+  color: var(--text-primary);
+}
+
+.usecase-card .code-block {
+  margin: 12px 0 0;
+}
+
+.usecase-note {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  background-color: var(--bg-subtle);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.usecase-note--warn {
+  background-color: var(--tier-inform-bg);
+  border-left-color: var(--tier-inform);
+}
+
+.usecase-decision-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.usecase-decision-card {
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-page);
+}
+
+.usecase-decision-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.usecase-decision-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
 /* Footer */
 .site-footer {
   max-width: var(--container-max);
@@ -864,7 +1017,8 @@ td {
   }
 
   .principles,
-  .matrix {
+  .matrix,
+  .usecase-decision-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
