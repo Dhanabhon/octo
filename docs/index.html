@@ -40,7 +40,7 @@
         <div class="brand-group">
           <a class="brand" href="#overview">
             <span>octo</span>
-            <span class="brand-version">v0.4.2</span>
+            <span class="brand-version">v0.5.0</span>
           </a>
         </div>
 
@@ -448,8 +448,8 @@ node /path/to/octo/src/index.ts --help</code></pre>
               </p>
               <ol class="usecase-steps">
                 <li>
-                  <span class="lang-th">สร้างโครงสร้างด้วย <code>octo init --preset standard</code> (หรืองานคนเดียวเล็กๆ ใช้ <code>solo</code>)</span>
-                  <span class="lang-en">Scaffold the workspace with <code>octo init --preset standard</code> (or <code>solo</code> for smaller personal projects).</span>
+                  <span class="lang-th">สร้างโครงสร้างด้วย <code>octo init --preset auto</code> (ให้ระบบเลือกขนาดให้อัตโนมัติ) หรือระบุ <code>solo</code> / <code>standard</code> / <code>full</code> เองได้เลย</span>
+                  <span class="lang-en">Scaffold the workspace with <code>octo init --preset auto</code> (lets octo recommend a tier) or pick <code>solo</code>, <code>standard</code>, or <code>full</code> directly.</span>
                 </li>
                 <li>
                   <span class="lang-th">เขียนเป้าหมาย ข้อจำกัด และขอบเขตโมดูลแบบสั้นๆ ลง <code>BRIEF.md</code>, <code>DESIGN.md</code> และ <code>ARCHITECTURE.md</code></span>
@@ -500,8 +500,8 @@ octo status</code></pre>
                   <span class="lang-en">Preview changes safely with <code>octo init --merge --dry-run</code> before writing anything to disk.</span>
                 </li>
                 <li>
-                  <span class="lang-th">รัน <code>octo init --preset standard --merge</code> ระบบจะตรวจจับคำสั่ง verification จาก manifest ที่มีอยู่ (ทั้ง root และ nested) และต่อท้ายบล็อก <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> ลง <code>AGENTS.md</code> โดยไม่แตะกฎเดิม</span>
-                  <span class="lang-en">Run <code>octo init --preset standard --merge</code>. It auto-detects root and nested verification commands, skips existing files, and safely appends an <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> block to <code>AGENTS.md</code>.</span>
+                  <span class="lang-th">รัน <code>octo init --preset auto --merge</code> ระบบจะเลือก preset ตามขนาดโค้ดจริง ตรวจจับคำสั่ง verification จาก manifest (ทั้ง root และ nested) และต่อท้ายบล็อก <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> ลง <code>AGENTS.md</code> โดยไม่แตะกฎเดิม</span>
+                  <span class="lang-en">Run <code>octo init --preset auto --merge</code>. It picks a concrete preset from your repo signals, auto-detects root and nested verification commands, skips existing files, and safely appends an <code>&lt;!-- OCTO_START --&gt; ... &lt;!-- OCTO_END --&gt;</code> block to <code>AGENTS.md</code>.</span>
                 </li>
                 <li>
                   <span class="lang-th">รัน <code>octo spawn orchestrator</code> แล้ววาง Bootstrap Prompt ด้านล่างเพื่อให้เอเจนต์อ่านโค้ดจริงแล้วเติมเอกสารและ memory ตั้งต้นให้ตรงกับสภาพปัจจุบัน</span>
@@ -718,6 +718,10 @@ octo doctor</code></pre>
                   <span class="lang-en">Run <code>octo init --preset standard --upgrade</code> to add new roles and refresh built-in templates without touching <code>.ai/memory/</code> or your custom Autonomy Matrix rules.</span>
                 </li>
                 <li>
+                  <span class="lang-th">หากต้องการลด preset จาก <code>full</code> ลงมาเป็น <code>standard</code> หรือ <code>solo</code> ให้เพิ่ม <code>--prune-roles</code> (พรีวิวก่อนด้วย <code>--dry-run</code>) ระบบจะหยุดเตือนก่อนหากยังมี task/issue ที่ยังไม่เสร็จผูกอยู่กับบทบาทที่จะถอด</span>
+                  <span class="lang-en">To scale down from <code>full</code> to <code>standard</code> or <code>solo</code>, add <code>--prune-roles</code> (preview first with <code>--dry-run</code>). Active tasks or open issues owned by a pruned role block deletion until reassigned or finished.</span>
+                </li>
+                <li>
                   <span class="lang-th">หากมีโฟลเดอร์เทมเพลตของทีม ให้ใส่ <code>--templates &lt;dir&gt;</code> (หรือตั้ง <code>OCTO_TEMPLATES_DIR</code> / วางไว้ที่ <code>~/.config/octo/templates/</code>) เพื่อ override บทบาทที่มีอยู่หรือเพิ่มบทบาทใหม่เช่น <code>data-engineer</code></span>
                   <span class="lang-en">To apply shared team templates, pass <code>--templates &lt;dir&gt;</code> (or use <code>OCTO_TEMPLATES_DIR</code> / <code>~/.config/octo/templates/</code>) to override active roles or register custom roles such as <code>data-engineer</code>.</span>
                 </li>
@@ -732,7 +736,8 @@ octo doctor</code></pre>
                 </div>
                 <pre><code>octo update
 octo init --upgrade --dry-run
-octo init --preset standard --upgrade --templates ../team-octo-templates</code></pre>
+octo init --preset standard --upgrade --templates ../team-octo-templates
+octo init --preset solo --upgrade --prune-roles --dry-run   # safe scale-down preview</code></pre>
               </div>
             </article>
 
@@ -810,16 +815,16 @@ git status &amp;&amp; git diff
           </h2>
           <p>
             <span class="lang-th">
-              ใน v0.4 มี 8 คำสั่งที่ครอบคลุมตั้งแต่การตั้งค่าโปรเจกต์ (พร้อมเทมเพลตทีม) การสร้างงาน การตรวจสุขภาพไฟล์/กิ่ง Git ไปจนถึงการอัปเดตตัว CLI
+              ใน v0.5 มี 8 คำสั่งที่ครอบคลุมตั้งแต่การเลือก preset อัตโนมัติ ขยาย/ลดบทบาทอย่างปลอดภัย (พร้อมเทมเพลตทีม) การสร้างงาน การตรวจสุขภาพไฟล์/กิ่ง Git ไปจนถึงการอัปเดตตัว CLI
             </span>
             <span class="lang-en">
-              <code>octo</code> v0.4 includes eight commands covering scaffolding with team template overrides, numbered contracts, queue execution, workspace/Git diagnostics, and self-updates.
+              <code>octo</code> v0.5 includes eight commands covering adaptive presets, safe role scaling with team template overrides, numbered contracts, queue execution, workspace/Git diagnostics, and self-updates.
             </span>
           </p>
 
           <article class="command-block">
             <h3 class="command-sig">
-              <code>octo init [--preset solo|standard|full] [--templates &lt;dir&gt;] [--merge] [--upgrade] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
+              <code>octo init [--preset solo|standard|full|auto] [--templates &lt;dir&gt;] [--merge] [--upgrade] [--prune-roles] [--dry-run] [--force] [--name &lt;name&gt;] [--verify &lt;command&gt;] [-y, --yes]</code>
             </h3>
             <p>
               <span class="lang-th">
@@ -830,6 +835,14 @@ git status &amp;&amp; git diff
               </span>
             </p>
             <ul>
+              <li>
+                <span class="lang-th"><code>--preset auto</code> วิเคราะห์ขนาดโค้ด, monorepo/workspace, DB และไฟล์ infra/CI เพื่อเลือก <code>solo</code>, <code>standard</code> หรือ <code>full</code> ให้อัตโนมัติ (บันทึกค่าจริงลง <code>.ai/config.yaml</code> พร้อมบอกเหตุผล ไม่เก็บคำว่า <code>auto</code>) ส่วนโฟลเดอร์ว่างจะใช้ค่าเริ่มต้นที่สมดุลคือ <code>standard</code></span>
+                <span class="lang-en"><code>--preset auto</code> inspects codebase size, monorepo/workspace markers, DB, and infra/CI files to select <code>solo</code>, <code>standard</code>, or <code>full</code> with printed reasons (always saves the resolved preset in <code>.ai/config.yaml</code>). Empty directories default to <code>standard</code>.</span>
+              </li>
+              <li>
+                <span class="lang-th"><code>--prune-roles</code> (ใช้คู่กับ <code>--upgrade</code>) ถอดบทบาท built-in ที่เกิน preset เป้าหมายออกอย่างปลอดภัย โดยไม่แตะ custom roles ของทีมหรือ <code>.ai/memory/</code> และจะหยุดเตือนทันทีถ้ายังมี task/issue ที่ยังไม่เสร็จผูกอยู่กับบทบาทนั้น</span>
+                <span class="lang-en"><code>--prune-roles</code> (requires <code>--upgrade</code>) safely removes unused built-in roles when scaling down presets while keeping custom team roles and <code>.ai/memory/</code> untouched. Blocks if any active task or open issue is still owned by a pruned role.</span>
+              </li>
               <li>
                 <span class="lang-th"><code>--dry-run</code> แสดงพรีวิวไฟล์ที่จะสร้าง ผสาน หรืออัปเดตโดยไม่เขียนลงดิสก์</span>
                 <span class="lang-en"><code>--dry-run</code> previews files that would be created, merged, updated, or skipped without writing to disk.</span>
@@ -1675,7 +1688,7 @@ updated_at: 2026-12-26T17:45:00+07:00
 
     <footer class="site-footer">
       <div>
-        <strong>Octopus (octo)</strong> v0.4.2, MIT License
+        <strong>Octopus (octo)</strong> v0.5.0, MIT License
       </div>
       <div class="footer-links">
         <a href="https://github.com/Dhanabhon/octo" target="_blank" rel="noopener noreferrer">GitHub</a>

@@ -74,7 +74,7 @@ To run from a local clone instead: `bun install && bun run src/index.ts --help` 
 
 | Command | Purpose | Key flags |
 | --- | --- | --- |
-| `octo init` | Scaffold `.ai/` & root docs, auto-detect verify commands, or sync templates | `--preset solo\|standard\|full`, `--templates <dir>`, `--merge`, `--upgrade`, `--dry-run`, `--force`, `--yes` |
+| `octo init` | Scaffold `.ai/` & root docs, auto-detect preset/verify commands, or scale/sync templates | `--preset solo\|standard\|full\|auto`, `--templates <dir>`, `--merge`, `--upgrade`, `--prune-roles`, `--dry-run`, `--force`, `--yes` |
 | `octo new <kind> [title]` | Create next numbered `task`, `issue`, or `adr` with YAML frontmatter | `--owner`, `--priority`, `--severity`, `--depends-on`, `--dry-run` |
 | `octo spawn [role]` | Copy role prompt, launch one CLI session, or auto-run the task queue | `--task`, `--tool`, `--next`, `--run`, `--auto`, `--dry-run`, `--max-retries`, `--no-review`, `--advise-hitl`, `--model`, `--raw` |
 | `octo status` | Show ready vs. waiting tasks, HITL queue, open issues, and memory health | `--hitl`, `--all`, `--json` |
@@ -92,7 +92,9 @@ octo spawn coder --task TASK-002 --tool claude          # Open a role chat room
 octo spawn coder --task TASK-003 --tool claude --next   # Next task in the same room
 octo spawn --auto --dry-run                             # Preview dependency queue
 octo spawn --auto --tool codex --advise-hitl            # Auto-run ready tasks + reviews
+octo init --preset auto                                 # Pick solo/standard/full automatically
 octo init --upgrade                                     # Sync latest role templates safely
+octo init --preset solo --upgrade --prune-roles --dry-run  # Preview safe downgrade
 ```
 
 Headless runs (`--run` / `--auto`) use `agy --mode auto --sandbox` for Antigravity, `codex exec -s workspace-write` for Codex, and `claude --permission-mode acceptEdits` for Claude Code.

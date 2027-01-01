@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2027-01-01
+
+### Added
+- Deterministic preset auto-recommendation via `octo init --preset auto`: scans repository size, monorepo/workspace files, infra/CI setup, and DB/app directories to select `solo`, `standard`, or `full` (resolving to a concrete preset in `.ai/config.yaml` and printing clear reasons). Empty/greenfield repos default to `standard`.
+- Smart interactive preset recommendation in the `octo init` wizard, pre-selecting the detected preset with a `(Recommended)` label.
+- Safe preset scaling down via `octo init --preset <tier> --upgrade --prune-roles`: removes unused built-in roles from `.ai/config.yaml` and `.ai/roles/` while preserving custom team roles and `.ai/memory/`, and blocks pruning whenever active tasks (`status != done`) or open issues still reference a role being removed.
+- Cross-runtime v0.5 test suite (`tests/v05.test.ts`) covering `recommendPreset`, `--preset auto`, `--prune-roles` guards, dry-run preview, custom role preservation, and `octo doctor` compatibility.
+
 ## [0.4.2] - 2026-12-31
 
 ### Added

@@ -1,10 +1,18 @@
 import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { PresetName } from './config.ts';
 
 export interface ProjectDetection {
   isExistingProject: boolean;
   hasExistingOctoConfig: boolean;
   detectedVerifyCommands: string[];
+}
+
+export interface PresetRecommendation {
+  preset: PresetName;
+  reasons: string[];
+  sourceFileCount: number;
+  isEmptyRepo: boolean;
 }
 
 const IGNORED_TOP_LEVEL_ENTRIES = new Set([
@@ -266,6 +274,286 @@ export async function detectVerificationCommands(cwd: string): Promise<string[]>
 
   // Deduplicate while preserving order
   return [...new Set(commands)];
+}
+
+const SOURCE_EXTENSIONS = new Set([
+  '.ts',
+  '.tsx',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.svelte',
+  '.vue',
+  '.rs',
+  '.py',
+  '.go',
+  '.java',
+  '.kt',
+  '.swift',
+  '.cs',
+  '.rb',
+  '.php',
+  '.c',
+  '.cc',
+  '.cpp',
+  '.h',
+  '.hpp',
+  '.sql',
+]);
+
+const SKIP_SCAN_DIRS = new Set([
+  '.git',
+  'node_modules',
+  'dist',
+  'build',
+  'target',
+  '.next',
+  '.nuxt',
+  '.svelte-kit',
+  '.venv',
+  'venv',
+  '__pycache__',
+  '.ai',
+  '.archify',
+  'coverage',
+  'vendor',
+  '.turbo',
+  '.cache',
+  'out',
+]);
+
+const MAX_SCAN_FILES = 250;
+const MAX_SCAN_DEPTH = 5;
+
+async function countSourceFiles(cwd: string): Promise<number> {
+  let count = 0;
+
+  async function walk(dir: string, depth: number): Promise<void> {
+    if (count >= MAX_SCAN_FILES || depth > MAX_SCAN_DEPTH) {
+      return;
+    }
+
+    let entries;
+    try {
+      entries = await readdir(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+
+    for (const entry of entries) {
+      if (count >= MAX_SCAN_FILES) {
+        return;
+      }
+      if (entry.isDirectory()) {
+        if (SKIP_SCAN_DIRS.has(entry.name)) {
+          continue;
+        }
+        await walk(path.join(dir, entry.name), depth + 1);
+      } else if (entry.isFile()) {
+        const ext = path.extname(entry.name).toLowerCase();
+        if (SOURCE_EXTENSIONS.has(ext)) {
+          count += 1;
+        }
+      }
+    }
+  }
+
+  await walk(cwd, 0);
+  return count;
+}
+
+async function anyPathExists(cwd: string, relPaths: readonly string[]): Promise<string[]> {
+  const found: string[] = [];
+  for (const rel of relPaths) {
+    if (await pathExists(path.join(cwd, rel))) {
+      found.push(rel);
+    }
+  }
+  return found;
+}
+
+async function countWorkflowFiles(cwd: string): Promise<number> {
+  const workflowsDir = path.join(cwd, '.github', 'workflows');
+  try {
+    const entries = await readdir(workflowsDir, { withFileTypes: true });
+    return entries.filter((entry) => {
+      if (!entry.isFile()) {
+        return false;
+      }
+      const lower = entry.name.toLowerCase();
+      return lower.endsWith('.yml') || lower.endsWith('.yaml');
+    }).length;
+  } catch {
+    return 0;
+  }
+}
+
+export async function recommendPreset(cwd: string): Promise<PresetRecommendation> {
+  let isExistingProject = false;
+  try {
+    const entries = await readdir(cwd);
+    isExistingProject = entries.some((name) => !IGNORED_TOP_LEVEL_ENTRIES.has(name));
+  } catch {
+    isExistingProject = false;
+  }
+
+  if (!isExistingProject) {
+    return {
+      preset: 'standard',
+      reasons: [
+        'empty or greenfield directory (balanced default with reviewer, security, and advisor)',
+      ],
+      sourceFileCount: 0,
+      isEmptyRepo: true,
+    };
+  }
+
+  const sourceFileCount = await countSourceFiles(cwd);
+  const fullSignals: string[] = [];
+  const standardSignals: string[] = [];
+
+  // Monorepo / multi-workspace signals
+  const monorepoFiles = await anyPathExists(cwd, [
+    'pnpm-workspace.yaml',
+    'turbo.json',
+    'nx.json',
+    'lerna.json',
+  ]);
+  const rootPkgRaw = await readTextIfExists(path.join(cwd, 'package.json'));
+  let hasPkgWorkspaces = false;
+  if (rootPkgRaw) {
+    try {
+      const parsed = JSON.parse(rootPkgRaw) as { workspaces?: unknown };
+      hasPkgWorkspaces = Boolean(parsed.workspaces);
+    } catch {
+      hasPkgWorkspaces = false;
+    }
+  }
+  const cargoRaw = await readTextIfExists(path.join(cwd, 'Cargo.toml'));
+  const hasCargoWorkspace = Boolean(cargoRaw && /^\s*\[workspace\]/m.test(cargoRaw));
+  const hasAppsDir = await pathExists(path.join(cwd, 'apps'));
+  const hasPackagesDir = await pathExists(path.join(cwd, 'packages'));
+  const hasCratesDir = await pathExists(path.join(cwd, 'crates'));
+  const hasServicesDir = await pathExists(path.join(cwd, 'services'));
+
+  const hasMonorepo =
+    monorepoFiles.length > 0 ||
+    hasPkgWorkspaces ||
+    hasCargoWorkspace ||
+    (hasAppsDir && (hasPackagesDir || hasCratesDir)) ||
+    hasServicesDir;
+
+  if (hasMonorepo) {
+    if (monorepoFiles.length > 0) {
+      fullSignals.push(`monorepo (${monorepoFiles[0]})`);
+    } else if (hasPkgWorkspaces) {
+      fullSignals.push('monorepo (package.json workspaces)');
+    } else if (hasCargoWorkspace) {
+      fullSignals.push('Cargo workspace');
+    } else if (hasServicesDir) {
+      fullSignals.push('multi-service layout (services/)');
+    } else {
+      fullSignals.push('multi-package layout (apps/ + packages/crates)');
+    }
+  }
+
+  // Infra / deployment signals
+  const infraMatches = await anyPathExists(cwd, [
+    'Dockerfile',
+    'docker-compose.yml',
+    'docker-compose.yaml',
+    'compose.yml',
+    'compose.yaml',
+    'terraform',
+    'k8s',
+    'kubernetes',
+    'helm',
+    'infra',
+    'pulumi',
+    'fly.toml',
+    'render.yaml',
+    'wrangler.toml',
+    'wrangler.jsonc',
+  ]);
+  const workflowCount = await countWorkflowFiles(cwd);
+  const hasInfra = infraMatches.length > 0 || workflowCount >= 2;
+  if (infraMatches.length > 0) {
+    fullSignals.push(`infra/deploy config (${infraMatches[0]})`);
+  }
+  if (workflowCount >= 2) {
+    fullSignals.push(`${workflowCount} CI workflows`);
+  } else if (workflowCount === 1) {
+    standardSignals.push('CI workflow');
+  }
+
+  if (sourceFileCount >= 100) {
+    const label = sourceFileCount >= MAX_SCAN_FILES ? `${MAX_SCAN_FILES}+` : `${sourceFileCount}`;
+    fullSignals.push(`large codebase (${label} source files)`);
+  } else if (sourceFileCount >= 15) {
+    standardSignals.push(`${sourceFileCount} source files`);
+  }
+
+  // Database / schema signals
+  const dbMatches = await anyPathExists(cwd, [
+    'prisma',
+    'drizzle',
+    'supabase',
+    'migrations',
+    'alembic',
+    'db/migrations',
+    'schema.sql',
+  ]);
+  if (dbMatches.length > 0) {
+    standardSignals.push(`database/schema (${dbMatches[0]})`);
+  }
+
+  // App / service directories
+  const appMatches = await anyPathExists(cwd, [
+    'src-tauri',
+    'ios',
+    'android',
+    'apps',
+    'packages',
+    'crates',
+    'server',
+    'api',
+    'backend',
+  ]);
+  if (appMatches.length > 0 && !hasMonorepo) {
+    standardSignals.push(`app structure (${appMatches[0]})`);
+  }
+
+  if (
+    fullSignals.length >= 2 ||
+    (hasMonorepo && (hasInfra || sourceFileCount >= 40)) ||
+    sourceFileCount >= 100
+  ) {
+    return {
+      preset: 'full',
+      reasons: fullSignals,
+      sourceFileCount,
+      isEmptyRepo: false,
+    };
+  }
+
+  if (fullSignals.length === 1 || standardSignals.length >= 1) {
+    return {
+      preset: 'standard',
+      reasons: [...fullSignals, ...standardSignals],
+      sourceFileCount,
+      isEmptyRepo: false,
+    };
+  }
+
+  return {
+    preset: 'solo',
+    reasons: [
+      `compact codebase (${sourceFileCount} source file(s), no monorepo or infra signals)`,
+    ],
+    sourceFileCount,
+    isEmptyRepo: false,
+  };
 }
 
 export async function detectProjectEnvironment(cwd: string): Promise<ProjectDetection> {

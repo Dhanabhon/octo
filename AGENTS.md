@@ -1,7 +1,7 @@
 # Octopus (`octo`) — Agent Rules
 
 ## Purpose
-`octo` v0.4 is a zero-runtime, file-based multi-agent context window, role, and memory manager CLI working across Antigravity, Claude Code, and Codex.
+`octo` v0.5 is a zero-runtime, file-based multi-agent context window, role, and memory manager CLI working across Antigravity, Claude Code, and Codex.
 
 ## Core Constraints
 - Keep CLI commands focused and minimal: `init`, `new`, `spawn`, `status`, `compact`, `doctor`, `version`, `update`.

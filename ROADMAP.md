@@ -48,6 +48,11 @@ This document tracks the planned direction for **Octopus (`octo`)** from `v0.1.0
 - [x] Support for custom/team template and role overrides (`--templates`, `OCTO_TEMPLATES_DIR`, `~/.config/octo/templates/`)
 - [x] Cross-platform CI matrix covering Linux, macOS, and Windows on both Bun and Node.js 22+
 
+## v0.5: Adaptive presets and safe scaling (Shipped)
+
+- [x] Deterministic `--preset auto` recommendation (`solo` / `standard` / `full`) based on repo size, monorepo/workspace, DB, and infra/CI signals, with smart `(Recommended)` pre-selection in the interactive wizard
+- [x] Safe preset scaling down with `--upgrade --prune-roles`, blocking removal when active tasks or open issues still own a pruned role while preserving custom team roles and `.ai/memory/`
+
 ## Graduation criteria for v1.0.0
 
 `octo` moves to `v1.0.0` when the protocol and tooling prove stable in real use, not based on feature count alone:

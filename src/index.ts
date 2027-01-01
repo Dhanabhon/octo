@@ -23,10 +23,15 @@ program
 program
   .command('init')
   .description('Scaffold AGENTS.md, CLAUDE.md, root docs, and .ai/ workspace structure')
-  .option('--preset <preset>', 'Role preset tier (solo | standard | full)')
+  .option('--preset <preset>', 'Role preset tier (solo | standard | full | auto)')
   .option('--merge', 'Safely merge <!-- OCTO_START --> governance blocks into existing AGENTS.md and CLAUDE.md', false)
   .option('--upgrade', 'Refresh built-in .ai/roles/, .ai/contracts/, .ai/.gitignore, and .ai/config.yaml without touching project docs or memory', false)
-  .option('--dry-run', 'Preview files that would be created, merged, updated, or skipped without writing', false)
+  .option(
+    '--prune-roles',
+    'Remove unused built-in roles when scaling down presets with --upgrade (blocks if active tasks/issues own them)',
+    false,
+  )
+  .option('--dry-run', 'Preview files that would be created, merged, updated, pruned, or skipped without writing', false)
   .option('--force', 'Overwrite all scaffolded files (destructive)', false)
   .option('--name <name>', 'Project name (skips name prompt)')
   .option('--verify <command>', 'Verification command(s) (comma-separated)')
@@ -39,6 +44,7 @@ program
     preset?: string;
     merge?: boolean;
     upgrade?: boolean;
+    pruneRoles?: boolean;
     dryRun?: boolean;
     force?: boolean;
     name?: string;

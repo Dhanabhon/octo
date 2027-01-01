@@ -13,6 +13,7 @@ import {
   detectProjectEnvironment,
   EXISTING_PROJECT_BOOTSTRAP_PROMPT,
   hasOctoGovernanceInAgentsMd,
+  recommendPreset,
 } from '../core/detect.ts';
 import { resolveTemplatesDir, scaffoldProject } from '../core/scaffold.ts';
 import { readCliVersionSync } from '../core/version.ts';
@@ -22,6 +23,7 @@ export interface InitCommandOptions {
   force?: boolean;
   merge?: boolean;
   upgrade?: boolean;
+  pruneRoles?: boolean;
   dryRun?: boolean;
   name?: string;
   verify?: string;
@@ -47,19 +49,33 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   const force = Boolean(options.force);
   const merge = Boolean(options.merge);
   const upgrade = Boolean(options.upgrade);
+  const pruneRoles = Boolean(options.pruneRoles);
   const dryRun = Boolean(options.dryRun);
 
-  if (force && (merge || upgrade)) {
+  if (force && (merge || upgrade || pruneRoles)) {
     console.error(
-      '--force cannot be combined with --merge or --upgrade (omit --force for safe non-destructive merge/upgrade).',
+      '--force cannot be combined with --merge, --upgrade, or --prune-roles (omit --force for safe non-destructive merge/upgrade).',
     );
     process.exitCode = 1;
     return;
   }
 
-  if (options.preset !== undefined && !isValidPreset(options.preset)) {
+  if (pruneRoles && !upgrade) {
     console.error(
-      `Invalid preset "${options.preset}". Expected one of: ${PRESETS.join(', ')}.`,
+      '--prune-roles requires --upgrade (e.g. octo init --preset solo --upgrade --prune-roles).',
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  const normalizedPresetInput = options.preset?.trim().toLowerCase();
+  if (
+    normalizedPresetInput !== undefined &&
+    normalizedPresetInput !== 'auto' &&
+    !isValidPreset(normalizedPresetInput)
+  ) {
+    console.error(
+      `Invalid preset "${options.preset}". Expected one of: ${PRESETS.join(', ')}, auto.`,
     );
     process.exitCode = 1;
     return;
@@ -72,18 +88,30 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     existingConfig = null;
   }
 
-  const detection = await detectProjectEnvironment(cwd);
+  const [detection, recommendation] = await Promise.all([
+    detectProjectEnvironment(cwd),
+    recommendPreset(cwd),
+  ]);
 
   const explicitName = Boolean(options.name && options.name.trim().length > 0);
-  const explicitPreset = options.preset !== undefined;
+  const explicitPreset = normalizedPresetInput !== undefined;
   const explicitVerify = Boolean(options.verify && options.verify.trim().length > 0);
 
   let projectName =
     options.name?.trim() || existingConfig?.project_name || path.basename(cwd);
-  let preset: PresetName =
-    options.preset && isValidPreset(options.preset)
-      ? options.preset
-      : (existingConfig?.preset ?? 'standard');
+  let autoPresetReasons: string[] | null = null;
+  let preset: PresetName;
+
+  if (normalizedPresetInput === 'auto') {
+    preset = recommendation.preset;
+    autoPresetReasons = recommendation.reasons;
+  } else if (normalizedPresetInput && isValidPreset(normalizedPresetInput)) {
+    preset = normalizedPresetInput;
+  } else if (existingConfig) {
+    preset = existingConfig.preset;
+  } else {
+    preset = 'standard';
+  }
 
   const autoDetectedDefaultVerify =
     existingConfig && existingConfig.verification.commands.length > 0
@@ -124,24 +152,36 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     }
 
     if (!explicitPreset) {
+      const initialPreset = existingConfig ? preset : recommendation.preset;
+      const presetHint = (tier: PresetName): string => {
+        const suffix = !existingConfig && tier === recommendation.preset
+          ? ' (Recommended)'
+          : '';
+        return `${PRESET_ROLES[tier].join(', ')}${suffix}`;
+      };
+      const presetLabel = (tier: PresetName): string =>
+        !existingConfig && tier === recommendation.preset
+          ? `${tier} (Recommended)`
+          : tier;
+
       const presetAnswer = await p.select<PresetName>({
         message: 'Select preset tier',
-        initialValue: preset,
+        initialValue: initialPreset,
         options: [
           {
             value: 'solo',
-            label: 'solo',
-            hint: PRESET_ROLES.solo.join(', '),
+            label: presetLabel('solo'),
+            hint: presetHint('solo'),
           },
           {
             value: 'standard',
-            label: 'standard',
-            hint: PRESET_ROLES.standard.join(', '),
+            label: presetLabel('standard'),
+            hint: presetHint('standard'),
           },
           {
             value: 'full',
-            label: 'full',
-            hint: PRESET_ROLES.full.join(', '),
+            label: presetLabel('full'),
+            hint: presetHint('full'),
           },
         ],
       });
@@ -206,12 +246,29 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     force,
     merge,
     upgrade,
+    pruneRoles,
     dryRun,
     explicitName: effectiveExplicitName,
     explicitPreset: effectiveExplicitPreset,
     explicitVerify: effectiveExplicitVerify,
     templatesDir: resolvedTemplates.dir,
   });
+
+  if (result.pruneBlockers.length > 0) {
+    console.error(
+      `Cannot prune built-in roles while active tasks or open issues are still owned by them:`,
+    );
+    for (const blocker of result.pruneBlockers) {
+      console.error(
+        `  - [${blocker.id}] (${blocker.status}, owner: ${blocker.owner}) — ${blocker.relativePath}`,
+      );
+    }
+    console.error(
+      'Reassign their owner (or finish/close them) first, then re-run `octo init --preset <tier> --upgrade --prune-roles`.',
+    );
+    process.exitCode = 1;
+    return;
+  }
 
   const summaryLines: string[] = [];
   if (dryRun) {
@@ -220,8 +277,11 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   summaryLines.push(
     `Project: ${projectName}`,
     `Preset:  ${preset} (${result.roles.length} roles: ${result.roles.join(', ')})`,
-    `Verify:  ${verificationCommands.join(' | ')}`,
   );
+  if (autoPresetReasons && autoPresetReasons.length > 0) {
+    summaryLines.push(`Auto-preset: ${preset} (${autoPresetReasons.join('; ')})`);
+  }
+  summaryLines.push(`Verify:  ${verificationCommands.join(' | ')}`);
   if (resolvedTemplates.dir) {
     summaryLines.push(
       `Templates: ${resolvedTemplates.dir} (${resolvedTemplates.source}, ${result.overriddenTemplates.length} override(s), ${result.customRoles.length} custom role(s))`,
@@ -236,6 +296,9 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
   }
   if (result.updated.length > 0 || upgrade) {
     summaryLines.push(`Updated:     ${result.updated.length}`);
+  }
+  if (result.pruned.length > 0 || pruneRoles) {
+    summaryLines.push(`Pruned:      ${result.pruned.length}`);
   }
   summaryLines.push(
     `Overwritten: ${result.overwritten.length}`,
@@ -261,6 +324,20 @@ export async function runInitCommand(options: InitCommandOptions = {}): Promise<
     for (const file of result.updated) {
       summaryLines.push(`  ~ ${file}`);
     }
+  }
+
+  if (result.pruned.length > 0) {
+    summaryLines.push('', dryRun ? 'Would prune roles:' : 'Pruned roles:');
+    for (const file of result.pruned) {
+      summaryLines.push(`  - ${file}`);
+    }
+  }
+
+  if (!pruneRoles && explicitPreset && result.extraBuiltInRoles.length > 0) {
+    summaryLines.push(
+      '',
+      `Tip: ${result.extraBuiltInRoles.length} built-in role(s) exceed preset "${preset}" (${result.extraBuiltInRoles.join(', ')}). Add --prune-roles with --upgrade to remove unused built-in roles safely (preview first with --dry-run).`,
+    );
   }
 
   if (result.skipped.length > 0) {

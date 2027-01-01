@@ -1,4 +1,4 @@
-import { access, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +11,12 @@ import {
   type PresetName,
 } from './config.ts';
 import { hasOctoGovernanceInAgentsMd } from './detect.ts';
-import { isSafeIdentifier } from './frontmatter.ts';
+import {
+  isOpenIssue,
+  isSafeIdentifier,
+  scanHandoffTasks,
+  scanIssues,
+} from './frontmatter.ts';
 
 const TEMPLATES_DIR = fileURLToPath(new URL('../templates', import.meta.url));
 
@@ -25,6 +30,14 @@ export interface ResolvedTemplatesDir {
   source: TemplatesSource;
 }
 
+export interface PruneRoleBlocker {
+  kind: 'task' | 'issue';
+  id: string;
+  owner: string;
+  status: string;
+  relativePath: string;
+}
+
 export interface ScaffoldOptions {
   cwd: string;
   projectName: string;
@@ -33,6 +46,7 @@ export interface ScaffoldOptions {
   force: boolean;
   merge?: boolean;
   upgrade?: boolean;
+  pruneRoles?: boolean;
   dryRun?: boolean;
   explicitName?: boolean;
   explicitPreset?: boolean;
@@ -46,6 +60,10 @@ export interface ScaffoldResult {
   updated: string[];
   overwritten: string[];
   skipped: string[];
+  pruned: string[];
+  prunedRoleNames: string[];
+  extraBuiltInRoles: string[];
+  pruneBlockers: PruneRoleBlocker[];
   roles: string[];
   templatesDir: string | null;
   overriddenTemplates: string[];
@@ -149,6 +167,59 @@ export async function discoverCustomRoles(templatesDir: string): Promise<string[
       .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md'))
       .map((entry) => path.basename(entry.name, '.md'))
       .filter((role) => isSafeIdentifier(role) && !builtInSet.has(role))
+      .sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
+}
+
+export async function findPruneRoleBlockers(
+  cwd: string,
+  rolesToPrune: readonly string[],
+): Promise<PruneRoleBlocker[]> {
+  if (rolesToPrune.length === 0) {
+    return [];
+  }
+  const pruneSet = new Set<string>(rolesToPrune);
+  const [taskScan, issueScan] = await Promise.all([
+    scanHandoffTasks(cwd),
+    scanIssues(cwd),
+  ]);
+
+  const blockers: PruneRoleBlocker[] = [];
+  for (const task of taskScan.items) {
+    if (task.status !== 'done' && pruneSet.has(task.owner)) {
+      blockers.push({
+        kind: 'task',
+        id: task.id,
+        owner: task.owner,
+        status: task.status,
+        relativePath: task.relativePath,
+      });
+    }
+  }
+  for (const issue of issueScan.items) {
+    if (isOpenIssue(issue) && pruneSet.has(issue.owner)) {
+      blockers.push({
+        kind: 'issue',
+        id: issue.id,
+        owner: issue.owner,
+        status: issue.status,
+        relativePath: issue.relativePath,
+      });
+    }
+  }
+
+  return blockers.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+async function listDiskRoleNames(cwd: string): Promise<string[]> {
+  const rolesDir = path.join(cwd, '.ai', 'roles');
+  try {
+    const entries = await readdir(rolesDir, { withFileTypes: true });
+    return entries
+      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md'))
+      .map((entry) => path.basename(entry.name, '.md'))
       .sort((a, b) => a.localeCompare(b));
   } catch {
     return [];
@@ -313,6 +384,7 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
   const dryRun = Boolean(options.dryRun);
   const merge = Boolean(options.merge);
   const upgrade = Boolean(options.upgrade);
+  const pruneRoles = Boolean(options.pruneRoles);
   const builtInSet = new Set<string>(ALL_ROLES);
 
   let existingConfig: OctoConfig | null = null;
@@ -340,8 +412,46 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     ? await discoverCustomRoles(customTemplatesDir)
     : [];
 
+  const targetPresetSet = new Set<string>(PRESET_ROLES[effectivePreset]);
+  const diskRoleNames = await listDiskRoleNames(options.cwd);
+  const existingRoleNames = existingConfig?.roles ?? [];
+
+  const excessBuiltInSet = new Set<string>();
+  for (const role of [...existingRoleNames, ...diskRoleNames]) {
+    if (builtInSet.has(role) && !targetPresetSet.has(role)) {
+      excessBuiltInSet.add(role);
+    }
+  }
+  const excessBuiltInRoles = ALL_ROLES.filter((role) => excessBuiltInSet.has(role));
+
+  const willPrune = pruneRoles && upgrade && !options.force;
+  if (willPrune && excessBuiltInRoles.length > 0) {
+    const pruneBlockers = await findPruneRoleBlockers(options.cwd, excessBuiltInRoles);
+    if (pruneBlockers.length > 0) {
+      return {
+        created: [],
+        merged: [],
+        updated: [],
+        overwritten: [],
+        skipped: [],
+        pruned: [],
+        prunedRoleNames: [],
+        extraBuiltInRoles: excessBuiltInRoles,
+        pruneBlockers,
+        roles: existingRoleNames.length > 0 ? [...existingRoleNames] : [...PRESET_ROLES[effectivePreset]],
+        templatesDir: customTemplatesDir,
+        overriddenTemplates: [],
+        customRoles,
+      };
+    }
+  }
+
+  const retainedExistingRoles = willPrune
+    ? existingRoleNames.filter((role) => !excessBuiltInSet.has(role))
+    : existingRoleNames;
+
   const roles = existingConfig
-    ? mergeRolesOrdered(effectivePreset, existingConfig.roles, customRoles)
+    ? mergeRolesOrdered(effectivePreset, retainedExistingRoles, customRoles)
     : mergeRolesOrdered(effectivePreset, [], customRoles);
 
   const vars = buildTemplateVars({
@@ -410,6 +520,8 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
   const updated: string[] = [];
   const overwritten: string[] = [];
   const skipped: string[] = [];
+  const pruned: string[] = [];
+  const prunedRoleNames: string[] = [];
   const overriddenTemplates: string[] = [];
 
   for (const entry of entries) {
@@ -542,12 +654,31 @@ export async function scaffoldProject(options: ScaffoldOptions): Promise<Scaffol
     created.push(relTarget);
   }
 
+  if (willPrune && excessBuiltInRoles.length > 0) {
+    for (const role of excessBuiltInRoles) {
+      const relTarget = path.posix.join('.ai', 'roles', `${role}.md`);
+      const fullTarget = path.join(options.cwd, relTarget);
+      if (!(await fileExists(fullTarget))) {
+        continue;
+      }
+      if (!dryRun) {
+        await unlink(fullTarget);
+      }
+      pruned.push(relTarget);
+      prunedRoleNames.push(role);
+    }
+  }
+
   return {
     created,
     merged,
     updated,
     overwritten,
     skipped,
+    pruned,
+    prunedRoleNames,
+    extraBuiltInRoles: willPrune ? [] : excessBuiltInRoles,
+    pruneBlockers: [],
     roles,
     templatesDir: customTemplatesDir,
     overriddenTemplates,
