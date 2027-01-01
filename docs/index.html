@@ -223,6 +223,12 @@
               </a>
             </li>
             <li>
+              <a class="toc-link toc-link--sub" href="#cmd-safety">
+                <span class="lang-th">ความปลอดภัยขณะรัน Session</span>
+                <span class="lang-en">Active-session safety</span>
+              </a>
+            </li>
+            <li>
               <a class="toc-link" href="#presets">
                 <span class="lang-th">Preset และบทบาท</span>
                 <span class="lang-en">Presets and roles</span>
@@ -589,6 +595,10 @@ octo status</code></pre>
               </p>
               <ol class="usecase-steps">
                 <li>
+                  <span class="lang-th">จัดการ session เดิมก่อนเริ่ม: ไม่จำเป็นต้องลบแชทเก่า แต่ให้ปิดงานย่อยและ commit งานค้างให้เรียบร้อย (หรือขอให้ห้องเก่าสรุปงานที่ค้างไว้) แล้ว archive ห้องเก่าเพื่อไม่ให้แก้โค้ดขนานกับ <code>octo</code></span>
+                  <span class="lang-en">Wrap up existing chats first: no need to delete old sessions. Finish and commit in-flight edits (or ask the old session to summarize unfinished work), then archive those rooms so they do not edit files in parallel with <code>octo</code>.</span>
+                </li>
+                <li>
                   <span class="lang-th">พรีวิวก่อนเขียนจริงด้วย <code>octo init --merge --dry-run</code> เพื่อดูว่าจะสร้าง ผสาน หรือข้ามไฟล์ไหนบ้าง</span>
                   <span class="lang-en">Preview changes safely with <code>octo init --merge --dry-run</code> before writing anything to disk.</span>
                 </li>
@@ -614,7 +624,7 @@ octo status</code></pre>
                   </button>
                 </div>
                 <pre><code>octo init --merge --dry-run
-octo init --preset standard --merge
+octo init --preset auto --merge
 octo spawn orchestrator
 octo doctor</code></pre>
               </div>
@@ -914,6 +924,97 @@ git status &amp;&amp; git diff
               <code>octo</code> v0.5 includes eight commands covering adaptive presets, safe role scaling with team template overrides, numbered contracts, queue execution, workspace/Git diagnostics, and self-updates.
             </span>
           </p>
+
+          <div id="cmd-safety" class="command-safety">
+            <h3>
+              <span class="lang-th">ความปลอดภัยของคำสั่งขณะมี Session กำลังรัน</span>
+              <span class="lang-en">Command safety during active sessions</span>
+            </h3>
+            <p>
+              <span class="lang-th">
+                หากมีเอเจนต์กำลังแก้โค้ดอยู่ใน repo เดียวกัน สามารถใช้ตารางนี้เลือกคำสั่งที่รันได้ทันทีโดยไม่ชนกับ working tree
+              </span>
+              <span class="lang-en">
+                When another AI session is actively editing the same repository, use this guide to pick commands that will not collide with the working tree.
+              </span>
+            </p>
+            <div class="matrix">
+              <div class="matrix-card matrix-card--auto">
+                <p class="matrix-title">
+                  <span class="lang-th">ปลอดภัย 100% (อ่านอย่างเดียว)</span>
+                  <span class="lang-en">Safe anytime (read-only)</span>
+                </p>
+                <ul>
+                  <li>
+                    <span class="lang-th"><code>octo status</code> (<code>--hitl</code>, <code>--all</code>, <code>--json</code>)</span>
+                    <span class="lang-en"><code>octo status</code> (<code>--hitl</code>, <code>--all</code>, <code>--json</code>)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo doctor</code> (<code>--json</code>, <code>--strict</code>)</span>
+                    <span class="lang-en"><code>octo doctor</code> (<code>--json</code>, <code>--strict</code>)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo version</code> (<code>--no-check</code>, <code>--json</code>)</span>
+                    <span class="lang-en"><code>octo version</code> (<code>--no-check</code>, <code>--json</code>)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo compact</code> (คัดลอก prompt เท่านั้น ไม่แก้ไฟล์)</span>
+                    <span class="lang-en"><code>octo compact</code> (copies prompt only, no file edits)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo spawn &lt;role&gt;</code> ที่ไม่ใส่ <code>--run</code> หรือ <code>--auto</code> (คัดลอก prompt เท่านั้น)</span>
+                    <span class="lang-en"><code>octo spawn &lt;role&gt;</code> without <code>--run</code> or <code>--auto</code> (copies prompt only)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th">ทุกคำสั่งที่ใส่ <code>--dry-run</code> หรือ <code>--check</code> (<code>init</code>, <code>new</code>, <code>spawn --auto</code>, <code>update</code>)</span>
+                    <span class="lang-en">Any <code>--dry-run</code> or <code>--check</code> preview (<code>init</code>, <code>new</code>, <code>spawn --auto</code>, <code>update</code>)</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="matrix-card matrix-card--inform">
+                <p class="matrix-title">
+                  <span class="lang-th">รอให้ Session หยุดก่อน</span>
+                  <span class="lang-en">Wait for idle session</span>
+                </p>
+                <ul>
+                  <li>
+                    <span class="lang-th"><code>octo new task|issue|adr</code> (ไม่ทับไฟล์เดิม แต่เลี่ยงรันชนกับ <code>orchestrator</code> ตอนสร้างสัญญาเลขถัดไป)</span>
+                    <span class="lang-en"><code>octo new task|issue|adr</code> (non-overwriting, avoid racing with an active <code>orchestrator</code>)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo init --merge</code>, <code>--upgrade</code>, <code>--prune-roles</code> (ไม่ทับโค้ดและ <code>.ai/memory/</code> ควรดู <code>--dry-run</code> ก่อน)</span>
+                    <span class="lang-en"><code>octo init --merge</code>, <code>--upgrade</code>, <code>--prune-roles</code> (preserves code and <code>.ai/memory/</code>; preview with <code>--dry-run</code> first)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo update</code> (อัปเดตตัว CLI เอง ควรรันตอนไม่มีคิว <code>--auto</code> ทำงานอยู่)</span>
+                    <span class="lang-en"><code>octo update</code> (updates the CLI itself; run when no <code>--auto</code> queue is active)</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="matrix-card matrix-card--hitl">
+                <p class="matrix-title">
+                  <span class="lang-th">เลี่ยงขณะกำลังแก้งาน</span>
+                  <span class="lang-en">Avoid during active edits</span>
+                </p>
+                <ul>
+                  <li>
+                    <span class="lang-th"><code>octo spawn &lt;role&gt; --run</code> (เปิดเอเจนต์อีกตัวเข้า working tree เดียวกัน หากต้องทำขนานให้แยก <code>git worktree</code>)</span>
+                    <span class="lang-en"><code>octo spawn &lt;role&gt; --run</code> (launches another agent into the same working tree; use a separate <code>git worktree</code> for parallel work)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo spawn --auto</code> (ข้าม task ที่เป็น <code>in_progress</code> แต่ยังหยิบ task <code>todo</code> อื่นมารันใน repo เดียวกัน)</span>
+                    <span class="lang-en"><code>octo spawn --auto</code> (skips <code>in_progress</code> tasks, but dispatches other <code>todo</code> tasks in the same repo)</span>
+                  </li>
+                  <li>
+                    <span class="lang-th"><code>octo init --force</code> (เขียนทับ <code>AGENTS.md</code>, <code>CLAUDE.md</code>, เอกสาร root และ <code>.ai/memory/*</code> ห้ามใช้กับโปรเจกต์ที่กำลัง dev)</span>
+                    <span class="lang-en"><code>octo init --force</code> (overwrites <code>AGENTS.md</code>, <code>CLAUDE.md</code>, root docs, and <code>.ai/memory/*</code>; never use on an active repo)</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
 
           <article id="cmd-init" class="command-block">
             <h3 class="command-sig">

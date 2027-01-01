@@ -100,6 +100,12 @@ octo init --preset solo --upgrade --prune-roles --dry-run  # Preview safe downgr
 Headless runs (`--run` / `--auto`) use `agy --mode auto --sandbox` for Antigravity, `codex exec -s workspace-write` for Codex, and `claude --permission-mode acceptEdits` for Claude Code.
 If a headless session exits without advancing task status (for example, on org-managed Antigravity accounts or Claude Code shell commands), add scoped `permissions.allow` rules in that CLI's `settings.json` or pass `--tool codex`.
 
+### Command safety during active sessions
+
+- **Safe anytime (read-only):** `octo status`, `octo doctor`, `octo version`, `octo compact` (copies prompt only), `octo spawn <role>` without `--run`/`--auto`, and any command with `--dry-run` or `--check`.
+- **Wait for idle session:** `octo new task|issue|adr`, `octo init --merge|--upgrade|--prune-roles` (preview with `--dry-run` first), and `octo update`.
+- **Avoid during active edits:** `octo spawn <role> --run` and `octo spawn --auto` (use a separate `git worktree` if running in parallel), and never run `octo init --force` on an active repository (overwrites `AGENTS.md`, `CLAUDE.md`, root docs, and `.ai/memory/*`).
+
 ### Role presets
 
 | Preset | Roles | Included |
