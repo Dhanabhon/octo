@@ -1,8 +1,8 @@
 /* Octopus (octo) — Layout 2: 3-Column Pro Docs Portal (Cover Palette) */
 
 :root {
-  --font-sans: "IBM Plex Sans Thai", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Google Sans", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Porcelain Light (extracted from cover mascot & cobalt highlights) */
   --bg-page: #f4f7fc;
